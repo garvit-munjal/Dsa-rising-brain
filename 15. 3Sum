@@ -1,0 +1,218 @@
+# 15. 3Sum
+
+**Difficulty:** Medium  
+**Pattern:** Sorting + Two Pointers  
+**Topic:** Array
+
+## 1. Java Code
+
+```java
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+
+        List<List<Integer>> res = new ArrayList<>();
+        int n = nums.length;
+
+        Arrays.sort(nums);
+
+        for (int i = 0; i < n - 2; i++) {
+
+            // Skip duplicate first elements
+            if (i > 0 && nums[i] == nums[i - 1]) {
+                continue;
+            }
+
+            int l = i + 1;
+            int r = n - 1;
+
+            while (l < r) {
+
+                int sum = nums[i] + nums[l] + nums[r];
+
+                if (sum == 0) {
+
+                    res.add(Arrays.asList(nums[i], nums[l], nums[r]));
+
+                    // Skip duplicate left elements
+                    while (l < r && nums[l] == nums[l + 1]) {
+                        l++;
+                    }
+
+                    // Skip duplicate right elements
+                    while (l < r && nums[r] == nums[r - 1]) {
+                        r--;
+                    }
+
+                    l++;
+                    r--;
+                }
+                else if (sum > 0) {
+                    r--;
+                }
+                else {
+                    l++;
+                }
+            }
+        }
+
+        return res;
+    }
+}
+```
+
+## 2. Approach (Easy Language)
+
+We are given an array and need to find all unique triplets (three numbers) whose sum is equal to zero.
+
+**Step 1: Sort the array**
+
+First, sort the array using:
+
+`Arrays.sort(nums);`
+
+Sorting helps us use the Two Pointers technique.
+
+**Step 2: Fix the first element**
+
+Use a `for` loop to select the first number.
+
+`nums[i]`
+
+We will find the other two numbers using two pointers.
+
+**Step 3: Initialize two pointers**
+
+- `l = i + 1` (starts just after the fixed element).
+- `r = n - 1` (starts from the last element).
+
+**Step 4: Calculate the sum**
+
+`sum = nums[i] + nums[l] + nums[r]`
+
+Now check three conditions:
+
+1. If `sum == 0`:
+   - We found a valid triplet.
+   - Add it to the result.
+   - Skip duplicate left and right elements.
+   - Move both pointers (`l++`, `r--`).
+
+2. If `sum > 0`:
+   - The sum is too large.
+   - Move the right pointer left (`r--`) to decrease the sum.
+
+3. If `sum < 0`:
+   - The sum is too small.
+   - Move the left pointer right (`l++`) to increase the sum.
+
+**Step 5: Handle duplicates**
+
+We must not return duplicate triplets.
+
+There are three important checks:
+
+- `if(i > 0 && nums[i] == nums[i-1]) continue;`
+  - Skip duplicate first elements.
+
+- `while(l < r && nums[l] == nums[l+1]) l++;`
+  - Skip duplicate left elements.
+
+- `while(l < r && nums[r] == nums[r-1]) r--;`
+  - Skip duplicate right elements.
+
+## 3. Dry Run
+
+**Input:**
+
+```text
+nums = [-1, 0, 1, 2, -1, -4]
+```
+
+**After sorting:**
+
+```text
+nums = [-4, -1, -1, 0, 1, 2]
+```
+
+**Iteration 1:**
+
+- Fixed element = -4
+- Left = -1
+- Right = 2
+- Sum = -4 + (-1) + 2 = -3
+- Sum is smaller than 0, so `l++`.
+- Continue moving left until no valid triplet is possible for -4.
+
+**Iteration 2:**
+
+- Fixed element = -1 (index 1)
+- Left = -1 (index 2)
+- Right = 2 (index 5)
+- Sum = -1 + (-1) + 2 = 0
+
+Triplet found:
+
+`[-1, -1, 2]`
+
+Move both pointers.
+
+**Next combination:**
+
+- Fixed element = -1
+- Left = 0
+- Right = 1
+- Sum = -1 + 0 + 1 = 0
+
+Triplet found:
+
+`[-1, 0, 1]`
+
+**Iteration 3:**
+
+The next fixed element is another -1, but we skip it because it is a duplicate.
+
+**Output:**
+
+```text
+[[-1, -1, 2], [-1, 0, 1]]
+```
+
+## 4. Complexity Analysis
+
+- **Time Complexity:** O(n²)
+  - Sorting takes O(n log n).
+  - Outer loop takes O(n).
+  - Two-pointer traversal takes O(n) for each iteration.
+  - Overall complexity is O(n²).
+
+- **Space Complexity:** O(1) auxiliary space, excluding the output and sorting implementation overhead.
+
+## 5. Important Points to Remember
+
+- First sort the array.
+- Fix one element using a `for` loop.
+- Use two pointers to find the remaining two elements.
+- If sum is greater than zero, move right pointer.
+- If sum is smaller than zero, move left pointer.
+- If sum equals zero, add the triplet and move both pointers.
+- Skip duplicates to avoid repeated triplets.
+
+## 6. Revision Shortcut
+
+**3Sum = Sorting + Fix One Element + Two Pointers**
+
+1. Sort the array.
+2. Fix the first element using `i`.
+3. Initialize `l = i + 1` and `r = n - 1`.
+4. Calculate the sum of all three elements.
+5. Adjust pointers based on the sum.
+6. Skip duplicates.
+
+**Remember:**
+
+- `sum == 0` → Store triplet, skip duplicates, move both pointers.
+- `sum > 0` → `r--`.
+- `sum < 0` → `l++`.
+- Duplicate `i` → `continue`.
+
+**Main concept:** 3Sum is an extension of Two Sum II. Instead of finding two numbers, we fix one number and use Two Pointers to find the other two.
