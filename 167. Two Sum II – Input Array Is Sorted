@@ -1,0 +1,98 @@
+# 167. Two Sum II – Input Array Is Sorted
+
+**Difficulty:** Medium  
+**Pattern:** Two Pointers  
+**Topic:** Array
+
+## 1. Java Code
+
+```java
+class Solution {
+    public int[] twoSum(int[] numbers, int target) {
+
+        int left = 0;
+        int right = numbers.length - 1;
+
+        while (left < right) {
+
+            int sum = numbers[left] + numbers[right];
+
+            if (sum == target) {
+                return new int[]{left + 1, right + 1};
+            }
+            else if (sum > target) {
+                right--;
+            }
+            else {
+                left++;
+            }
+        }
+
+        return new int[]{-1, -1};
+    }
+}
+```
+
+## 2. Approach (Easy Language)
+
+We are given a sorted array and a target. We need to find two numbers whose sum equals the target.
+
+**Step 1: Initialize two pointers**
+- `left = 0` (first element)
+- `right = numbers.length - 1` (last element)
+
+**Step 2: Calculate the sum**
+
+`sum = numbers[left] + numbers[right]`
+
+**Step 3: Compare the sum with the target**
+
+There are three conditions:
+
+1. If `sum == target`: We found the answer. Return both indices.
+2. If `sum > target`: The sum is too large, so decrease the right pointer (`right--`).
+3. If `sum < target`: The sum is too small, so increase the left pointer (`left++`).
+
+**Step 4: Repeat**
+
+Continue until `left < right` becomes false.
+
+## 3. Dry Run
+
+**Input:**
+```text
+numbers = [2, 7, 11, 15]
+target = 9
+```
+
+| Iteration | Left | Right | Sum | Action |
+|---|---:|---:|---:|---|
+| 1 | 2 | 15 | 17 | right-- |
+| 2 | 2 | 11 | 13 | right-- |
+| 3 | 2 | 7 | 9 | Target found |
+
+**Output:**
+```text
+[1, 2]
+```
+
+## 4. Complexity Analysis
+
+- **Time Complexity:** O(n) – Each pointer moves through the array at most once.
+- **Space Complexity:** O(1) – No extra data structure is used.
+
+## 5. Important Points to Remember
+
+- This problem uses the Two Pointers technique.
+- Two Pointers work efficiently because the array is sorted.
+- If the sum is greater than the target, move the right pointer left.
+- If the sum is smaller than the target, move the left pointer right.
+- The question requires 1-indexed positions, so return `left + 1` and `right + 1`.
+
+## 6. Revision Shortcut
+
+**Sorted Array + Pair Sum = Think Two Pointers.**
+
+- `sum == target` → Return answer.
+- `sum > target` → `right--`.
+- `sum < target` → `left++`.
