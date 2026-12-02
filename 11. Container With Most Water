@@ -1,0 +1,211 @@
+# 11. Container With Most Water
+
+**Difficulty:** Medium  
+**Pattern:** Two Pointers  
+**Topic:** Array
+
+## 1. Java Code
+
+```java
+class Solution {
+    public int maxArea(int[] height) {
+
+        int n = height.length;
+
+        int left = 0, right = n - 1;
+        int maxArea = 0;
+
+        while (left < right) {
+
+            int h = Math.min(height[left], height[right]);
+            int w = right - left;
+
+            int area = h * w;
+
+            maxArea = Math.max(maxArea, area);
+
+            if (height[left] <= height[right]) {
+                left++;
+            }
+            else {
+                right--;
+            }
+        }
+
+        return maxArea;
+    }
+}
+```
+
+## 2. Approach (Easy Language)
+
+We are given an array where each element represents the height of a vertical line.
+
+We need to find two lines that can hold the maximum amount of water.
+
+We use the **Two Pointers technique**.
+
+**Step 1: Initialize two pointers**
+
+```java
+int left = 0;
+int right = n - 1;
+```
+
+- `left` starts from the first element.
+- `right` starts from the last element.
+
+Initially, we consider the container formed by the first and last lines.
+
+**Step 2: Calculate the height**
+
+```java
+int h = Math.min(height[left], height[right]);
+```
+
+The water level depends on the smaller of the two heights.
+
+**Step 3: Calculate the width**
+
+```java
+int w = right - left;
+```
+
+Width is the distance between the two pointers.
+
+**Step 4: Calculate the area**
+
+```java
+int area = h * w;
+```
+
+Formula:
+
+```text
+Area = Minimum Height × Width
+```
+
+**Step 5: Update maximum area**
+
+```java
+maxArea = Math.max(maxArea, area);
+```
+
+Keep track of the maximum area found so far.
+
+**Step 6: Move the pointers**
+
+This is the most important part.
+
+If the left height is smaller or equal:
+
+```java
+if (height[left] <= height[right]) {
+    left++;
+}
+```
+
+Otherwise:
+
+```java
+else {
+    right--;
+}
+```
+
+**Why?**
+
+- Water is limited by the smaller height.
+- If we move the taller pointer, the width decreases but the limiting height cannot improve.
+- Therefore, we move the smaller-height pointer to search for a potentially taller line.
+
+**Step 7: Repeat**
+
+Continue until `left` and `right` meet, then return `maxArea`.
+
+## 3. Dry Run
+
+**Input:**
+
+```text
+height = [1, 8, 6, 2, 5, 4, 8, 3, 7]
+```
+
+| Step | Left Height | Right Height | Width | Area | Max Area |
+|---|---:|---:|---:|---:|---:|
+| 1 | 1 | 7 | 8 | 8 | 8 |
+| 2 | 8 | 7 | 7 | 49 | 49 |
+| 3 | 8 | 3 | 6 | 18 | 49 |
+| 4 | 8 | 8 | 5 | 40 | 49 |
+| 5 | 2 | 8 | 4 | 8 | 49 |
+| 6 | 5 | 8 | 3 | 15 | 49 |
+| 7 | 4 | 8 | 2 | 8 | 49 |
+| 8 | 8 | 7 | 1 | 7 | 49 |
+
+**Output:**
+
+```text
+49
+```
+
+Maximum area is obtained using heights 8 and 7.
+
+```text
+Area = min(8, 7) × (8 - 1)
+     = 7 × 7
+     = 49
+```
+
+## 4. Complexity Analysis
+
+- **Time Complexity:** O(n)
+  - We traverse the array using two pointers.
+  - Each pointer moves towards the other at most n times.
+
+- **Space Complexity:** O(1)
+  - Only a few variables are used.
+  - No extra array or data structure is required.
+
+## 5. Important Points to Remember
+
+- This problem uses the Two Pointers technique.
+- Start with pointers at both ends.
+- Height is determined by the smaller line.
+- Width is `right - left`.
+- Area = Minimum Height × Width.
+- Update maximum area after every calculation.
+- Always move the pointer with the smaller height.
+- If both heights are equal, moving either pointer is valid.
+- Stop when `left == right`.
+
+## 6. Revision Shortcut
+
+**Container With Most Water = Two Pointers + Greedy Approach**
+
+```text
+1. left = 0, right = n-1
+
+2. Calculate:
+   h = min(height[left], height[right])
+
+3. Calculate:
+   w = right - left
+
+4. Calculate:
+   area = h * w
+
+5. Update:
+   maxArea = max(maxArea, area)
+
+6. Move smaller height pointer:
+   If left height <= right height:
+       left++
+   Else:
+       right--
+
+7. Return maxArea
+```
+
+**Main Concept:** Start with the widest possible container and keep moving the smaller-height pointer. This reduces width but gives a chance to find a taller boundary and a larger area.
+
+**Remember:** O(n) time and O(1) space.
