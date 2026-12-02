@@ -1,0 +1,148 @@
+# 283. Move Zeroes
+
+**Difficulty:** Easy  
+**Pattern:** Two Pointers  
+**Topic:** Array
+
+## 1. Java Code
+
+```java
+class Solution {
+    public void moveZeroes(int[] nums) {
+
+        int n = nums.length;
+        int left = 0;
+
+        for (int right = 0; right < n; right++) {
+
+            if (nums[right] != 0) {
+
+                int temp = nums[right];
+                nums[right] = nums[left];
+                nums[left] = temp;
+
+                left++;
+            }
+        }
+    }
+}
+```
+
+## 2. Approach (Easy Language)
+
+We are given an array containing zero and non-zero elements. We need to move all zeroes to the end while maintaining the relative order of non-zero elements.
+
+We use two pointers: `left` and `right`.
+
+**Step 1: Initialize left pointer**
+
+```java
+int left = 0;
+```
+
+- `left` represents the position where the next non-zero element should be placed.
+
+**Step 2: Traverse the array using right pointer**
+
+```java
+for (int right = 0; right < n; right++)
+```
+
+- `right` checks every element of the array.
+- It moves from left to right.
+
+**Step 3: Check if the current element is non-zero**
+
+```java
+if (nums[right] != 0)
+```
+
+If the current element is non-zero:
+
+- Swap `nums[right]` with `nums[left]`.
+- Increment `left`.
+
+```java
+int temp = nums[right];
+nums[right] = nums[left];
+nums[left] = temp;
+
+left++;
+```
+
+**Step 4: Continue**
+
+- If the element is zero, do nothing.
+- If the element is non-zero, bring it to the `left` position.
+- Continue until the entire array is traversed.
+
+This automatically moves all zeroes to the end.
+
+## 3. Dry Run
+
+**Input:**
+
+```text
+nums = [0, 1, 0, 3, 12]
+```
+
+Initially:
+
+```text
+left = 0
+```
+
+| Step | right | nums[right] | Action | Array |
+|---|---:|---:|---|---|
+| 1 | 0 | 0 | Skip | [0,1,0,3,12] |
+| 2 | 1 | 1 | Swap with left | [1,0,0,3,12] |
+| 3 | 2 | 0 | Skip | [1,0,0,3,12] |
+| 4 | 3 | 3 | Swap with left | [1,3,0,0,12] |
+| 5 | 4 | 12 | Swap with left | [1,3,12,0,0] |
+
+**Output:**
+
+```text
+[1, 3, 12, 0, 0]
+```
+
+## 4. Complexity Analysis
+
+- **Time Complexity:** O(n)
+  - We traverse the array only once.
+  - Each element takes constant time to process.
+
+- **Space Complexity:** O(1)
+  - We use only two pointers and one temporary variable.
+  - No extra array is created.
+
+## 5. Important Points to Remember
+
+- This problem uses the Two Pointers technique.
+- `right` traverses the complete array.
+- `left` tracks the position for the next non-zero element.
+- If `nums[right] == 0`, simply skip it.
+- If `nums[right] != 0`, swap it with `nums[left]`.
+- Increment `left` after every non-zero element.
+- Relative order of non-zero elements remains unchanged.
+- The operation is performed in-place.
+
+## 6. Revision Shortcut
+
+**Move Zeroes = Two Pointers + Swapping**
+
+- `right` → Traverses the array.
+- `left` → Tracks the next position for a non-zero element.
+
+```text
+nums[right] == 0
+→ Skip
+
+nums[right] != 0
+→ Swap nums[right] with nums[left]
+→ left++
+```
+
+**Main Concept:** Move all non-zero elements towards the beginning of the array while maintaining their order. Zeroes automatically remain at the end.
+
+**Remember:** This approach solves the problem in O(n) time and O(1) extra space.
