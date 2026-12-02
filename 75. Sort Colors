@@ -1,0 +1,187 @@
+# 75. Sort Colors
+
+**Difficulty:** Medium  
+**Pattern:** Three Pointers (Dutch National Flag Algorithm)  
+**Topic:** Array
+
+## 1. Java Code
+
+```java
+class Solution {
+    public void sortColors(int[] nums) {
+
+        int n = nums.length;
+
+        int low = 0, mid = 0, high = n - 1;
+
+        while (mid <= high) {
+
+            if (nums[mid] == 0) {
+
+                nums[mid] = nums[low];
+                nums[low] = 0;
+
+                mid++;
+                low++;
+            }
+            else if (nums[mid] == 1) {
+
+                mid++;
+            }
+            else {
+
+                nums[mid] = nums[high];
+                nums[high] = 2;
+
+                high--;
+            }
+        }
+    }
+}
+```
+
+## 2. Approach (Easy Language)
+
+We are given an array containing only three numbers:
+
+- `0` represents Red.
+- `1` represents White.
+- `2` represents Blue.
+
+We need to sort the array in the order `0, 1, 2` without using the sorting function.
+
+We use three pointers: `low`, `mid`, and `high`.
+
+**Step 1: Initialize three pointers**
+
+```java
+int low = 0, mid = 0, high = n - 1;
+```
+
+- `low` → Position where the next 0 should be placed.
+- `mid` → Current element we are checking.
+- `high` → Position where the next 2 should be placed.
+
+**Step 2: Run the while loop**
+
+```java
+while (mid <= high)
+```
+
+Continue until the middle pointer crosses the high pointer.
+
+**Step 3: Check the value at nums[mid]**
+
+There are three conditions:
+
+**Case 1: If nums[mid] == 0**
+
+```java
+nums[mid] = nums[low];
+nums[low] = 0;
+
+mid++;
+low++;
+```
+
+- Place 0 at the low position.
+- Move both `low` and `mid` forward.
+- This is because we have placed 0 in its correct position.
+
+**Case 2: If nums[mid] == 1**
+
+```java
+mid++;
+```
+
+- 1 is already in the correct middle section.
+- Simply move `mid` forward.
+- No swapping is required.
+
+**Case 3: If nums[mid] == 2**
+
+```java
+nums[mid] = nums[high];
+nums[high] = 2;
+
+high--;
+```
+
+- Place 2 at the high position.
+- Move `high` backward.
+- Do not move `mid` because the element received from the high position is not checked yet.
+
+## 3. Dry Run
+
+**Input:**
+
+```text
+nums = [2, 0, 2, 1, 1, 0]
+```
+
+Initially:
+
+```text
+low = 0, mid = 0, high = 5
+```
+
+| Step | nums[mid] | Action | low | mid | high |
+|---|---:|---|---:|---:|---:|
+| 1 | 2 | Move 2 to high | 0 | 0 | 4 |
+| 2 | 0 | Move 0 to low | 1 | 1 | 4 |
+| 3 | 0 | Move 0 to low | 2 | 2 | 4 |
+| 4 | 2 | Move 2 to high | 2 | 2 | 3 |
+| 5 | 1 | Move mid | 2 | 3 | 3 |
+| 6 | 1 | Move mid | 2 | 4 | 3 |
+
+Now `mid > high`, so the loop stops.
+
+**Output:**
+
+```text
+[0, 0, 1, 1, 2, 2]
+```
+
+## 4. Complexity Analysis
+
+- **Time Complexity:** O(n)
+  - We traverse the array using the middle pointer.
+  - Each element is processed at most once.
+
+- **Space Complexity:** O(1)
+  - We use only three pointers.
+  - Sorting happens in the original array (in-place).
+
+## 5. Important Points to Remember
+
+- This algorithm is called the Dutch National Flag Algorithm.
+- We use three pointers: `low`, `mid`, and `high`.
+- `0` goes to the left side.
+- `1` stays in the middle.
+- `2` goes to the right side.
+- When `nums[mid] == 2`, only move `high`, not `mid`.
+- When `nums[mid] == 1`, only move `mid`.
+- When `nums[mid] == 0`, move both `low` and `mid`.
+
+## 6. Revision Shortcut
+
+**Sort Colors = Three Pointers (Dutch National Flag Algorithm)**
+
+```text
+nums[mid] == 0
+→ Move to low
+→ low++, mid++
+
+nums[mid] == 1
+→ mid++
+
+nums[mid] == 2
+→ Move to high
+→ high--
+```
+
+**Remember the most important point:**
+
+When you encounter 2, don't increment `mid` because the element swapped from the right side has not been checked yet.
+
+**Main Concept:** Divide the array into three sections using three pointers, placing 0s on the left, 1s in the middle, and 2s on the right.
