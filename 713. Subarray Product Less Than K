@@ -1,0 +1,292 @@
+**Difficulty:** Medium  
+**Pattern:** Sliding Window (Variable Size)  
+**Topic:** Array
+
+## 1. Java Code
+
+```java
+class Solution {
+    public int numSubarrayProductLessThanK(int[] nums, int k) {
+
+        if (k <= 1) return 0;
+
+        int left = 0;
+        int count = 0;
+        int prod = 1;
+
+        for (int right = 0; right < nums.length; right++) {
+
+            prod *= nums[right];
+
+            while (prod >= k) {
+
+                prod /= nums[left];
+                left++;
+            }
+
+            count += right - left + 1;
+        }
+
+        return count;
+    }
+}
+```
+
+## 2. Approach (Easy Language)
+
+We are given an array of positive integers and a number `k`.
+
+We need to count the number of contiguous subarrays whose product is strictly less than `k`.
+
+We use the **Variable Size Sliding Window** technique.
+
+**Step 1: Handle the edge case**
+
+```java
+if (k <= 1) return 0;
+```
+
+All array elements are positive integers (at least 1).
+
+Therefore, no subarray can have a product strictly less than 1.
+
+**Step 2: Initialize variables**
+
+```java
+int left = 0;
+int count = 0;
+int prod = 1;
+```
+
+- `left` → Starting position of the window.
+- `right` → Ending position of the window.
+- `prod` → Product of all elements inside the current window.
+- `count` → Total number of valid subarrays.
+
+**Step 3: Expand the window**
+
+```java
+for (int right = 0; right < nums.length; right++) {
+    prod *= nums[right];
+}
+```
+
+Move the `right` pointer forward and multiply the new element into the current product.
+
+**Step 4: Shrink the window if product is greater than or equal to k**
+
+```java
+while (prod >= k) {
+
+    prod /= nums[left];
+    left++;
+}
+```
+
+If the product becomes greater than or equal to `k`:
+
+- Remove the leftmost element from the product by division.
+- Move `left` forward.
+- Continue until the product becomes strictly less than `k`.
+
+**Step 5: Count valid subarrays**
+
+```java
+count += right - left + 1;
+```
+
+This is the most important part of the problem.
+
+Once the current window product is less than `k`, all subarrays ending at `right` and starting between `left` and `right` are also valid.
+
+For example:
+
+```text
+Window = [5, 2, 6]
+
+Valid subarrays ending at 6:
+
+[6]
+[2, 6]
+[5, 2, 6]
+```
+
+Number of valid subarrays = 3.
+
+Formula:
+
+```text
+right - left + 1
+```
+
+Add this number to `count`.
+
+**Step 6: Return the answer**
+
+```java
+return count;
+```
+
+## 3. Dry Run
+
+**Input:**
+
+```text
+nums = [10, 5, 2, 6]
+k = 100
+```
+
+Initially:
+
+```text
+left = 0
+prod = 1
+count = 0
+```
+
+| right | Element | Product | Action | left | Count |
+|---:|---:|---:|---|---:|---:|
+| 0 | 10 | 10 | Valid: +1 | 0 | 1 |
+| 1 | 5 | 50 | Valid: +2 | 0 | 3 |
+| 2 | 2 | 100 | Shrink: 100 / 10 = 10, then +2 | 1 | 5 |
+| 3 | 6 | 60 | Valid: +3 | 1 | 8 |
+
+**Understanding the iterations:**
+
+Iteration 1:
+
+```text
+[10]
+
+Product = 10 < 100
+
+Valid subarrays = 1
+count = 1
+```
+
+Iteration 2:
+
+```text
+[10, 5]
+
+Product = 50 < 100
+
+Valid subarrays:
+[5]
+[10, 5]
+
+New count = 2
+Total count = 3
+```
+
+Iteration 3:
+
+```text
+[10, 5, 2]
+
+Product = 100
+```
+
+Product is not strictly less than 100.
+
+Remove 10:
+
+```text
+Product = 100 / 10 = 10
+
+New window = [5, 2]
+```
+
+Valid subarrays:
+
+```text
+[2]
+[5, 2]
+```
+
+New count = 2.
+
+Total count = 5.
+
+Iteration 4:
+
+```text
+[5, 2, 6]
+
+Product = 60 < 100
+```
+
+Valid subarrays:
+
+```text
+[6]
+[2, 6]
+[5, 2, 6]
+```
+
+New count = 3.
+
+Total count = 8.
+
+**Output:**
+
+```text
+8
+```
+
+## 4. Complexity Analysis
+
+- **Time Complexity:** O(n)
+  - Right pointer traverses the array once.
+  - Left pointer also moves forward at most n times.
+  - Each element enters and leaves the window at most once.
+
+- **Space Complexity:** O(1)
+  - Only a few variables are used.
+  - No extra array or data structure is required.
+
+## 5. Important Points to Remember
+
+- This problem uses Variable Size Sliding Window.
+- All array elements are positive integers.
+- `right` expands the window.
+- `left` shrinks the window.
+- `prod` stores the current window product.
+- Use `while (prod >= k)` because we must keep shrinking until the product becomes strictly less than k.
+- Division removes the outgoing element from the product.
+- `count += right - left + 1` counts all valid subarrays ending at the current right position.
+- Handle `k <= 1` separately.
+
+## 6. Revision Shortcut
+
+**Subarray Product Less Than K = Sliding Window + Product + Counting**
+
+```text
+1. If k <= 1:
+   return 0
+
+2. Initialize:
+   left = 0
+   prod = 1
+   count = 0
+
+3. Move right pointer.
+
+4. Multiply:
+   prod *= nums[right]
+
+5. If prod >= k:
+   while (prod >= k):
+       prod /= nums[left]
+       left++
+
+6. Count valid subarrays:
+   count += right - left + 1
+
+7. Return count
+```
+
+**Main Concept:** Expand the window by multiplying elements. If the product becomes greater than or equal to `k`, shrink the window using division. Once the product is valid, count all possible subarrays ending at `right`.
+
+**Remember:** O(n) time and O(1) space.
+
