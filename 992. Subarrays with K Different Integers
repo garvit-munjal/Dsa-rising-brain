@@ -1,0 +1,347 @@
+**Difficulty:** Hard  
+**Pattern:** Sliding Window (Variable Size)  
+**Topic:** Array, HashMap
+
+## 1. Java Code
+
+```java
+class Solution {
+    public int subarraysWithKDistinct(int[] nums, int k) {
+
+        return atMost(nums, k) - atMost(nums, k - 1);
+    }
+
+    private int atMost(int[] nums, int k) {
+
+        int left = 0;
+        int count = 0;
+
+        HashMap<Integer, Integer> map = new HashMap<>();
+
+        for (int right = 0; right < nums.length; right++) {
+
+            map.put(nums[right],
+                    map.getOrDefault(nums[right], 0) + 1);
+
+            while (map.size() > k) {
+
+                map.put(nums[left], map.get(nums[left]) - 1);
+
+                if (map.get(nums[left]) == 0) {
+                    map.remove(nums[left]);
+                }
+
+                left++;
+            }
+
+            count += right - left + 1;
+        }
+
+        return count;
+    }
+}
+```
+
+## 2. Approach (Easy Language)
+
+We are given an integer array and a number `k`.
+
+We need to count the number of contiguous subarrays containing **exactly k different integers**.
+
+We use the **Variable Size Sliding Window + HashMap** technique.
+
+But there is one important trick in this problem:
+
+We cannot directly count subarrays having exactly `k` distinct elements easily.
+
+Instead, we calculate:
+
+\[
+\boxed{Exactly(K) = AtMost(K) - AtMost(K-1)}
+\]
+
+### Step 1: Understand the main formula
+
+Suppose we want subarrays with exactly 2 distinct integers.
+
+We calculate two things:
+
+1. Number of subarrays having at most 2 distinct integers.
+2. Number of subarrays having at most 1 distinct integer.
+
+Then subtract them.
+
+```java
+return atMost(nums, k) - atMost(nums, k - 1);
+```
+
+**Why does this work?**
+
+- `AtMost(2)` includes subarrays with 1 or 2 distinct integers.
+- `AtMost(1)` includes subarrays with only 1 distinct integer.
+
+When we subtract:
+
+- Subarrays with 1 distinct integer get removed.
+- Subarrays with exactly 2 distinct integers remain.
+
+Therefore:
+
+```text
+AtMost(2) - AtMost(1) = Exactly(2)
+```
+
+### Step 2: Create the atMost() function
+
+```java
+private int atMost(int[] nums, int k)
+```
+
+This function counts the number of subarrays having at most `k` distinct integers.
+
+We use the same Sliding Window + HashMap approach as Fruit Into Baskets.
+
+### Step 3: Initialize variables
+
+```java
+int left = 0;
+int count = 0;
+
+HashMap<Integer, Integer> map = new HashMap<>();
+```
+
+- `left` → Starting position of the window.
+- `right` → Ending position of the window.
+- `count` → Total number of valid subarrays.
+- `map` → Stores each integer and its frequency.
+
+### Step 4: Expand the window
+
+```java
+for (int right = 0; right < nums.length; right++) {
+
+    map.put(nums[right],
+            map.getOrDefault(nums[right], 0) + 1);
+}
+```
+
+Move the `right` pointer forward and add the new element to the HashMap.
+
+- If the element already exists, increase its frequency.
+- Otherwise, insert it with frequency 1.
+
+### Step 5: Check distinct elements
+
+```java
+while (map.size() > k) {
+
+    map.put(nums[left], map.get(nums[left]) - 1);
+
+    if (map.get(nums[left]) == 0) {
+        map.remove(nums[left]);
+    }
+
+    left++;
+}
+```
+
+If the number of distinct elements becomes greater than `k`:
+
+- Decrease the frequency of the leftmost element.
+- If its frequency becomes zero, remove it from the HashMap.
+- Move `left` forward.
+- Continue until the window contains at most `k` distinct integers.
+
+Remember:
+
+`map.size()` gives the number of distinct integers, not their total frequency.
+
+### Step 6: Count valid subarrays
+
+```java
+count += right - left + 1;
+```
+
+This is the most important line.
+
+Once the window contains at most `k` distinct integers, all subarrays ending at `right` and starting between `left` and `right` are also valid.
+
+For example:
+
+```text
+Window = [1, 2, 1]
+
+Valid subarrays ending at current right:
+
+[1]
+[2, 1]
+[1, 2, 1]
+```
+
+Number of valid subarrays = 3.
+
+Therefore:
+
+```text
+count += right - left + 1
+```
+
+### Step 7: Calculate exactly K
+
+Finally:
+
+```java
+return atMost(nums, k) - atMost(nums, k - 1);
+```
+
+Subtract the number of subarrays having at most `k-1` distinct integers from the number having at most `k` distinct integers.
+
+This gives the number of subarrays having exactly `k` distinct integers.
+
+## 3. Dry Run
+
+**Input:**
+
+```text
+nums = [1, 2, 1, 2, 3]
+k = 2
+```
+
+We need exactly 2 distinct integers.
+
+First calculate:
+
+```text
+atMost(nums, 2)
+```
+
+| right | Element | Window | Distinct | New subarrays |
+|---:|---:|---|---:|---:|
+| 0 | 1 | [1] | 1 | 1 |
+| 1 | 2 | [1,2] | 2 | 2 |
+| 2 | 1 | [1,2,1] | 2 | 3 |
+| 3 | 2 | [1,2,1,2] | 2 | 4 |
+| 4 | 3 | [2,3] | 2 | 2 |
+
+At the last iteration, adding 3 creates three distinct integers. So we remove elements from the left until only two distinct integers remain.
+
+Total:
+
+```text
+atMost(2) = 1 + 2 + 3 + 4 + 2
+          = 12
+```
+
+Now calculate:
+
+```text
+atMost(nums, 1)
+```
+
+| right | Element | Valid window | New subarrays |
+|---:|---:|---|---:|
+| 0 | 1 | [1] | 1 |
+| 1 | 2 | [2] | 1 |
+| 2 | 1 | [1] | 1 |
+| 3 | 2 | [2] | 1 |
+| 4 | 3 | [3] | 1 |
+
+Total:
+
+```text
+atMost(1) = 5
+```
+
+Now apply the formula:
+
+```text
+Exactly(2) = AtMost(2) - AtMost(1)
+
+           = 12 - 5
+
+           = 7
+```
+
+**Output:**
+
+```text
+7
+```
+
+The 7 subarrays are:
+
+```text
+[1,2]
+[2,1]
+[1,2]
+[2,3]
+[1,2,1]
+[2,1,2]
+[1,2,1,2]
+```
+
+## 4. Complexity Analysis
+
+- **Time Complexity:** O(n)
+  - We traverse the array once in each `atMost()` call.
+  - Both left and right pointers move forward at most n times.
+  - HashMap operations take O(1) average time.
+  - We call `atMost()` twice, so overall complexity remains O(n).
+
+- **Space Complexity:** O(n)
+  - HashMap can store up to O(n) distinct integers in the general case.
+
+## 5. Important Points to Remember
+
+- This problem uses Variable Size Sliding Window + HashMap.
+- Exactly K is calculated using AtMost K minus AtMost K-1.
+- `map.size()` gives the number of distinct integers.
+- HashMap stores the frequency of every integer.
+- If distinct elements exceed K, shrink the window.
+- Remove an element from the map when its frequency becomes zero.
+- `count += right - left + 1` counts all valid subarrays ending at `right`.
+- The same `atMost()` helper function is reused twice.
+
+## 6. Revision Shortcut
+
+**Subarrays with K Different Integers = AtMost(K) - AtMost(K-1)**
+
+```text
+1. Main function:
+
+   return atMost(nums,k) - atMost(nums,k-1)
+
+2. In atMost():
+
+   left = 0
+   count = 0
+   map = {}
+
+3. Move right pointer.
+
+4. Add element to HashMap:
+   map.put(nums[right],
+   map.getOrDefault(nums[right],0)+1)
+
+5. If map.size() > k:
+
+   while (map.size() > k):
+
+       Decrease frequency of nums[left].
+
+       If frequency == 0:
+           Remove nums[left] from map.
+
+       left++
+
+6. Count valid subarrays:
+
+   count += right-left+1
+
+7. Return count.
+```
+
+**Main Concept:** We cannot directly count exactly K distinct subarrays easily. Calculate the number of subarrays with at most K distinct elements and subtract those with at most K-1 distinct elements.
+
+**Remember:** O(n) time and O(n) space.
+
