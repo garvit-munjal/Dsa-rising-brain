@@ -1,0 +1,316 @@
+**Difficulty:** Medium  
+**Pattern:** Sliding Window (Variable Size)  
+**Topic:** Array
+
+## 1. Java Code
+
+```java
+class Solution {
+    public int minSubArrayLen(int target, int[] nums) {
+
+        int sum = 0;
+        int left = 0;
+        int minLength = Integer.MAX_VALUE;
+
+        for (int right = 0; right < nums.length; right++) {
+
+            sum += nums[right];
+
+            while (sum >= target) {
+
+                minLength = Math.min(minLength, right - left + 1);
+
+                sum -= nums[left];
+                left++;
+            }
+        }
+
+        return minLength == Integer.MAX_VALUE ? 0 : minLength;
+    }
+}
+```
+
+## 2. Approach (Easy Language)
+
+We are given an array of positive integers and a `target`.
+
+We need to find the **minimum length of a contiguous subarray whose sum is greater than or equal to the target**.
+
+If no such subarray exists, return 0.
+
+We use the **Variable Size Sliding Window** technique.
+
+**Step 1: Initialize variables**
+
+```java
+int sum = 0;
+int left = 0;
+int minLength = Integer.MAX_VALUE;
+```
+
+- `sum` → Stores the sum of the current window.
+- `left` → Starting position of the window.
+- `right` → Ending position of the window.
+- `minLength` → Stores the minimum valid subarray length.
+
+We initialize `minLength` with `Integer.MAX_VALUE` because initially we haven't found any valid subarray.
+
+**Step 2: Expand the window**
+
+```java
+for (int right = 0; right < nums.length; right++) {
+    sum += nums[right];
+}
+```
+
+Move the `right` pointer forward and add the new element to the current window sum.
+
+**Step 3: Check whether sum is greater than or equal to target**
+
+```java
+while (sum >= target) {
+```
+
+If the current sum reaches the target, we have found a valid subarray.
+
+Now we try to make it smaller.
+
+**Step 4: Update minimum length**
+
+```java
+minLength = Math.min(minLength, right - left + 1);
+```
+
+Calculate the current window length:
+
+```text
+right - left + 1
+```
+
+Compare it with the previously stored minimum length and update `minLength`.
+
+**Step 5: Shrink the window**
+
+```java
+sum -= nums[left];
+left++;
+```
+
+- Remove the leftmost element from the current sum.
+- Move `left` forward.
+- Check again whether the remaining window sum is still greater than or equal to the target.
+
+We use `while` because we want to keep shrinking the window as long as it remains valid. This helps us find the minimum length.
+
+**Step 6: Return the answer**
+
+```java
+return minLength == Integer.MAX_VALUE ? 0 : minLength;
+```
+
+If no valid subarray was found, return 0. Otherwise, return the minimum length.
+
+## 3. Dry Run
+
+**Input:**
+
+```text
+target = 7
+nums = [2,3,1,2,4,3]
+```
+
+Initially:
+
+```text
+left = 0
+sum = 0
+minLength = Integer.MAX_VALUE
+```
+
+| right | Element | Current Sum | Action | minLength |
+|---:|---:|---:|---|---:|
+| 0 | 2 | 2 | Expand | INF |
+| 1 | 3 | 5 | Expand | INF |
+| 2 | 1 | 6 | Expand | INF |
+| 3 | 2 | 8 | Valid, shrink | 4 |
+| 4 | 4 | 10 | Valid, shrink | 3 |
+| 5 | 3 | 9 | Valid, shrink | 2 |
+
+Let's understand the important iterations.
+
+**Iteration 1:**
+
+```text
+Window = [2,3,1,2]
+Sum = 8
+Length = 4
+```
+
+Since 8 is greater than or equal to 7, update:
+
+```text
+minLength = 4
+```
+
+Remove 2:
+
+```text
+Window = [3,1,2]
+Sum = 6
+```
+
+Now sum is less than target, so stop shrinking.
+
+**Iteration 2:**
+
+Add 4:
+
+```text
+Window = [3,1,2,4]
+Sum = 10
+```
+
+Valid window. Update:
+
+```text
+minLength = 4
+```
+
+Remove 3:
+
+```text
+Window = [1,2,4]
+Sum = 7
+```
+
+Still valid!
+
+Update:
+
+```text
+minLength = 3
+```
+
+Remove 1:
+
+```text
+Window = [2,4]
+Sum = 6
+```
+
+Now stop shrinking.
+
+**Iteration 3:**
+
+Add 3:
+
+```text
+Window = [2,4,3]
+Sum = 9
+```
+
+Update:
+
+```text
+minLength = 3
+```
+
+Remove 2:
+
+```text
+Window = [4,3]
+Sum = 7
+```
+
+Still valid!
+
+Update:
+
+```text
+minLength = 2
+```
+
+Remove 4:
+
+```text
+Window = [3]
+Sum = 3
+```
+
+Stop shrinking.
+
+**Output:**
+
+```text
+2
+```
+
+The minimum valid subarray is:
+
+```text
+[4,3]
+```
+
+Its sum is 7 and its length is 2.
+
+## 4. Complexity Analysis
+
+- **Time Complexity:** O(n)
+  - Right pointer traverses the array once.
+  - Left pointer also moves forward at most n times.
+  - Even though we use a nested `while` loop, each element enters and leaves the window at most once.
+
+- **Space Complexity:** O(1)
+  - Only a few variables are used.
+  - No extra array or data structure is required.
+
+## 5. Important Points to Remember
+
+- This problem uses Variable Size Sliding Window.
+- `right` expands the window.
+- `left` shrinks the window.
+- `sum` stores the current window sum.
+- When `sum >= target`, the window is valid.
+- Update minimum length before removing an element.
+- Use `while`, not `if`, because we need to shrink repeatedly to find the smallest valid window.
+- All array elements are positive, which makes this sliding window approach possible.
+- Return 0 if no valid subarray exists.
+
+## 6. Revision Shortcut
+
+**Minimum Size Subarray Sum = Variable Size Sliding Window + Minimum Length**
+
+```text
+1. Initialize:
+   sum = 0
+   left = 0
+   minLength = Integer.MAX_VALUE
+
+2. Move right pointer.
+
+3. Add new element:
+   sum += nums[right]
+
+4. While sum >= target:
+
+   Update minimum:
+   minLength = min(minLength, right-left+1)
+
+   Remove outgoing element:
+   sum -= nums[left]
+
+   Move left:
+   left++
+
+5. Return:
+   If minLength == Integer.MAX_VALUE:
+       return 0
+
+   Otherwise:
+       return minLength
+```
+
+**Main Concept:** Expand the window until its sum reaches the target. Once it becomes valid, repeatedly shrink it from the left while updating the minimum length.
+
+**Remember:** O(n) time and O(1) space.
+
