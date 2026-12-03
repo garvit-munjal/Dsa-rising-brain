@@ -1,0 +1,352 @@
+**Difficulty:** Medium  
+**Pattern:** Sliding Window (Variable Size)  
+**Topic:** Array, HashMap
+
+## 1. Java Code
+
+```java
+class Solution {
+    public int totalFruit(int[] fruits) {
+
+        int left = 0;
+        int ans = 0;
+
+        HashMap<Integer, Integer> map = new HashMap<>();
+
+        for (int right = 0; right < fruits.length; right++) {
+
+            map.put(fruits[right],
+                    map.getOrDefault(fruits[right], 0) + 1);
+
+            while (map.size() > 2) {
+
+                map.put(fruits[left], map.get(fruits[left]) - 1);
+
+                if (map.get(fruits[left]) == 0) {
+                    map.remove(fruits[left]);
+                }
+
+                left++;
+            }
+
+            ans = Math.max(ans, right - left + 1);
+        }
+
+        return ans;
+    }
+}
+```
+
+## 2. Approach (Easy Language)
+
+We are given an array where each element represents the type of fruit produced by a tree.
+
+We have only **two baskets**, and each basket can contain only one type of fruit.
+
+We need to find the maximum number of fruits we can collect from consecutive trees.
+
+In simple words:
+
+**Find the longest contiguous subarray containing at most two distinct elements.**
+
+We use the **Variable Size Sliding Window + HashMap** technique.
+
+### Step 1: Initialize variables
+
+```java
+int left = 0;
+int ans = 0;
+
+HashMap<Integer, Integer> map = new HashMap<>();
+```
+
+- `left` → Starting position of the window.
+- `right` → Ending position of the window.
+- `ans` → Stores the maximum number of fruits collected.
+- `map` → Stores fruit types and their frequencies inside the current window.
+
+For example:
+
+```text
+map = {
+    1 = 2,
+    2 = 3
+}
+```
+
+This means:
+- Fruit type 1 appears twice.
+- Fruit type 2 appears three times.
+
+### Step 2: Expand the window
+
+```java
+for (int right = 0; right < fruits.length; right++) {
+```
+
+Move the `right` pointer forward and include the new fruit in the window.
+
+```java
+map.put(fruits[right],
+        map.getOrDefault(fruits[right], 0) + 1);
+```
+
+This updates the frequency of the current fruit.
+
+- If the fruit already exists in the map, increase its frequency.
+- If it doesn't exist, insert it with frequency 1.
+
+### Step 3: Check whether we have more than two fruit types
+
+```java
+while (map.size() > 2) {
+```
+
+Remember:
+
+`map.size()` tells us the number of distinct fruit types, not the total number of fruits.
+
+We are allowed only two distinct types.
+
+If the map contains more than two types, we must shrink the window.
+
+### Step 4: Remove the leftmost fruit
+
+```java
+map.put(fruits[left], map.get(fruits[left]) - 1);
+```
+
+Decrease the frequency of the fruit that is leaving the window.
+
+Now check:
+
+```java
+if (map.get(fruits[left]) == 0) {
+    map.remove(fruits[left]);
+}
+```
+
+If its frequency becomes zero, remove that fruit type completely from the HashMap.
+
+Finally:
+
+```java
+left++;
+```
+
+Move the left pointer forward.
+
+Repeat until the window contains at most two distinct fruit types.
+
+### Step 5: Calculate maximum window length
+
+```java
+ans = Math.max(ans, right - left + 1);
+```
+
+Once the window is valid:
+
+- Calculate its length.
+- Compare it with the previous maximum.
+- Update `ans` if the current window is larger.
+
+Window length:
+
+```text
+right - left + 1
+```
+
+### Step 6: Return the answer
+
+```java
+return ans;
+```
+
+This gives us the maximum number of fruits we can collect.
+
+## 3. Dry Run
+
+**Input:**
+
+```text
+fruits = [1, 2, 3, 2, 2]
+```
+
+We can collect at most two distinct fruit types.
+
+Initially:
+
+```text
+left = 0
+ans = 0
+map = {}
+```
+
+| right | Fruit | HashMap | Action | left | ans |
+|---:|---:|---|---|---:|---:|
+| 0 | 1 | {1=1} | Valid | 0 | 1 |
+| 1 | 2 | {1=1, 2=1} | Valid | 0 | 2 |
+| 2 | 3 | {1=1, 2=1, 3=1} | Shrink window | 1 | 2 |
+| 3 | 2 | {2=2, 3=1} | Valid | 1 | 3 |
+| 4 | 2 | {2=3, 3=1} | Valid | 1 | 4 |
+
+Let's understand the important iteration.
+
+**Iteration 1:**
+
+```text
+fruits[0] = 1
+
+map = {1=1}
+ans = 1
+```
+
+Only one fruit type. Valid window.
+
+**Iteration 2:**
+
+```text
+fruits[1] = 2
+
+map = {1=1, 2=1}
+ans = 2
+```
+
+Two fruit types. Still valid.
+
+**Iteration 3:**
+
+```text
+fruits[2] = 3
+
+map = {1=1, 2=1, 3=1}
+```
+
+Now we have three distinct fruit types.
+
+But we can have only two baskets.
+
+Remove the leftmost fruit:
+
+```text
+Remove fruit 1.
+
+map = {2=1, 3=1}
+left = 1
+```
+
+Now the window is valid again.
+
+**Iteration 4:**
+
+```text
+fruits[3] = 2
+
+map = {2=2, 3=1}
+```
+
+Window:
+
+```text
+[2, 3, 2]
+
+Length = 3
+ans = 3
+```
+
+**Iteration 5:**
+
+```text
+fruits[4] = 2
+
+map = {2=3, 3=1}
+```
+
+Window:
+
+```text
+[2, 3, 2, 2]
+
+Length = 4
+ans = 4
+```
+
+**Output:**
+
+```text
+4
+```
+
+The maximum valid subarray is:
+
+```text
+[2, 3, 2, 2]
+```
+
+It contains only two distinct fruit types.
+
+## 4. Complexity Analysis
+
+- **Time Complexity:** O(n)
+  - Right pointer traverses the array once.
+  - Left pointer also moves forward at most n times.
+  - HashMap operations take O(1) average time.
+
+- **Space Complexity:** O(1)
+  - HashMap stores at most three distinct fruit types temporarily.
+  - After shrinking, at most two types remain.
+  - Therefore, extra space is constant.
+
+## 5. Important Points to Remember
+
+- This problem uses Variable Size Sliding Window + HashMap.
+- We need the longest subarray with at most two distinct elements.
+- `right` expands the window.
+- HashMap stores the frequency of each fruit.
+- `map.size()` gives the number of distinct fruit types.
+- If `map.size() > 2`, shrink the window.
+- Decrease the frequency of the outgoing element.
+- Remove the key when its frequency becomes zero.
+- Update the maximum length only after the window becomes valid.
+- Use `while`, because we may need to remove multiple elements.
+
+## 6. Revision Shortcut
+
+**Fruit Into Baskets = Variable Sliding Window + HashMap + At Most 2 Distinct Elements**
+
+```text
+1. Initialize:
+   left = 0
+   ans = 0
+   HashMap = {}
+
+2. Move right pointer.
+
+3. Add current fruit:
+   map.put(fruits[right],
+   map.getOrDefault(fruits[right], 0) + 1)
+
+4. If map.size() > 2:
+
+   while (map.size() > 2):
+
+       Decrease frequency of fruits[left].
+
+       If frequency becomes 0:
+           Remove fruit from map.
+
+       left++
+
+5. Calculate window length:
+   right - left + 1
+
+6. Update:
+   ans = max(ans, window length)
+
+7. Return ans
+```
+
+**Main Concept:** Maintain a window containing at most two distinct fruit types. Use a HashMap to track frequencies and shrink the window whenever a third type appears.
+
+**Remember:** O(n) time and O(1) space.
+
