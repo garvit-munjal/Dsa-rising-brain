@@ -1,10 +1,10 @@
+# 1004. Max Consecutive Ones III
+
 **Difficulty:** Medium  
 **Pattern:** Sliding Window (Variable Size)  
 **Topic:** Array
 
 ## 1. Java Code
-
-Updated version of your solution with `maxLen` calculation:
 
 ```java
 class Solution {
@@ -30,7 +30,9 @@ class Solution {
                 left++;
             }
 
-            maxLen = Math.max(maxLen, right - left + 1);
+            if (zeroCount <= k) {
+                maxLen = Math.max(maxLen, right - left + 1);
+            }
         }
 
         return maxLen;
@@ -42,9 +44,7 @@ class Solution {
 
 We are given a binary array containing 0s and 1s and an integer `k`.
 
-We can flip at most `k` zeroes into ones.
-
-We need to find the maximum length of consecutive 1s after flipping at most `k` zeroes.
+We can flip at most `k` zeroes into ones. We need to find the maximum length of consecutive 1s possible after flipping at most `k` zeroes.
 
 We use the **Variable Size Sliding Window** technique.
 
@@ -56,8 +56,8 @@ int zeroCount = 0;
 int maxLen = 0;
 ```
 
-- `left` → Starting position of our window.
-- `right` → Ending position of our window.
+- `left` → Starting position of the window.
+- `right` → Ending position of the window.
 - `zeroCount` → Counts zeroes inside the current window.
 - `maxLen` → Stores the maximum valid window length.
 
@@ -92,25 +92,28 @@ if (zeroCount > k) {
 }
 ```
 
-If zeroes become greater than `k`:
+If the number of zeroes becomes greater than `k`:
 
 - Check the element at `left`.
 - If it is zero, decrease `zeroCount`.
-- Move `left` forward.
+- Move `left` forward by one position.
 
-This removes the leftmost element from our window.
+**Important:** We use `if` instead of `while`, so the window may temporarily remain invalid after moving `left` once.
 
-**Step 4: Calculate maximum window length**
+**Step 4: Check whether the window is valid**
 
 ```java
-maxLen = Math.max(maxLen, right - left + 1);
+if (zeroCount <= k) {
+    maxLen = Math.max(maxLen, right - left + 1);
+}
 ```
 
-Window length formula:
+This is an important condition in your implementation.
 
-`right - left + 1`
-
-Compare the current window length with the maximum length and update it.
+- If `zeroCount <= k`, the window is valid.
+- Calculate its length using `right - left + 1`.
+- Update `maxLen` if the current window is larger.
+- If `zeroCount > k`, don't update the maximum.
 
 **Step 5: Return the answer**
 
@@ -138,9 +141,9 @@ We can flip at most 2 zeroes.
 | 2 | 1 | 0 | 0 | 3 | 3 |
 | 3 | 0 | 1 | 0 | 4 | 4 |
 | 4 | 0 | 2 | 0 | 5 | 5 |
-| 5 | 0 | 3 | 1 | 5 | 5 |
-| 6 | 1 | 3 | 2 | 5 | 5 |
-| 7 | 1 | 3 | 3 | 5 | 5 |
+| 5 | 0 | 2 | 1 | Invalid | 5 |
+| 6 | 1 | 2 | 2 | 5 | 5 |
+| 7 | 1 | 2 | 3 | 5 | 5 |
 | 8 | 1 | 2 | 4 | 5 | 5 |
 | 9 | 1 | 2 | 4 | 6 | 6 |
 | 10 | 0 | 2 | 5 | 6 | 6 |
@@ -151,13 +154,13 @@ We can flip at most 2 zeroes.
 6
 ```
 
-The maximum possible window has length 6.
+The maximum valid window length is 6.
 
 ## 4. Complexity Analysis
 
 - **Time Complexity:** O(n)
-  - Right pointer traverses the array once.
-  - Left pointer also moves forward at most n times.
+  - The right pointer traverses the array once.
+  - The left pointer also moves forward at most n times.
 
 - **Space Complexity:** O(1)
   - Only a few variables are used.
@@ -169,10 +172,11 @@ The maximum possible window has length 6.
 - `right` expands the window.
 - `left` shrinks the window.
 - `zeroCount` tracks the number of zeroes.
-- We can have at most `k` zeroes in a valid window.
-- If zeroCount exceeds `k`, move `left` forward.
-- Calculate window length using `right - left + 1`.
-- Update `maxLen` to store the maximum answer.
+- We can flip at most `k` zeroes.
+- If `zeroCount > k`, move `left` forward once.
+- If the element leaving the window is zero, decrease `zeroCount`.
+- Update `maxLen` only when `zeroCount <= k`.
+- Window length = `right - left + 1`.
 
 ## 6. Revision Shortcut
 
@@ -195,15 +199,17 @@ The maximum possible window has length 6.
 
    left++
 
-5. Calculate:
-   windowLength = right - left + 1
+5. Check:
+   If zeroCount <= k:
 
-6. Update:
-   maxLen = max(maxLen, windowLength)
+       windowLength = right - left + 1
 
-7. Return maxLen
+       maxLen = max(maxLen, windowLength)
+
+6. Return maxLen
 ```
 
-**Main Concept:** Expand the window using `right`. If zeroes exceed `k`, move `left` forward. Keep tracking the maximum window length.
+**Main Concept:** Expand the window using `right`. If zeroes exceed `k`, move `left` forward once. Calculate the maximum length only when the window is valid.
 
 **Remember:** O(n) time and O(1) space.
+
