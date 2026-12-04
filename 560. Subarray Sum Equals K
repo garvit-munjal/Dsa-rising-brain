@@ -29,6 +29,20 @@ class Solution {
         return count;
     }
 }
+
+Why do we search for prefixSum - k?
+
+We know:
+Current Prefix Sum - Previous Prefix Sum = k
+Rearranging:
+Previous Prefix Sum = Current Prefix Sum - k
+So, we search for prefixSum - k in the HashMap because that is the previous prefix sum we need to find to get our target sum k.
+
+Important: The frequency of prefixSum - k tells us how many times we can subtract that previous prefix sum from the current prefix sum. Each occurrence represents one valid subarray whose sum equals k.
+
+Therefore:
+count += map.get(prefixSum - k);
+We add its frequency because each occurrence gives us another valid subarray.
 ```
 
 ## 2. Approach (Easy Language)
@@ -321,3 +335,4 @@ Whenever a problem asks you to **count subarrays having a particular sum**, thin
 | Subarray Sum Equals K | Prefix Sum + HashMap |
 
 **Important difference:** Sliding Window is often useful when the array has positive numbers and the window can be adjusted predictably. Prefix Sum + HashMap is particularly useful when negative numbers are also allowed, as in this problem.
+
