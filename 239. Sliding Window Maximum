@@ -1,0 +1,282 @@
+**Difficulty:** Hard  
+**Pattern:** Fixed Size Sliding Window + Monotonic Deque  
+**Topic:** Array, Sliding Window, Deque
+
+## 1. Java Code (Copy-Paste)
+
+```java
+class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+
+        int n = nums.length;
+
+        int[] result = new int[n-k+1];
+        Deque<Integer> deque = new LinkedList<>();
+
+        for(int right = 0; right < n; right++){
+
+            // Remove indices outside current window
+            while(!deque.isEmpty() && deque.peekFirst() <= right-k){
+                deque.pollFirst();
+            }
+
+            // Remove smaller elements from back
+            while(!deque.isEmpty() && nums[deque.peekLast()] < nums[right]){
+                deque.pollLast();
+            }
+
+            // Add current index
+            deque.addLast(right);
+
+            // Store maximum of current window
+            if(right >= k-1){
+                result[right-k+1] = nums[deque.peekFirst()];
+            }
+        }
+
+        return result;
+    }
+}
+```
+
+## 2. Approach (Easy Language)
+
+We are given an array and a window size `k`.
+
+We need to find the maximum element in every window of size `k` while moving the window from left to right.
+
+We use **Fixed Size Sliding Window + Monotonic Deque**.
+
+The main idea is to maintain a Deque in decreasing order of values, so that the front always contains the maximum element.
+
+### Step 1: Initialize variables
+
+```java
+int n = nums.length;
+
+int[] result = new int[n-k+1];
+Deque<Integer> deque = new LinkedList<>();
+```
+
+- `result` → Stores maximum of every window.
+- `deque` → Stores indices of array elements, not actual values.
+- `n-k+1` → Total number of windows.
+
+**Important:** We store indices instead of values because we need to identify whether an element has gone outside the current window.
+
+### Step 2: Remove expired indices from the front
+
+```java
+while(!deque.isEmpty() && deque.peekFirst() <= right-k){
+    deque.pollFirst();
+}
+```
+
+As the window moves forward, some old elements become invalid because they are no longer inside the current window.
+
+We remove those indices from the front.
+
+Example:
+
+```text
+nums = [1,3,-1,-3,5]
+k = 3
+```
+
+When `right = 3`, the current window is:
+
+```text
+[3,-1,-3]
+```
+
+Index 0 is outside the current window, so we remove it.
+
+### Step 3: Remove smaller elements from the back
+
+```java
+while(!deque.isEmpty() && nums[deque.peekLast()] < nums[right]){
+    deque.pollLast();
+}
+```
+
+This is the most important step.
+
+Suppose:
+
+```text
+Deque values = [3,1,-1]
+New element = 5
+```
+
+We remove all smaller elements from the back because they can never become the maximum while the newer, larger element is still inside the window.
+
+After removing:
+
+```text
+Deque = [5]
+```
+
+**Why?**
+
+Because we only need the maximum element.
+
+If a newer element is greater than an older element, the older element is useless for finding the maximum in future windows.
+
+### Step 4: Add current index
+
+```java
+deque.addLast(right);
+```
+
+Add the current index at the back of the Deque.
+
+Remember: We store indices, not values.
+
+### Step 5: Store maximum when window size becomes K
+
+```java
+if(right >= k-1){
+    result[right-k+1] = nums[deque.peekFirst()];
+}
+```
+
+Once we have processed at least `k` elements, our first complete window is ready.
+
+The front of the Deque always contains the index of the maximum element.
+
+Therefore:
+
+```java
+nums[deque.peekFirst()]
+```
+
+gives us the maximum element of the current window.
+
+We store it in the result array.
+
+## 3. Dry Run
+
+**Input:**
+
+```text
+nums = [1,3,-1,-3,5,3,6,7]
+k = 3
+```
+
+We maintain a Deque of indices. The corresponding values remain in decreasing order.
+
+| right | Element | Deque values | Maximum |
+|---|---:|---|---:|
+| 0 | 1 | [1] | - |
+| 1 | 3 | [3] | - |
+| 2 | -1 | [3,-1] | 3 |
+| 3 | -3 | [3,-1,-3] | 3 |
+| 4 | 5 | [5] | 5 |
+| 5 | 3 | [5,3] | 5 |
+| 6 | 6 | [6] | 6 |
+| 7 | 7 | [7] | 7 |
+
+Final Output:
+
+```text
+[3,3,5,5,6,7]
+```
+
+## 4. Why Deque instead of Normal Queue?
+
+A normal Queue generally follows FIFO (First In, First Out).
+
+But here we need two operations:
+
+1. Remove expired elements from the front.
+2. Remove smaller elements from the back.
+
+A Deque allows insertion and deletion from both ends.
+
+Important operations:
+
+| Operation | Meaning |
+|---|---|
+| `peekFirst()` | Get front element |
+| `pollFirst()` | Remove front element |
+| `peekLast()` | Get last element |
+| `pollLast()` | Remove last element |
+| `addLast()` | Add at the back |
+
+## 5. Complexity Analysis
+
+**Time Complexity: O(n)**
+
+- Every index enters the Deque once.
+- Every index is removed at most once.
+- Although we use while loops, total operations across the entire array are O(n).
+
+**Auxiliary Space Complexity: O(k)**
+
+- Deque stores at most k indices.
+- Result array requires O(n-k+1) additional space.
+
+## 6. Revision Shortcut
+
+**Sliding Window Maximum – Monotonic Deque**
+
+1. Create result array of size `n-k+1`.
+2. Create Deque to store indices.
+3. Traverse array using `right`.
+
+**Three important operations inside the loop:**
+
+**1. Remove expired indices:**
+
+```java
+while(!deque.isEmpty() && deque.peekFirst() <= right-k){
+    deque.pollFirst();
+}
+```
+
+**2. Remove smaller elements:**
+
+```java
+while(!deque.isEmpty() && nums[deque.peekLast()] < nums[right]){
+    deque.pollLast();
+}
+```
+
+**3. Add current index:**
+
+```java
+deque.addLast(right);
+```
+
+**4. Store maximum:**
+
+```java
+if(right >= k-1){
+    result[right-k+1] = nums[deque.peekFirst()];
+}
+```
+
+### Remember
+
+- Deque stores indices, not values.
+- Front always contains the maximum element's index.
+- Deque values remain in decreasing order.
+- Remove expired indices from the front.
+- Remove smaller elements from the back.
+- Store the maximum once the window reaches size K.
+
+## 7. Connection with Previous Sliding Window Problems
+
+| Problem | Technique | What we maintain |
+|---|---|---|
+| Maximum Sum Subarray of Size K | Fixed Sliding Window | Window sum |
+| Minimum Size Subarray Sum | Variable Sliding Window | Window sum |
+| Fruit Into Baskets | Variable Sliding Window | HashMap |
+| Subarrays with K Different Integers | Variable Sliding Window | HashMap + AtMost |
+| Sliding Window Maximum | Fixed Sliding Window | Monotonic Deque |
+
+**Main Concept:** In normal Sliding Window problems, we maintain a sum, count or frequency. In this problem, we maintain a Deque containing potential maximum elements in decreasing order.
+
+**Pattern to remember:** Fixed Size Sliding Window + Monotonic Deque.
+
+**Complexity:** O(n) time.
