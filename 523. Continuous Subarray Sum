@@ -1,0 +1,168 @@
+# 523. Continuous Subarray Sum
+
+**Pattern: Prefix Sum + HashMap (Remainder)**
+
+## 1. Java Code
+
+```java
+class Solution {
+    public boolean checkSubarraySum(int[] nums, int k) {
+
+        Map<Long, Integer> map = new HashMap<>();
+
+        map.put(0L, -1);
+
+        long prefixSum = 0;
+
+        for (int i = 0; i < nums.length; i++) {
+
+            prefixSum += nums[i];
+
+            long rem = (k == 0) ? prefixSum : prefixSum % Math.abs((long) k);
+
+            if (map.containsKey(rem)) {
+
+                if (i - map.get(rem) >= 2) {
+                    return true;
+                }
+            }
+            else {
+                map.put(rem, i);
+            }
+        }
+
+        return false;
+    }
+}
+```
+
+## 2. Approach (Easy Language)
+
+We need to find a continuous subarray:
+- Its length must be at least 2.
+- Its sum must be a multiple of k.
+
+**Step 1: Calculate Prefix Sum**
+
+Keep adding array elements to `prefixSum`.
+
+**Step 2: Calculate Remainder**
+
+```java
+rem = prefixSum % k;
+```
+
+Instead of storing the complete prefix sum, we store its remainder in the HashMap.
+
+**Step 3: Why are we checking the same remainder?**
+
+Suppose:
+
+```text
+Current Prefix Sum - Previous Prefix Sum = Subarray Sum
+```
+
+We need this subarray sum to be a multiple of k.
+
+If two prefix sums have the same remainder when divided by k, their difference will always be divisible by k.
+
+For example:
+
+```text
+Previous Prefix Sum = 5
+Current Prefix Sum  = 17
+k = 6
+
+5 % 6 = 5
+17 % 6 = 5
+
+17 - 5 = 12
+
+12 is divisible by 6.
+```
+
+Therefore, whenever we find the same remainder again in the HashMap, we have found a subarray whose sum is a multiple of k.
+
+**Step 4: Check Subarray Length**
+
+```java
+if (i - map.get(rem) >= 2)
+```
+
+We check whether the distance between the current index and the previous index is at least 2.
+
+This ensures that the subarray contains at least two elements.
+
+**Step 5: Store Only the First Occurrence**
+
+```java
+else {
+    map.put(rem, i);
+}
+```
+
+We store only the first occurrence of each remainder because we want the maximum distance between matching remainders, giving us the best chance of satisfying the minimum length condition.
+
+## 3. Dry Run
+
+Input:
+
+```text
+nums = [23, 2, 4, 6, 7]
+k = 6
+```
+
+| Index | Number | Prefix Sum | Remainder |
+|---|---:|---:|---:|
+| 0 | 23 | 23 | 5 |
+| 1 | 2 | 25 | 1 |
+| 2 | 4 | 29 | 5 |
+| 3 | 6 | 35 | 5 |
+| 4 | 7 | 42 | 0 |
+
+At index 2:
+
+- Current remainder = 5.
+- Remainder 5 already exists at index 0.
+- Distance = 2 - 0 = 2.
+- Length condition satisfied.
+
+Subarray:
+
+```text
+[2, 4]
+
+Sum = 6
+6 % 6 = 0
+```
+
+Output:
+
+```text
+true
+```
+
+## 4. Complexity
+
+- **Time Complexity:** O(n) — We traverse the array once and HashMap operations take O(1) average time.
+- **Space Complexity:** O(n) — HashMap can store up to n different remainders.
+
+## 5. Remember This
+
+```text
+Prefix Sum + HashMap (Remainder)
+
+Same Remainder = Subarray Sum is divisible by k.
+
+Index Difference >= 2 = Minimum subarray length satisfied.
+
+Store only the first occurrence of each remainder.
+```
+
+**Important Edge Case:**
+
+When `k == 0`, we cannot use modulo by zero.
+
+In this case, we check whether two prefix sums are equal. Their difference will be zero, which is a multiple of zero under the problem's special case.
+
+**Key Takeaway:** Instead of checking every subarray, use Prefix Sum + HashMap to find matching remainders efficiently.
