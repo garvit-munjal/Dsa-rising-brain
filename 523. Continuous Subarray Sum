@@ -18,7 +18,7 @@ class Solution {
 
             prefixSum += nums[i];
 
-            long rem = (k == 0) ? prefixSum : prefixSum % Math.abs((long) k);
+            long rem =  prefixSum % Math.abs((long) k);
 
             if (map.containsKey(rem)) {
 
