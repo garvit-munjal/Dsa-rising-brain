@@ -1,0 +1,117 @@
+# 238. Product of Array Except Self
+
+**Pattern: Prefix Product + Suffix Product**
+
+## 1. Java Code
+
+```java
+class Solution {
+    public int[] productExceptSelf(int[] nums) {
+
+        int n = nums.length;
+        int[] answer = new int[n];
+
+        // Step 1: Calculate Prefix Product
+        answer[0] = 1;
+
+        for (int i = 1; i < n; i++) {
+            answer[i] = answer[i - 1] * nums[i - 1];
+        }
+
+        // Step 2: Calculate Suffix Product
+        int rightProduct = 1;
+
+        for (int i = n - 1; i >= 0; i--) {
+
+            answer[i] = answer[i] * rightProduct;
+
+            rightProduct *= nums[i];
+        }
+
+        return answer;
+    }
+}
+```
+
+## 2. Approach (Easy Language)
+
+We need to calculate the product of all elements except the current element without using division.
+
+We divide the work into two parts:
+
+**Step 1: Prefix Product (Left Side)**
+
+- Calculate the product of all elements present on the left side of the current index.
+- Store this product in the `answer` array.
+- `answer[0] = 1` because there is nothing on the left side of index 0.
+
+```java
+answer[i] = answer[i - 1] * nums[i - 1];
+```
+
+**Step 2: Suffix Product (Right Side)**
+
+- Start from the right using `rightProduct = 1`.
+- Multiply the prefix product already stored in `answer[i]` with the suffix product.
+- Update `rightProduct` by multiplying it with the current element.
+
+```java
+answer[i] = answer[i] * rightProduct;
+rightProduct *= nums[i];
+```
+
+**Main Logic:**
+
+For every index:
+
+```text
+Answer[i] = Product of Left Elements * Product of Right Elements
+```
+
+In simple words, first calculate the product of everything on the left, then multiply it by the product of everything on the right.
+
+## 3. Dry Run
+
+**Input:**
+
+```text
+nums = [1, 2, 3, 4]
+```
+
+**Step 1: Prefix Product**
+
+```text
+answer = [1, 1, 2, 6]
+```
+
+**Step 2: Suffix Product (Right to Left)**
+
+| Index | Prefix Product | Right Product | Final Answer |
+|---|---:|---:|---:|
+| 3 | 6 | 1 | 6 |
+| 2 | 2 | 4 | 8 |
+| 1 | 1 | 12 | 12 |
+| 0 | 1 | 24 | 24 |
+
+**Output:**
+
+```text
+[24, 12, 8, 6]
+```
+
+## 4. Complexity
+
+- **Time Complexity:** O(n) — Two traversals of the array.
+- **Space Complexity:** O(1) auxiliary space, excluding the output array.
+
+## 5. Remember This
+
+```text
+Prefix Product = Product of elements on the left.
+
+Suffix Product = Product of elements on the right.
+
+Final Answer = Prefix Product * Suffix Product.
+```
+
+**Key Takeaway:** Instead of using division, calculate left and right products separately and multiply them to get the answer.
