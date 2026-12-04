@@ -1,0 +1,323 @@
+**Difficulty:** Medium  
+**Pattern:** Prefix Sum + HashMap  
+**Topic:** Array, HashMap
+
+## 1. Java Code (Copy-Paste)
+
+```java
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+
+        HashMap<Integer,Integer> map = new HashMap<>();
+
+        map.put(0,1);
+
+        int count = 0;
+        int prefixSum = 0;
+
+        for(int n : nums){
+
+            prefixSum += n;
+
+            if(map.containsKey(prefixSum-k)){
+                count += map.get(prefixSum-k);
+            }
+
+            map.put(prefixSum, map.getOrDefault(prefixSum,0)+1);
+        }
+
+        return count;
+    }
+}
+```
+
+## 2. Approach (Easy Language)
+
+We are given an integer array and a target `k`.
+
+We need to count the total number of contiguous subarrays whose sum is equal to `k`.
+
+We use **Prefix Sum + HashMap**.
+
+The main idea is that instead of calculating the sum of every possible subarray, we maintain a running prefix sum and use a HashMap to remember previously seen prefix sums.
+
+### Step 1: Initialize HashMap
+
+```java
+HashMap<Integer,Integer> map = new HashMap<>();
+
+map.put(0,1);
+```
+
+We use HashMap to store:
+
+- Key → Prefix Sum.
+- Value → Frequency (how many times this prefix sum has occurred).
+
+**Why `map.put(0,1)`?**
+
+This is very important.
+
+It means that a prefix sum of 0 has occurred once before starting the array.
+
+This helps us count subarrays that start from index 0.
+
+For example:
+
+```text
+nums = [3, 2]
+k = 3
+```
+
+When prefixSum becomes 3:
+
+```text
+prefixSum - k = 3 - 3 = 0
+```
+
+Since 0 already exists in the map, we find a valid subarray `[3]`.
+
+Without initializing `map.put(0,1)`, we would miss such subarrays.
+
+### Step 2: Initialize variables
+
+```java
+int count = 0;
+int prefixSum = 0;
+```
+
+- `count` → Stores the total number of valid subarrays.
+- `prefixSum` → Stores the running sum from the beginning of the array.
+
+### Step 3: Traverse the array
+
+```java
+for(int n : nums){
+    prefixSum += n;
+}
+```
+
+We traverse every element and keep adding it to `prefixSum`.
+
+Example:
+
+```text
+nums = [1, 2, 3]
+
+prefixSum:
+1
+3
+6
+```
+
+### Step 4: Check prefixSum - k
+
+```java
+if(map.containsKey(prefixSum-k)){
+    count += map.get(prefixSum-k);
+}
+```
+
+This is the most important part of the problem.
+
+Let's understand the formula.
+
+Suppose:
+
+- Current prefix sum = 6.
+- Target sum = 3.
+
+We calculate:
+
+```text
+prefixSum - k
+
+= 6 - 3
+
+= 3
+```
+
+If prefix sum 3 has already occurred before, it means the elements between that previous prefix sum and the current position have a sum of 3.
+
+**Formula:**
+
+```text
+Current Prefix Sum - Previous Prefix Sum = K
+```
+
+Therefore:
+
+```text
+Previous Prefix Sum = Current Prefix Sum - K
+```
+
+We search for this previous prefix sum in our HashMap.
+
+If it exists, we add its frequency to `count`.
+
+**Why add frequency instead of just 1?**
+
+Because the same prefix sum can occur multiple times.
+
+Each occurrence can represent a different valid subarray ending at the current index.
+
+### Step 5: Update HashMap
+
+```java
+map.put(prefixSum, map.getOrDefault(prefixSum,0)+1);
+```
+
+After checking for a valid subarray, we store the current prefix sum in the HashMap.
+
+- If it already exists, increase its frequency.
+- Otherwise, insert it with frequency 1.
+
+**Important:** We first check `prefixSum-k` and then update the HashMap. This ensures we don't count an empty subarray.
+
+### Step 6: Return the answer
+
+```java
+return count;
+```
+
+After traversing the entire array, return the total number of valid subarrays.
+
+## 3. Dry Run
+
+**Input:**
+
+```text
+nums = [1, 1, 1]
+k = 2
+```
+
+Initially:
+
+```text
+map = {0=1}
+count = 0
+prefixSum = 0
+```
+
+| Element | Prefix Sum | PrefixSum - K | Found in map? | Count |
+|---:|---:|---:|---|---:|
+| 1 | 1 | -1 | No | 0 |
+| 1 | 2 | 0 | Yes (frequency 1) | 1 |
+| 1 | 3 | 1 | Yes (frequency 1) | 2 |
+
+Final HashMap:
+
+```text
+{0=1, 1=1, 2=1, 3=1}
+```
+
+Final output:
+
+```text
+2
+```
+
+The two valid subarrays are:
+
+```text
+[1,1]  // Index 0 to 1
+[1,1]  // Index 1 to 2
+```
+
+## 4. Complexity Analysis
+
+**Time Complexity: O(n)**
+
+- We traverse the array once.
+- HashMap insertion and searching take O(1) average time.
+- Therefore, overall time complexity is O(n).
+
+**Space Complexity: O(n)**
+
+- In the worst case, HashMap can store up to n+1 different prefix sums.
+
+## 5. Revision Shortcut
+
+**Subarray Sum Equals K – Prefix Sum + HashMap**
+
+1. Create HashMap:
+
+```java
+HashMap<Integer,Integer> map = new HashMap<>();
+map.put(0,1);
+```
+
+2. Initialize:
+
+```java
+int count = 0;
+int prefixSum = 0;
+```
+
+3. Traverse array:
+
+```java
+for(int n : nums){
+    prefixSum += n;
+```
+
+4. Check previous prefix sum:
+
+```java
+if(map.containsKey(prefixSum-k)){
+    count += map.get(prefixSum-k);
+}
+```
+
+5. Update frequency:
+
+```java
+map.put(prefixSum, map.getOrDefault(prefixSum,0)+1);
+```
+
+6. Return:
+
+```java
+return count;
+```
+
+### Remember
+
+- Prefix Sum stores the running sum.
+- HashMap stores prefix sum and its frequency.
+- `prefixSum - k` helps find previous prefix sums.
+- Add the frequency, not just 1.
+- Initialize HashMap with `map.put(0,1)`.
+- Check before updating the current prefix sum.
+
+## 6. Important Concept to Remember
+
+The most important formula:
+
+```text
+Current Prefix Sum - Previous Prefix Sum = K
+```
+
+Therefore:
+
+```text
+Previous Prefix Sum = Current Prefix Sum - K
+```
+
+Whenever a problem asks you to **count subarrays having a particular sum**, think about:
+
+**Prefix Sum + HashMap.**
+
+**Complexity:** O(n) time and O(n) space.
+
+## 7. Connection with Previous Sliding Window Problems
+
+| Problem | Main technique |
+|---|---|
+| Maximum Sum Subarray of Size K | Fixed Sliding Window |
+| Minimum Size Subarray Sum | Variable Sliding Window |
+| Subarray Product Less Than K | Sliding Window |
+| Subarrays with K Different Integers | AtMost(K) - AtMost(K-1) |
+| Subarray Sum Equals K | Prefix Sum + HashMap |
+
+**Important difference:** Sliding Window is often useful when the array has positive numbers and the window can be adjusted predictably. Prefix Sum + HashMap is particularly useful when negative numbers are also allowed, as in this problem.
