@@ -1,0 +1,150 @@
+# 53. Maximum Subarray
+
+**Pattern:** Kadane's Algorithm (Greedy)
+
+## 1. Understand the Question
+
+We are given an integer array. We need to find a **contiguous subarray** whose sum is maximum and return that sum.
+
+Example:
+
+`nums = [-2,1,-3,4,-1,2,1,-5,4]`
+
+The maximum sum subarray is:
+
+`[4,-1,2,1]`
+
+Sum = `4 - 1 + 2 + 1 = 6`
+
+Answer = `6`
+
+## 2. Approach: Kadane's Algorithm
+
+We use two variables:
+
+1. `currSum` = Sum of the current subarray.
+2. `maxSum` = Maximum sum found so far.
+
+### Logic
+
+1. Initialize `maxSum = nums[0]` because the array can contain negative numbers.
+2. Initialize `currSum = 0`.
+3. Traverse the array.
+4. Add the current element to `currSum`.
+5. Update maximum sum:
+
+   `maxSum = Math.max(currSum, maxSum)`
+
+6. If `currSum < 0`, reset it to 0.
+
+   `currSum = 0`
+
+### Why do we reset currSum when it becomes negative?
+
+Because a negative sum decreases the sum of any future subarray.
+
+Example:
+
+`[-2, 1, -3, 4]`
+
+If we carry `-2` forward:
+
+`-2 + 1 = -1`
+
+Instead, we discard the negative sum and start fresh from `1`.
+
+This helps us find the maximum possible subarray sum.
+
+## 3. Java Code
+
+```java
+class Solution {
+    public int maxSubArray(int[] nums) {
+
+        int maxSum = nums[0];
+        int currSum = 0;
+
+        for(int num : nums) {
+
+            currSum += num;
+
+            // Update maximum sum
+            maxSum = Math.max(currSum, maxSum);
+
+            // Reset if current sum becomes negative
+            if(currSum < 0) {
+                currSum = 0;
+            }
+        }
+
+        return maxSum;
+    }
+}
+```
+
+## 4. Dry Run
+
+Input:
+
+`nums = [-2,1,-3,4,-1,2,1,-5,4]`
+
+Initially:
+
+`maxSum = -2`
+
+`currSum = 0`
+
+| Element | currSum | maxSum | Action |
+|---:|---:|---:|---|
+| -2 | -2 | -2 | Reset currSum |
+| 1 | 1 | 1 | Continue |
+| -3 | -2 | 1 | Reset currSum |
+| 4 | 4 | 4 | Continue |
+| -1 | 3 | 4 | Continue |
+| 2 | 5 | 5 | Continue |
+| 1 | 6 | 6 | Continue |
+| -5 | 1 | 6 | Continue |
+| 4 | 5 | 6 | Continue |
+
+Final Answer = `6`
+
+Maximum subarray = `[4,-1,2,1]`
+
+## 5. Important Points
+
+- `currSum` maintains the sum of the current subarray.
+- `maxSum` stores the maximum sum found so far.
+- If `currSum` becomes negative, reset it to 0.
+- Update `maxSum` BEFORE resetting `currSum`.
+- Initialize `maxSum = nums[0]` to handle arrays containing only negative numbers.
+- We don't need any extra array.
+
+## 6. Complexity
+
+**Time Complexity:** O(n)
+
+We traverse the array only once.
+
+**Space Complexity:** O(1)
+
+We use only two variables.
+
+## 7. Pattern to Remember
+
+**Kadane's Algorithm**
+
+1. Initialize `maxSum = nums[0]`.
+2. Initialize `currSum = 0`.
+3. Traverse the array.
+4. Add current element to `currSum`.
+5. Update `maxSum`.
+6. If `currSum < 0`, reset it to 0.
+7. Return `maxSum`.
+
+**Core Logic:**
+
+`currSum += num`
+
+`maxSum = Math.max(maxSum, currSum)`
+
+`if(currSum < 0) currSum = 0;`
