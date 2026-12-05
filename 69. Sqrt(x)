@@ -1,0 +1,279 @@
+# 69. Sqrt(x)
+
+**Pattern:** Binary Search on Answer
+
+## 1. Understand the Question
+
+We are given a non-negative integer `x`.
+
+We need to calculate its square root and return the answer rounded DOWN to the nearest integer.
+
+Examples:
+
+- `x = 4` → √4 = 2 → Answer = 2
+- `x = 8` → √8 = 2.828 → Answer = 2
+- `x = 16` → √16 = 4 → Answer = 4
+- `x = 25` → √25 = 5 → Answer = 5
+
+We cannot use built-in functions like `Math.sqrt()` or `Math.pow()`.
+
+## 2. Approach: Binary Search
+
+Instead of checking every number, we use Binary Search to find the square root.
+
+### Main Idea
+
+We need to find the largest integer whose square is less than or equal to `x`.
+
+For example:
+
+`x = 8`
+
+Possible numbers:
+
+| Number | Square | Condition |
+|---:|---:|---|
+| 1 | 1 | Valid |
+| 2 | 4 | Valid |
+| 3 | 9 | Invalid |
+| 4 | 16 | Invalid |
+
+The largest valid number is `2`.
+
+Therefore, answer = `2`.
+
+### Why Binary Search?
+
+Because numbers are in sorted order, and their squares also increase as the number increases.
+
+We can eliminate half of the search space in every iteration.
+
+## 3. Variables Used
+
+1. `left = 1` → Starting search range.
+2. `right = x/2` → Ending search range.
+3. `mid` → Middle number.
+4. `square = mid * mid` → Square of the middle number.
+
+### Why right = x/2?
+
+For any `x >= 2`, its square root cannot be greater than `x/2`.
+
+For example:
+
+`x = 16`
+
+Square root = 4.
+
+`x/2 = 8`
+
+So searching from 1 to 8 is sufficient.
+
+For `x = 0` or `x = 1`, we directly return x.
+
+## 4. Step-by-Step Logic
+
+1. If `x < 2`, return x.
+2. Initialize `left = 1`.
+3. Initialize `right = x/2`.
+4. Run a loop while `left <= right`.
+5. Calculate middle:
+
+   `mid = left + (right-left)/2`
+
+6. Calculate square:
+
+   `square = mid * mid`
+
+**Three conditions:**
+
+**Case 1: Square equals x**
+
+` square == x`
+
+We found the exact square root.
+
+Return `mid`.
+
+**Case 2: Square is smaller than x**
+
+` square < x`
+
+The current number might be our answer, but we want to find a bigger valid number.
+
+Move right:
+
+`left = mid + 1`
+
+**Case 3: Square is greater than x**
+
+` square > x`
+
+The current number is too large.
+
+Move left:
+
+`right = mid - 1`
+
+### Important Logic
+
+If we don't find an exact square root, return `right`.
+
+Why?
+
+Because `right` will point to the largest integer whose square is less than or equal to x when the loop finishes.
+
+## 5. Java Code
+
+```java
+class Solution {
+    public int mySqrt(int x) {
+
+        if(x < 2) return x;
+
+        long left = 1;
+        long right = x / 2;
+
+        while(left <= right) {
+
+            long mid = left + (right - left) / 2;
+
+            long square = mid * mid;
+
+            if(square == x) {
+                return (int) mid;
+            }
+
+            if(square < x) {
+                left = mid + 1;
+            }
+            else {
+                right = mid - 1;
+            }
+        }
+
+        return (int) right;
+    }
+}
+```
+
+## 6. Dry Run
+
+Input:
+
+`x = 8`
+
+Initially:
+
+`left = 1`
+
+`right = 4`
+
+**Iteration 1:**
+
+`mid = (1 + 4) / 2 = 2`
+
+`square = 2 * 2 = 4`
+
+4 < 8, so we need a bigger number.
+
+`left = mid + 1 = 3`
+
+**Iteration 2:**
+
+`mid = (3 + 4) / 2 = 3`
+
+`square = 3 * 3 = 9`
+
+9 > 8, so the number is too large.
+
+`right = mid - 1 = 2`
+
+Now:
+
+`left = 3`
+
+`right = 2`
+
+Since left > right, the loop stops.
+
+Return `right = 2`.
+
+Final Answer = 2.
+
+## 7. Why do we use long instead of int?
+
+The constraints allow:
+
+`x <= 2^31 - 1`
+
+When we calculate:
+
+`mid * mid`
+
+The result can exceed the maximum value of an int.
+
+Therefore, we use `long` for:
+
+- left
+- right
+- mid
+- square
+
+This prevents integer overflow.
+
+## 8. Complexity
+
+**Time Complexity:** O(log x)
+
+We divide the search space into half in every iteration.
+
+**Space Complexity:** O(1)
+
+We use only a few variables.
+
+## 9. Pattern to Remember
+
+**Binary Search on Answer**
+
+1. Define the search range.
+2. Calculate mid.
+3. Check whether the current answer is too small, too large, or exact.
+4. Move left or right accordingly.
+5. If exact answer is not found, return the last valid answer.
+
+**Core Logic:**
+
+```java
+long mid = left + (right - left) / 2;
+long square = mid * mid;
+
+if(square == x) return (int)mid;
+
+if(square < x) {
+    left = mid + 1;
+}
+else {
+    right = mid - 1;
+}
+
+return (int)right;
+```
+
+## 10. Important Interview Concept
+
+There are two common Binary Search patterns:
+
+**1. Binary Search on Array**
+
+Example: LeetCode 704 – Binary Search.
+
+We search for an existing target in a sorted array.
+
+**2. Binary Search on Answer**
+
+Example: LeetCode 69 – Sqrt(x).
+
+We search for the correct answer within a possible range.
+
+Both use the same binary search principle, but the condition used to eliminate half of the search space is different.
