@@ -1,0 +1,188 @@
+# 33. Search in Rotated Sorted Array
+
+**Pattern:** Modified Binary Search
+
+## 1. Understand the Question
+
+We are given a sorted array that has been rotated at some unknown index.
+
+We are also given a target value.
+
+We need to return the index of the target if it exists. Otherwise, return `-1`.
+
+**Example:**
+
+Original sorted array:
+
+`[0,1,2,4,5,6,7]`
+
+After rotation:
+
+`[4,5,6,7,0,1,2]`
+
+Target = `0`
+
+Output = `4`
+
+**Important:** Even though the complete array is not sorted, at least one half of the array will always be sorted.
+
+## 2. Approach – Modified Binary Search
+
+We use the normal Binary Search approach, but with one additional condition.
+
+**Step 1:** Calculate `mid`.
+
+**Step 2:** If `nums[mid] == target`, return `mid`.
+
+**Step 3:** Check which half is sorted.
+
+```java
+if(nums[mid] >= nums[left])
+```
+
+This means the LEFT half is sorted.
+
+Otherwise, the RIGHT half is sorted.
+
+**Step 4: If LEFT half is sorted**
+
+Check whether the target lies inside the left sorted half.
+
+```java
+if(nums[left] <= target && target < nums[mid])
+```
+
+- If yes, search left: `right = mid - 1`.
+- Otherwise, search right: `left = mid + 1`.
+
+**Step 5: If RIGHT half is sorted**
+
+Check whether the target lies inside the right sorted half.
+
+```java
+if(nums[mid] < target && target <= nums[right])
+```
+
+- If yes, search right: `left = mid + 1`.
+- Otherwise, search left: `right = mid - 1`.
+
+## 3. Complete Java Code
+
+```java
+class Solution {
+    public int search(int[] nums, int target) {
+
+        int left = 0;
+        int right = nums.length - 1;
+
+        while(left <= right) {
+
+            int mid = left + (right - left) / 2;
+
+            if(nums[mid] == target) {
+                return mid;
+            }
+
+            if(nums[mid] >= nums[left]) { // Left sorted half
+
+                if(nums[left] <= target && target < nums[mid]) {
+                    right = mid - 1;
+                }
+                else {
+                    left = mid + 1;
+                }
+
+            }
+            else { // Right sorted half
+
+                if(nums[mid] < target && target <= nums[right]) {
+                    left = mid + 1;
+                }
+                else {
+                    right = mid - 1;
+                }
+            }
+        }
+
+        return -1;
+    }
+}
+```
+
+## 4. Dry Run
+
+**Input:**
+
+`nums = [4,5,6,7,0,1,2]`
+
+`target = 0`
+
+| Step | Left | Right | Mid | nums[mid] |
+|---|---:|---:|---:|---:|
+| 1 | 0 | 6 | 3 | 7 |
+| 2 | 4 | 6 | 5 | 1 |
+| 3 | 4 | 4 | 4 | 0 |
+
+**Step 1:**
+
+- `nums[mid] = 7`
+- `nums[mid] >= nums[left]` → `7 >= 4`
+- Left half `[4,5,6,7]` is sorted.
+- Is target 0 between 4 and 7? No.
+- Therefore, `left = mid + 1 = 4`.
+
+**Step 2:**
+
+- `nums[mid] = 1`
+- `nums[mid] >= nums[left]` → `1 >= 0`
+- Left half `[0,1]` is sorted.
+- Is target 0 between 0 and 1? Yes.
+- Therefore, `right = mid - 1 = 4`.
+
+**Step 3:**
+
+- `nums[mid] = 0`
+- Target found!
+- Return `mid = 4`.
+
+**Output: 4**
+
+## 5. Most Important Concept – How to Identify the Sorted Half?
+
+Remember these two conditions:
+
+**LEFT HALF SORTED:**
+
+```java
+if(nums[mid] >= nums[left])
+```
+
+**RIGHT HALF SORTED:**
+
+```java
+else
+```
+
+Why does this work?
+
+Because rotation creates two sorted portions. At least one half around the middle will always be sorted.
+
+We identify that sorted half and check whether our target belongs there.
+
+If it does, search there. Otherwise, eliminate it and search the other half.
+
+## 6. Complexity Analysis
+
+- **Time Complexity:** O(log n) – We eliminate half of the search space in every iteration.
+- **Space Complexity:** O(1) – We use only a few variables.
+
+## 7. Important Interview Takeaway
+
+Compare the Binary Search patterns:
+
+- **704 – Binary Search:** Normal sorted array.
+- **35 – Search Insert Position:** Find the correct insertion index.
+- **69 – Sqrt(x):** Binary Search on Answer.
+- **33 – Search in Rotated Sorted Array:** Identify the sorted half and eliminate the incorrect half.
+
+**Key concept to remember:** In a rotated sorted array, always identify which half is sorted first. Then check whether the target belongs to that half.
