@@ -1,0 +1,185 @@
+# 152. Maximum Product Subarray
+
+**Pattern:** Prefix Product + Suffix Product
+
+## 1. Understand the Question
+
+We are given an integer array. We need to find a contiguous subarray whose product is maximum and return that product.
+
+Example:
+
+`nums = [2,3,-2,4]`
+
+Possible subarrays:
+- `[2]` = 2
+- `[2,3]` = 6
+- `[2,3,-2]` = -12
+- `[3,-2]` = -6
+- `[4]` = 4
+
+Maximum product = 6
+
+Answer = `6`
+
+## 2. Approach: Prefix and Suffix Product
+
+Unlike Maximum Subarray (Kadane's Algorithm), here we have to handle negative numbers and zeros.
+
+### Why is this problem tricky?
+
+**Negative numbers:**
+
+- Positive × Positive = Positive
+- Negative × Negative = Positive
+- Positive × Negative = Negative
+
+A negative product can become positive when multiplied by another negative number.
+
+Example:
+
+`[-2, 3, -4]`
+
+Product = -2 × 3 × -4 = 24
+
+So, we cannot simply discard a negative running product.
+
+**Zero:**
+
+If we encounter zero, the product becomes zero.
+
+We reset our running product to 1 so that we can start a new subarray after zero.
+
+## 3. Main Logic
+
+We use three variables:
+
+1. `prefix` = Product while traversing from left to right.
+2. `suffix` = Product while traversing from right to left.
+3. `ans` = Maximum product found so far.
+
+### Step-by-step
+
+1. Initialize `prefix = 1`.
+2. Initialize `suffix = 1`.
+3. Initialize `ans = Integer.MIN_VALUE`.
+4. Traverse the array using one loop.
+5. If prefix or suffix becomes zero, reset it to 1.
+6. Multiply prefix with the current element from the left.
+7. Multiply suffix with the current element from the right.
+8. Update the maximum answer using both products.
+
+`ans = Math.max(ans, Math.max(prefix, suffix));`
+
+### Why do we calculate both prefix and suffix?
+
+Because negative numbers can change the sign of the product.
+
+- Left-to-right traversal handles maximum products that can be obtained from the left side.
+- Right-to-left traversal handles maximum products that can be obtained from the right side.
+
+By checking both directions, we handle cases where a negative number at one end prevents the maximum product from being found in that direction.
+
+## 4. Java Code
+
+```java
+class Solution {
+    public int maxProduct(int[] nums) {
+
+        int prefix = 1;
+        int suffix = 1;
+        int ans = Integer.MIN_VALUE;
+
+        int n = nums.length;
+
+        for(int i = 0; i < n; i++) {
+
+            // Reset if product becomes zero
+            if(prefix == 0) prefix = 1;
+            if(suffix == 0) suffix = 1;
+
+            // Calculate prefix and suffix products
+            prefix *= nums[i];
+            suffix *= nums[n - 1 - i];
+
+            // Update maximum answer
+            ans = Math.max(ans, Math.max(prefix, suffix));
+        }
+
+        return ans;
+    }
+}
+```
+
+## 5. Dry Run
+
+Input:
+
+`nums = [2, 3, -2, 4]`
+
+Initially:
+
+`prefix = 1, suffix = 1`
+
+| i | nums[i] | nums[n-1-i] | Prefix | Suffix | ans |
+|---|---:|---:|---:|---:|---:|
+| 0 | 2 | 4 | 2 | 4 | 4 |
+| 1 | 3 | -2 | 6 | -8 | 6 |
+| 2 | -2 | 3 | -12 | -24 | 6 |
+| 3 | 4 | 2 | -48 | -48 | 6 |
+
+Final Answer = `6`
+
+## 6. Important: Why reset prefix and suffix to 1?
+
+Suppose:
+
+`nums = [2, 0, 3, 4]`
+
+When we encounter zero:
+
+`prefix = 0`
+
+In the next iteration, we reset:
+
+`prefix = 1`
+
+Then:
+
+`prefix = 1 * 3 = 3`
+
+This allows us to start calculating a new subarray after zero.
+
+Remember: Multiplication identity is 1, just like addition identity is 0.
+
+## 7. Complexity
+
+**Time Complexity:** O(n)
+
+We traverse the array only once.
+
+**Space Complexity:** O(1)
+
+We use only three variables.
+
+## 8. Pattern to Remember
+
+**Prefix + Suffix Product**
+
+1. Initialize prefix = 1.
+2. Initialize suffix = 1.
+3. Initialize ans = Integer.MIN_VALUE.
+4. Traverse the array.
+5. If prefix or suffix is zero, reset it to 1.
+6. Multiply prefix with nums[i].
+7. Multiply suffix with nums[n-1-i].
+8. Update:
+
+   `ans = Math.max(ans, Math.max(prefix, suffix));`
+
+9. Return ans.
+
+**Key Difference:**
+
+- Maximum Subarray (53) → Kadane's Algorithm → Maximum SUM.
+- Maximum Product Subarray (152) → Prefix + Suffix → Maximum PRODUCT.
+
