@@ -1,0 +1,218 @@
+# 153. Find Minimum in Rotated Sorted Array
+
+**Pattern:** Modified Binary Search
+
+## 1. Understand the Question
+
+We are given a sorted array that has been rotated at an unknown index.
+
+We need to find and return the **minimum (smallest) element** in the array.
+
+**Example:**
+
+Original sorted array:
+
+`[0,1,2,4,5,6,7]`
+
+After rotation:
+
+`[3,4,5,1,2]`
+
+Output: `1`
+
+**Important:** The array is rotated, but its elements are still divided into sorted portions. We use Binary Search to find the smallest element efficiently.
+
+## 2. Approach – Modified Binary Search
+
+Instead of searching for a target, we search for the minimum element.
+
+**Step 1:** Initialize:
+
+- `left = 0`
+- `right = nums.length - 1`
+
+**Step 2:** Run the loop while `left < right`.
+
+**Step 3:** Calculate the middle index.
+
+`mid = left + (right - left) / 2`
+
+**Step 4:** Compare `nums[mid]` with `nums[right]`.
+
+**Case 1:**
+
+```java
+if(nums[mid] <= nums[right])
+```
+
+This means the minimum element is either at `mid` or somewhere on its left side.
+
+So:
+
+```java
+right = mid;
+```
+
+**Case 2:**
+
+```java
+else
+```
+
+This means `nums[mid]` is greater than `nums[right]`.
+
+The minimum element must be on the right side of `mid`.
+
+So:
+
+```java
+left = mid + 1;
+```
+
+**Step 5:** When the loop terminates, `left == right`.
+
+Return:
+
+```java
+return nums[left];
+```
+
+## 3. Complete Java Code
+
+```java
+class Solution {
+    public int findMin(int[] nums) {
+
+        int left = 0;
+        int right = nums.length - 1;
+
+        while(left < right) {
+
+            int mid = left + (right - left) / 2;
+
+            if(nums[mid] <= nums[right]) {
+                right = mid;
+            }
+            else {
+                left = mid + 1;
+            }
+        }
+
+        return nums[left];
+    }
+}
+```
+
+## 4. Dry Run
+
+**Input:**
+
+`nums = [3,4,5,1,2]`
+
+| Step | Left | Right | Mid | nums[mid] | nums[right] |
+|---|---:|---:|---:|---:|---:|
+| 1 | 0 | 4 | 2 | 5 | 2 |
+| 2 | 3 | 4 | 3 | 1 | 2 |
+
+**Step 1:**
+
+- `nums[mid] = 5`
+- `nums[right] = 2`
+- 5 is greater than 2.
+- Minimum is on the right side.
+- Update `left = mid + 1 = 3`.
+
+Remaining array:
+
+`[1,2]`
+
+**Step 2:**
+
+- `nums[mid] = 1`
+- `nums[right] = 2`
+- 1 is smaller than 2.
+- Minimum is at `mid` or on its left.
+- Update `right = mid = 3`.
+
+Now:
+
+`left = 3, right = 3`
+
+Loop terminates.
+
+Return `nums[3] = 1`.
+
+**Output: 1**
+
+## 5. Most Important Concept – Why Compare with Right?
+
+We compare `nums[mid]` with `nums[right]` to determine which side contains the minimum.
+
+**Remember these two conditions:**
+
+**CASE 1:**
+
+```java
+if(nums[mid] <= nums[right])
+```
+
+Minimum is at `mid` or towards the left.
+
+Therefore:
+
+```java
+right = mid;
+```
+
+Notice we use `mid`, not `mid - 1`, because `mid` itself could be the minimum.
+
+**CASE 2:**
+
+```java
+else
+```
+
+Minimum is towards the right.
+
+Therefore:
+
+```java
+left = mid + 1;
+```
+
+Here, we can eliminate `mid` because it cannot be the minimum.
+
+## 6. Why Do We Use `left < right` Instead of `left <= right`?
+
+Because we are narrowing the search space until only one element remains.
+
+When:
+
+`left == right`
+
+We have found the minimum element.
+
+There is no need for another iteration.
+
+## 7. Complexity Analysis
+
+- **Time Complexity:** O(log n) – We eliminate approximately half of the search space in each iteration.
+- **Space Complexity:** O(1) – We use only a few variables.
+
+## 8. Important Interview Takeaway
+
+Compare the two rotated array problems:
+
+**LeetCode 33 – Search in Rotated Sorted Array**
+- Given a target.
+- Identify the sorted half.
+- Check whether the target belongs to that half.
+- Return the target's index.
+
+**LeetCode 153 – Find Minimum in Rotated Sorted Array**
+- No target is given.
+- Compare `nums[mid]` with `nums[right]`.
+- Eliminate the half that cannot contain the minimum.
+- Return the minimum element.
+
+**Key concept:** Both problems use Modified Binary Search, but the conditions are different because their goals are different.
