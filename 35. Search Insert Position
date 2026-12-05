@@ -1,0 +1,124 @@
+# 35. Search Insert Position
+
+**Pattern:** Binary Search on Sorted Array
+
+## 1. Understand the Question
+
+We are given a sorted array of distinct integers and a target value.
+
+We need to:
+- Return the index if the target already exists.
+- If the target does not exist, return the index where it should be inserted to maintain sorted order.
+
+**Examples:**
+
+- `nums = [1,3,5,6], target = 5` → Output: `2`
+- `nums = [1,3,5,6], target = 2` → Output: `1`
+- `nums = [1,3,5,6], target = 7` → Output: `4`
+
+## 2. Approach – Binary Search
+
+Since the array is already sorted, we can use Binary Search instead of checking every element.
+
+**Logic:**
+
+1. Initialize `left = 0` and `right = nums.length - 1`.
+2. Calculate the middle index.
+3. If `nums[mid] == target`, return `mid`.
+4. If `nums[mid] > target`, search the left half.
+5. If `nums[mid] < target`, search the right half.
+6. If the loop finishes without finding the target, return `left`.
+
+## 3. Complete Java Code
+
+```java
+class Solution {
+    public int searchInsert(int[] nums, int target) {
+
+        int left = 0;
+        int right = nums.length - 1;
+
+        while (left <= right) {
+
+            int mid = left + (right - left) / 2;
+
+            if (nums[mid] == target) {
+                return mid;
+            }
+            else if (nums[mid] > target) {
+                right = mid - 1;
+            }
+            else {
+                left = mid + 1;
+            }
+        }
+
+        return left;
+    }
+}
+```
+
+## 4. Dry Run
+
+**Input:** `nums = [1,3,5,6], target = 2`
+
+| Step | Left | Right | Mid | nums[mid] |
+|---|---:|---:|---:|---:|
+| 1 | 0 | 3 | 1 | 3 |
+| 2 | 0 | 0 | 0 | 1 |
+
+**Step 1:**
+- `nums[mid] = 3`
+- 3 is greater than 2.
+- Move left: `right = mid - 1 = 0`.
+
+**Step 2:**
+- `nums[mid] = 1`
+- 1 is smaller than 2.
+- Move right: `left = mid + 1 = 1`.
+
+Now:
+
+`left = 1, right = 0`
+
+The loop terminates because `left > right`.
+
+We return `left = 1`.
+
+**Output: 1**
+
+## 5. Why Do We Return Left?
+
+This is the most important part of this problem.
+
+When Binary Search terminates:
+
+- `right` is at the position just before the insertion point.
+- `left` is at the correct insertion position.
+
+For example:
+
+`[1,3,5,6]`
+
+Target = `2`
+
+The correct position is index `1`:
+
+`[1,2,3,5,6]`
+
+Therefore, we return `left`.
+
+## 6. Complexity Analysis
+
+- **Time Complexity:** O(log n) – We eliminate half of the search space in every iteration.
+- **Space Complexity:** O(1) – We use only a few variables.
+
+## 7. Important Interview Takeaway
+
+Remember the difference:
+
+- **LeetCode 704 – Binary Search:** Return `-1` if the element is not found.
+- **LeetCode 69 – Sqrt(x):** Return `right` because we need the largest valid integer.
+- **LeetCode 35 – Search Insert Position:** Return `left` because we need the correct insertion position.
+
+**Key concept:** When searching for the first valid position in a sorted array, Binary Search often ends with `left` pointing to that position.
