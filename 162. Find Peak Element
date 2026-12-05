@@ -1,0 +1,262 @@
+# 162. Find Peak Element
+
+**Pattern:** Binary Search on Answer / Modified Binary Search
+
+## 1. Understand the Question
+
+We are given an integer array `nums`.
+
+We need to find a **peak element** and return its index.
+
+A peak element is an element that is strictly greater than its neighbours.
+
+In simple words:
+- The element on the left must be smaller.
+- The element on the right must be smaller.
+
+**Example 1:**
+
+`nums = [1,2,3,1]`
+
+Here, `3` is greater than both its neighbours (`2` and `1`).
+
+Therefore:
+
+Output: `2` (index of 3)
+
+**Example 2:**
+
+`nums = [1,2,1,3,5,6,4]`
+
+There are two peak elements:
+- `2` at index 1.
+- `6` at index 5.
+
+We can return either index because the question allows any peak.
+
+**Important:** We do not need to find the maximum element. We just need to find any element that is greater than its neighbours.
+
+## 2. Approach – Modified Binary Search
+
+Instead of checking every element, we use Binary Search to find a peak in O(log n).
+
+**Step 1: Initialize**
+
+```java
+int left = 0;
+int right = nums.length - 1;
+```
+
+**Step 2: Run the loop**
+
+```java
+while(left < right)
+```
+
+We continue until only one possible peak position remains.
+
+**Step 3: Calculate the middle index**
+
+```java
+int mid = left + (right - left) / 2;
+```
+
+**Step 4: Compare the middle element with its next element.**
+
+We have two cases:
+
+### Case 1: Middle element is greater than the next element
+
+```java
+if(nums[mid] > nums[mid+1])
+```
+
+This means we are on a downward slope.
+
+Example:
+
+`[1, 2, 5, 3, 1]`
+
+At index 2:
+- `nums[mid] = 5`
+- `nums[mid+1] = 3`
+
+Since 5 is greater than 3, we are moving downwards.
+
+A peak must exist at `mid` or somewhere on its left.
+
+Therefore:
+
+```java
+right = mid;
+```
+
+**Why not `mid - 1`?**
+
+Because `mid` itself could be the peak.
+
+### Case 2: Middle element is smaller than the next element
+
+```java
+else
+```
+
+This means we are on an upward slope.
+
+Example:
+
+`[1, 2, 5, 7, 6]`
+
+At index 2:
+- `nums[mid] = 5`
+- `nums[mid+1] = 7`
+
+Since 5 is smaller than 7, the array is increasing.
+
+A peak must exist somewhere on the right side.
+
+Therefore:
+
+```java
+left = mid + 1;
+```
+
+We can eliminate `mid` because it cannot be a peak.
+
+## 3. Complete Java Code
+
+```java
+class Solution {
+    public int findPeakElement(int[] nums) {
+
+        int left = 0;
+        int right = nums.length - 1;
+
+        while(left < right) {
+
+            int mid = left + (right - left)/2;
+
+            if(nums[mid] > nums[mid+1]) {
+                right = mid;
+            }
+            else {
+                left = mid + 1;
+            }
+        }
+
+        return left;
+    }
+}
+```
+
+## 4. Dry Run
+
+**Input:**
+
+`nums = [1,2,3,1]`
+
+| Step | Left | Right | Mid | nums[mid] | nums[mid+1] |
+|---|---:|---:|---:|---:|---:|
+| 1 | 0 | 3 | 1 | 2 | 3 |
+| 2 | 2 | 3 | 2 | 3 | 1 |
+
+**Step 1:**
+
+- `mid = 1`
+- `nums[mid] = 2`
+- `nums[mid+1] = 3`
+
+Since 2 is smaller than 3, we are on an upward slope.
+
+Update:
+
+`left = mid + 1 = 2`
+
+Remaining search space:
+
+`[3,1]`
+
+**Step 2:**
+
+- `mid = 2`
+- `nums[mid] = 3`
+- `nums[mid+1] = 1`
+
+Since 3 is greater than 1, we are on a downward slope.
+
+Update:
+
+`right = mid = 2`
+
+Now:
+
+`left = 2, right = 2`
+
+Loop terminates.
+
+Return `left = 2`.
+
+**Output: 2**
+
+## 5. Most Important Concept – Why Does This Work?
+
+Think of the array as a mountain.
+
+There are two possible situations:
+
+**CASE 1: Going upwards**
+
+`[1, 2, 3, 5]`
+
+If the middle element is smaller than the next element, we move right because a peak must exist on that side.
+
+**CASE 2: Going downwards**
+
+`[5, 4, 3, 2]`
+
+If the middle element is greater than the next element, we move left because a peak must exist at `mid` or on its left.
+
+We keep eliminating half of the search space until one element remains.
+
+That element is guaranteed to be a peak.
+
+## 6. Why Do We Use `left < right` Instead of `left <= right`?
+
+Because we are reducing the search space until only one index remains.
+
+When:
+
+`left == right`
+
+We have found our peak index.
+
+There is no need for another iteration.
+
+Also, when `left < right`, `mid` is always smaller than `right`, so `mid + 1` is a valid index.
+
+## 7. Complexity Analysis
+
+- **Time Complexity:** O(log n) – We eliminate approximately half of the search space in every iteration.
+- **Space Complexity:** O(1) – We use only a few variables.
+
+## 8. Important Interview Takeaway
+
+Compare the three Binary Search problems:
+
+**LeetCode 153 – Find Minimum in Rotated Sorted Array**
+- Compare `nums[mid]` with `nums[right]`.
+- Decide which side contains the minimum.
+- Return the minimum element.
+
+**LeetCode 33 – Search in Rotated Sorted Array**
+- Identify which half is sorted.
+- Check whether the target belongs to that half.
+- Return the target index.
+
+**LeetCode 162 – Find Peak Element**
+- Compare `nums[mid]` with `nums[mid+1]`.
+- If the slope is decreasing, move left.
+- If the slope is increasing, move right.
+- Return the peak index.
+
+**Key concept:** All three use Modified Binary Search, but the comparison condition changes depending on what we are trying to find.
