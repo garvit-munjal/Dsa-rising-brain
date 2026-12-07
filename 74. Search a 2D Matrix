@@ -1,0 +1,388 @@
+# 74. Search a 2D Matrix
+
+**Pattern:** Binary Search – Search in 2D Matrix (Two Binary Searches)
+
+## 1. Understand the Question
+
+We are given a 2D matrix (rows and columns) with two important properties:
+
+1. Every row is sorted in ascending order.
+2. The first element of every row is greater than the last element of the previous row.
+
+We are also given a `target`.
+
+We need to return:
+- `true` if the target exists in the matrix.
+- `false` if the target does not exist.
+
+### Example
+
+```text
+matrix = [
+    [1,  3,  5,  7],
+    [10, 11, 16, 20],
+    [23, 30, 34, 60]
+]
+
+target = 3
+```
+
+Output: `true`
+
+Because 3 exists in the matrix.
+
+If target = 13:
+
+Output: `false`
+
+Because 13 does not exist.
+
+### Important Observation
+
+Although this is a 2D matrix, all elements are effectively sorted if we read them row by row.
+
+```text
+1, 3, 5, 7, 10, 11, 16, 20, 23, 30, 34, 60
+```
+
+This property allows us to use Binary Search.
+
+## 2. Approach – Two Binary Searches
+
+We will use two binary searches.
+
+**First Binary Search: Find the correct row.**
+
+**Second Binary Search: Find the target inside that row.**
+
+Let's understand both steps.
+
+### Step 1: Understand Rows and Columns
+
+```java
+int m = matrix.length;
+int n = matrix[0].length;
+```
+
+- `m` = Total number of rows.
+- `n` = Total number of columns.
+
+For our example:
+
+```text
+[
+    [1,  3,  5,  7],
+    [10, 11, 16, 20],
+    [23, 30, 34, 60]
+]
+```
+
+`m = 3`
+
+`n = 4`
+
+### Step 2: Find the Correct Row Using Binary Search
+
+```java
+int top = 0, bottom = m - 1;
+int row = -1;
+```
+
+We will search among the rows.
+
+Here:
+- `top` represents the first row.
+- `bottom` represents the last row.
+- `row` stores the correct row index.
+
+Now calculate the middle row:
+
+```java
+int mid = (top + bottom) / 2;
+```
+
+We check whether the target belongs to this row.
+
+**Condition 1: Target is inside the range of the current row**
+
+```java
+if(target >= matrix[mid][0] && target <= matrix[mid][n - 1]) {
+    row = mid;
+    break;
+}
+```
+
+Why?
+
+Suppose our middle row is:
+
+```text
+[10, 11, 16, 20]
+```
+
+Its range is 10 to 20.
+
+If target = 16, it belongs to this row.
+
+So we store:
+
+`row = mid`
+
+And use `break` because we have found the correct row.
+
+**Condition 2: Target is smaller than the first element of the middle row**
+
+```java
+else if(target < matrix[mid][0]) {
+    bottom = mid - 1;
+}
+```
+
+Why?
+
+Suppose the middle row starts with 10 and our target is 3.
+
+Since all rows before this row contain smaller numbers, we search upwards (left side of our row search).
+
+**Condition 3: Target is greater than the last element of the middle row**
+
+```java
+else {
+    top = mid + 1;
+}
+```
+
+Why?
+
+Suppose the middle row ends with 20 and our target is 30.
+
+Since all rows before this row contain smaller numbers, we search downwards (right side of our row search).
+
+### Step 3: Check Whether We Found a Row
+
+```java
+if(row == -1) return false;
+```
+
+If `row` is still -1, no row contains the target.
+
+Therefore, return false.
+
+### Step 4: Apply Binary Search Inside the Selected Row
+
+Now we know which row contains our target.
+
+We only need to search inside that row.
+
+```java
+int left = 0, right = n - 1;
+```
+
+Here, we are searching among the columns.
+
+Calculate middle:
+
+```java
+int mid = (left + right) / 2;
+```
+
+Now compare:
+
+**Case 1: Target found**
+
+```java
+if(matrix[row][mid] == target) {
+    return true;
+}
+```
+
+We found the target, so return true.
+
+**Case 2: Middle element is smaller than target**
+
+```java
+else if(matrix[row][mid] < target) {
+    left = mid + 1;
+}
+```
+
+Search on the right side.
+
+**Case 3: Middle element is greater than target**
+
+```java
+else {
+    right = mid - 1;
+}
+```
+
+Search on the left side.
+
+If the loop finishes without finding the target:
+
+```java
+return false;
+```
+
+## 3. Dry Run
+
+Input:
+
+```text
+matrix = [
+    [1,  3,  5,  7],
+    [10, 11, 16, 20],
+    [23, 30, 34, 60]
+]
+
+target = 3
+```
+
+**First Binary Search – Find the Row**
+
+Initially:
+
+`top = 0, bottom = 2`
+
+| Iteration | mid | Row range | Action |
+|---|---:|---|---|
+| 1 | 1 | 10 to 20 | Target 3 is smaller, search upwards |
+| 2 | 0 | 1 to 7 | Target 3 belongs to this row |
+
+We get:
+
+`row = 0`
+
+Now we have found the correct row.
+
+**Second Binary Search – Find the Target**
+
+Our selected row is:
+
+`[1, 3, 5, 7]`
+
+Target = 3
+
+| Iteration | left | right | mid | matrix[row][mid] | Action |
+|---|---:|---:|---:|---:|---|
+| 1 | 0 | 3 | 1 | 3 | Target found |
+
+Return `true`.
+
+## 4. Complete Java Code (Direct Copy-Paste)
+
+```java
+class Solution {
+
+    public boolean searchMatrix(int[][] matrix, int target) {
+
+        int m = matrix.length;
+        int n = matrix[0].length;
+
+        int top = 0, bottom = m - 1;
+        int row = -1;
+
+        // First Binary Search: Find the correct row
+
+        while (top <= bottom) {
+
+            int mid = (top + bottom) / 2;
+
+            if (target >= matrix[mid][0] &&
+                target <= matrix[mid][n - 1]) {
+
+                row = mid;
+                break;
+            }
+
+            else if (target < matrix[mid][0]) {
+
+                bottom = mid - 1;
+            }
+
+            else {
+
+                top = mid + 1;
+            }
+        }
+
+        if (row == -1) return false;
+
+        // Second Binary Search: Search inside the row
+
+        int left = 0, right = n - 1;
+
+        while (left <= right) {
+
+            int mid = (left + right) / 2;
+
+            if (matrix[row][mid] == target) {
+
+                return true;
+            }
+
+            else if (matrix[row][mid] < target) {
+
+                left = mid + 1;
+            }
+
+            else {
+
+                right = mid - 1;
+            }
+        }
+
+        return false;
+    }
+}
+```
+
+## 5. Understand the Most Important Logic
+
+Remember that we are performing two different searches.
+
+**First Binary Search: Row Selection**
+
+We compare the target with the first and last elements of a row.
+
+- Target smaller than the row's first element → Move UP.
+- Target greater than the row's last element → Move DOWN.
+- Target falls inside the row's range → Select that row.
+
+**Second Binary Search: Column Selection**
+
+Once we find the row:
+
+- Target smaller than middle → Move LEFT.
+- Target greater than middle → Move RIGHT.
+- Target equal to middle → Return true.
+
+## 6. Complexity Analysis
+
+**Time Complexity: O(log m + log n)**
+
+- First binary search finds the row in O(log m).
+- Second binary search finds the target in O(log n).
+
+Total:
+
+`O(log m + log n)`
+
+This is equivalent to:
+
+`O(log(m * n))`
+
+**Space Complexity: O(1)**
+
+We only use a few variables. No additional data structure is required.
+
+## 7. Important Interview Takeaway
+
+There are two popular approaches for searching in a sorted 2D matrix:
+
+1. **Two Binary Searches:** First find the row, then search inside that row.
+2. **Single Binary Search:** Treat the entire matrix as one sorted 1D array and apply binary search using index conversion.
+
+This particular solution uses the first approach.
+
+Remember: The reason we can find the correct row is that the first element of every row is greater than the last element of the previous row.
