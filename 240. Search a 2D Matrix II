@@ -1,0 +1,332 @@
+# 240. Search a 2D Matrix II
+
+**Pattern:** Binary Search – Staircase Search (Top-Right Approach)
+
+## 1. Understand the Question
+
+We are given an `m × n` matrix and a target value.
+
+The matrix has two properties:
+
+1. Every row is sorted in ascending order from left to right.
+2. Every column is sorted in ascending order from top to bottom.
+
+We need to return:
+- `true` if the target exists in the matrix.
+- `false` if the target does not exist.
+
+### Example
+
+```text
+matrix = [
+    [1,  4,  7,  11, 15],
+    [2,  5,  8,  12, 19],
+    [3,  6,  9,  16, 22],
+    [10, 13, 14, 17, 24],
+    [18, 21, 23, 26, 30]
+]
+
+target = 5
+```
+
+Output: `true`
+
+Because 5 exists in the matrix.
+
+## 2. Approach – Staircase Search
+
+Unlike the previous question (74. Search a 2D Matrix), here we cannot directly perform binary search on the entire matrix.
+
+Why?
+
+Because the question only guarantees that:
+- Rows are sorted.
+- Columns are sorted.
+
+It does NOT guarantee that the first element of a row is greater than the last element of the previous row.
+
+Therefore, we use **Staircase Search**.
+
+### Step 1: Understand the Starting Position
+
+We start searching from the TOP-RIGHT corner.
+
+Why top-right?
+
+Because this position gives us two useful directions:
+
+- Moving LEFT decreases the value.
+- Moving DOWN increases the value.
+
+Example:
+
+```text
+  1    4    7    11   15
+  2    5    8    12   19
+  3    6    9    16   22
+ 10   13   14    17   24
+ 18   21   23    26   30
+```
+
+Start from 15.
+
+```java
+int r = 0;
+int c = n - 1;
+```
+
+Here:
+- `r = 0` means first row.
+- `c = n - 1` means last column.
+
+So we start at 15.
+
+### Step 2: Understand the Three Conditions
+
+We use:
+
+```java
+while(r < m && c >= 0)
+```
+
+This means we continue while:
+- Row index is within the matrix.
+- Column index is within the matrix.
+
+Now compare the current element with the target.
+
+**Case 1: Current element equals target**
+
+```java
+if(matrix[r][c] == target) {
+    return true;
+}
+```
+
+We found the target.
+
+**Case 2: Current element is greater than target**
+
+```java
+else if(matrix[r][c] > target) {
+    c -= 1;
+}
+```
+
+Move LEFT.
+
+**Why LEFT?**
+
+Suppose our current element is 15 and target is 5.
+
+```text
+  1    4    7    11   15
+                       ↑
+```
+
+15 is greater than 5.
+
+Because the entire column is sorted from top to bottom, every element below 15 in this column will be even greater than 15.
+
+For example:
+
+```text
+15
+19
+22
+24
+30
+```
+
+So we can completely eliminate this column.
+
+We move LEFT.
+
+**Case 3: Current element is smaller than target**
+
+```java
+else {
+    r += 1;
+}
+```
+
+Move DOWN.
+
+**Why DOWN?**
+
+Suppose our current element is 4 and target is 5.
+
+```text
+  1    4    7    11   15
+       ↑
+  2    5    8    12   19
+  3    6    9    16   22
+```
+
+4 is smaller than 5.
+
+Because the entire row is sorted from left to right, every element to the left of 4 will be even smaller than 4.
+
+For example:
+
+```text
+1  4
+```
+
+So we can eliminate this row.
+
+We move DOWN.
+
+### Step 3: When Do We Return False?
+
+```java
+return false;
+```
+
+If we exit the loop without finding the target, it means we have exhausted the possible search area.
+
+For example:
+- `r == m` means we moved beyond the last row.
+- `c < 0` means we moved beyond the first column.
+
+Therefore, return false.
+
+## 3. Dry Run
+
+Input:
+
+```text
+matrix = [
+    [1,  4,  7,  11, 15],
+    [2,  5,  8,  12, 19],
+    [3,  6,  9,  16, 22],
+    [10, 13, 14, 17, 24],
+    [18, 21, 23, 26, 30]
+]
+
+target = 5
+```
+
+Initially:
+
+```java
+r = 0;
+c = 4;
+```
+
+We start at 15.
+
+| Step | Position | Value | Comparison | Action |
+|---|---|---:|---|---|
+| 1 | (0,4) | 15 | 15 > 5 | Move LEFT |
+| 2 | (0,3) | 11 | 11 > 5 | Move LEFT |
+| 3 | (0,2) | 7 | 7 > 5 | Move LEFT |
+| 4 | (0,1) | 4 | 4 < 5 | Move DOWN |
+| 5 | (1,1) | 5 | 5 == 5 | Found! |
+
+Return `true`.
+
+### Visualize the Movement
+
+```text
+  1    4    7    11   15  ← Start
+       ↑
+  2    5    8    12   19
+       ↑
+  3    6    9    16   22
+ 10   13   14    17   24
+ 18   21   23    26   30
+```
+
+Movement:
+
+```text
+15 → 11 → 7 → 4
+                 ↓
+                 5
+```
+
+Target found!
+
+## 4. Complete Java Code (Direct Copy-Paste)
+
+```java
+class Solution {
+
+    public boolean searchMatrix(int[][] matrix, int target) {
+
+        int m = matrix.length;
+        int n = matrix[0].length;
+
+        int r = 0;
+        int c = n - 1;
+
+        while(r < m && c >= 0) {
+
+            if(matrix[r][c] == target) {
+
+                return true;
+            }
+
+            else if(matrix[r][c] > target) {
+
+                c -= 1;
+            }
+
+            else {
+
+                r += 1;
+            }
+        }
+
+        return false;
+    }
+}
+```
+
+## 5. Complexity Analysis
+
+**Time Complexity: O(m + n)**
+
+Why?
+
+We start from the top-right corner.
+
+In every iteration, we either:
+- Move LEFT, decreasing the column by 1.
+- Move DOWN, increasing the row by 1.
+
+We can move at most:
+- `n` times towards the left.
+- `m` times downwards.
+
+Therefore:
+
+`O(m + n)`
+
+**Space Complexity: O(1)**
+
+We only use a few variables. No extra data structure is required.
+
+## 6. Important Interview Takeaway
+
+Compare both 2D Matrix questions:
+
+| Feature | LeetCode 74 | LeetCode 240 |
+|---|---|---|
+| Rows sorted | Yes | Yes |
+| Columns sorted | Not required | Yes |
+| Entire matrix sorted row-wise | Yes | No |
+| Approach | Binary Search | Staircase Search |
+| Time Complexity | O(log(m × n)) | O(m + n) |
+| Starting position | Binary Search | Top-right corner |
+
+### Remember These Three Rules
+
+1. If current element == target → Return true.
+2. If current element > target → Move LEFT.
+3. If current element < target → Move DOWN.
+
+**Most important concept:** We start at the top-right corner because both directions help us eliminate an entire row or column at every step.
+
+This is called Staircase Search and is a very important matrix-search pattern for interviews.
