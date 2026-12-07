@@ -1,0 +1,251 @@
+# Count Occurrences in Sorted
+
+**Pattern:** Binary Search – First and Last Occurrence
+
+## 1. Understand the Question
+
+We are given:
+- A sorted integer array `arr[]`.
+- An integer `target`.
+
+We need to find **how many times the target appears** in the array.
+
+In simple words, we need to count the occurrences of a given number.
+
+**Example 1:**
+
+`arr = [1, 1, 2, 2, 2, 2, 3]`
+
+`target = 2`
+
+Here, 2 appears 4 times.
+
+**Output: `4`**
+
+**Example 2:**
+
+`arr = [1, 1, 2, 2, 2, 2, 3]`
+
+`target = 4`
+
+4 does not exist in the array.
+
+**Output: `0`**
+
+## 2. Approach – Binary Search
+
+Since the array is sorted, we can use Binary Search.
+
+Instead of checking every element, we find two positions:
+
+1. First occurrence of the target.
+2. Last occurrence of the target.
+
+Once we have both positions, we can calculate the total number of occurrences.
+
+### Step 1: Find the First Occurrence
+
+```java
+int first = findFirst(arr, target);
+```
+
+We use binary search to find the first position where the target appears.
+
+**Important logic:**
+
+Whenever we find the target:
+
+```java
+ans = mid;
+right = mid - 1;
+```
+
+Why?
+
+Because we want to find the FIRST occurrence.
+
+Even if we find the target at index 3, there might be another target before index 3.
+
+So we store the current answer and continue searching on the LEFT side.
+
+### Step 2: Check Whether the Target Exists
+
+```java
+if(first == -1) return 0;
+```
+
+If the first occurrence is `-1`, it means the target does not exist.
+
+Therefore, the answer is 0.
+
+### Step 3: Find the Last Occurrence
+
+```java
+int last = findLast(arr, target);
+```
+
+Now we find the last position of the target.
+
+**Important logic:**
+
+Whenever we find the target:
+
+```java
+ans = mid;
+left = mid + 1;
+```
+
+Why?
+
+Because we want to find the LAST occurrence.
+
+There might be another target on the RIGHT side.
+
+So we store the current answer and continue searching on the right.
+
+### Step 4: Calculate the Number of Occurrences
+
+```java
+return last - first + 1;
+```
+
+Why this formula?
+
+Suppose:
+
+`arr = [1, 1, 2, 2, 2, 2, 3]`
+
+Target = 2
+
+First occurrence = index 2
+
+Last occurrence = index 5
+
+Now:
+
+`5 - 2 + 1 = 4`
+
+Therefore, the target occurs 4 times.
+
+**Remember:** We add 1 because array indices start from 0, and both first and last positions are included.
+
+## 3. Complete Java Code (Direct Copy-Paste)
+
+```java
+class Solution {
+
+    int countFreq(int[] arr, int target) {
+
+        int first = findFirst(arr, target);
+
+        if(first == -1) return 0;
+
+        int last = findLast(arr, target);
+
+        return last - first + 1;
+    }
+
+    int findFirst(int[] arr, int target) {
+
+        int left = 0;
+        int right = arr.length - 1;
+
+        int ans = -1;
+
+        while(left <= right) {
+
+            int mid = left + (right - left) / 2;
+
+            if(arr[mid] == target) {
+
+                ans = mid;
+
+                right = mid - 1;
+            }
+            else if(arr[mid] < target) {
+
+                left = mid + 1;
+            }
+            else {
+
+                right = mid - 1;
+            }
+        }
+
+        return ans;
+    }
+
+    int findLast(int[] arr, int target) {
+
+        int left = 0;
+        int right = arr.length - 1;
+
+        int ans = -1;
+
+        while(left <= right) {
+
+            int mid = left + (right - left) / 2;
+
+            if(arr[mid] == target) {
+
+                ans = mid;
+
+                left = mid + 1;
+            }
+            else if(arr[mid] < target) {
+
+                left = mid + 1;
+            }
+            else {
+
+                right = mid - 1;
+            }
+        }
+
+        return ans;
+    }
+}
+```
+
+## 4. Understand the Difference Between Both Binary Searches
+
+This is the most important part of this question.
+
+| Condition | First Occurrence | Last Occurrence |
+|---|---|---|
+| Target found | Store `mid` | Store `mid` |
+| Next search | `right = mid - 1` | `left = mid + 1` |
+| Target smaller than middle | Search right | Search right |
+| Target greater than middle | Search left | Search left |
+
+The only difference is what we do when we find the target.
+
+- First occurrence: Move LEFT.
+- Last occurrence: Move RIGHT.
+
+## 5. Complexity Analysis
+
+**Time Complexity: O(log n)**
+
+- Finding the first occurrence takes O(log n).
+- Finding the last occurrence takes O(log n).
+
+Total: O(log n) + O(log n) = O(log n).
+
+**Space Complexity: O(1)**
+
+We use only a few variables. No additional array or data structure is required.
+
+## 6. Important Interview Takeaway
+
+This problem is closely related to:
+
+- LeetCode 34 – Find First and Last Position of Element in Sorted Array.
+- LeetCode 35 – Search Insert Position.
+- Binary Search – First and Last Occurrence.
+
+**Remember this universal formula for a sorted array:**
+
+`Number of occurrences = Last Index - First Index + 1`
+
+The main concept is to modify normal binary search so that instead of stopping when we find the target, we continue searching to find its first or last position.
