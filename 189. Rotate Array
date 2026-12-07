@@ -1,0 +1,240 @@
+# 189. Rotate Array
+
+**Pattern:** Array – Reversal Technique (Three Reversals)
+
+## 1. Understand the Question
+
+We are given an integer array `nums` and an integer `k`.
+
+We need to rotate the array to the **right by k steps**.
+
+In simple words, every time we rotate right by one position, the last element moves to the first position.
+
+**Example 1:**
+
+`nums = [1,2,3,4,5,6,7]`
+
+`k = 3`
+
+After 1 rotation:
+
+`[7,1,2,3,4,5,6]`
+
+After 2 rotations:
+
+`[6,7,1,2,3,4,5]`
+
+After 3 rotations:
+
+`[5,6,7,1,2,3,4]`
+
+**Output:**
+
+`[5,6,7,1,2,3,4]`
+
+## 2. Approach – Three Reversals
+
+Instead of rotating the array one by one, we use a mathematical trick called the **Reversal Technique**.
+
+We reverse the array in three steps.
+
+Let's understand why.
+
+Original array:
+
+`[1,2,3,4,5,6,7]`
+
+`k = 3`
+
+We want the last 3 elements to come to the beginning.
+
+### Step 1: Reverse the entire array
+
+```java
+reverse(nums, 0, n - 1);
+```
+
+Original:
+
+`[1,2,3,4,5,6,7]`
+
+After reversing:
+
+`[7,6,5,4,3,2,1]`
+
+### Step 2: Reverse the first k elements
+
+```java
+reverse(nums, 0, k - 1);
+```
+
+Here, `k = 3`.
+
+So we reverse the first 3 elements:
+
+`[7,6,5]` becomes `[5,6,7]`.
+
+Array becomes:
+
+`[5,6,7,4,3,2,1]`
+
+### Step 3: Reverse the remaining elements
+
+```java
+reverse(nums, k, n - 1);
+```
+
+Now we reverse the remaining elements:
+
+`[4,3,2,1]` becomes `[1,2,3,4]`.
+
+Final array:
+
+`[5,6,7,1,2,3,4]`
+
+<badge color="success">Required output achieved!</badge>
+
+## 3. Complete Java Code (Direct Copy-Paste)
+
+```java
+class Solution {
+    public void rotate(int[] nums, int k) {
+
+        int n = nums.length;
+
+        k = k % n;
+
+        reverse(nums, 0, n - 1);
+
+        reverse(nums, 0, k - 1);
+
+        reverse(nums, k, n - 1);
+    }
+
+    private void reverse(int[] nums, int start, int end) {
+
+        while(start < end) {
+
+            int temp = nums[start];
+
+            nums[start] = nums[end];
+
+            nums[end] = temp;
+
+            start++;
+            end--;
+        }
+    }
+}
+```
+
+## 4. Understand Each Important Line
+
+### A. Why `k = k % n`?
+
+```java
+k = k % n;
+```
+
+Suppose:
+
+`n = 7` and `k = 10`.
+
+Rotating an array 7 times brings it back to its original position.
+
+Therefore, rotating 10 times is equivalent to rotating:
+
+`10 % 7 = 3` times.
+
+So we only need 3 rotations.
+
+### B. What does the reverse function do?
+
+```java
+private void reverse(int[] nums, int start, int end)
+```
+
+This function reverses only a particular portion of the array.
+
+For example:
+
+`reverse(nums, 1, 4)`
+
+Original:
+
+`[1,2,3,4,5,6]`
+
+We only reverse indices 1 to 4.
+
+Result:
+
+`[1,5,4,3,2,6]`
+
+### C. How does swapping work?
+
+```java
+int temp = nums[start];
+
+nums[start] = nums[end];
+
+nums[end] = temp;
+```
+
+We use a temporary variable to swap the first and last elements.
+
+Then:
+
+```java
+start++;
+end--;
+```
+
+We move towards the middle until the entire selected portion is reversed.
+
+## 5. Why Does Reversing Three Times Work?
+
+Our original array is:
+
+`[1,2,3,4,5,6,7]`
+
+We want:
+
+`[5,6,7,1,2,3,4]`
+
+Think of the array as two parts:
+
+- First part: `[1,2,3,4]`
+- Second part: `[5,6,7]`
+
+We want to interchange their positions while maintaining the original order inside each part.
+
+Three reversals achieve exactly this:
+
+| Operation | Result |
+|---|---|
+| Reverse entire array | `[7,6,5,4,3,2,1]` |
+| Reverse first k elements | `[5,6,7,4,3,2,1]` |
+| Reverse remaining elements | `[5,6,7,1,2,3,4]` |
+
+## 6. Complexity Analysis
+
+- **Time Complexity:** O(n) – We reverse the array three times. Each reversal takes O(n) in the worst case.
+- **Space Complexity:** O(1) – We use only a temporary variable and a few pointers. No extra array is created.
+
+## 7. Important Interview Takeaway
+
+Remember these three steps for rotating an array to the RIGHT:
+
+```java
+reverse(nums, 0, n - 1);
+
+reverse(nums, 0, k - 1);
+
+reverse(nums, k, n - 1);
+```
+
+**The main trick:** Reverse the whole array first, then reverse the two individual portions to restore their internal order.
+
+This is called the **Three Reversal Algorithm**.
+
+It is an important array technique for interviews.
