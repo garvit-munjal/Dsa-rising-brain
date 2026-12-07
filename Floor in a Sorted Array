@@ -1,0 +1,248 @@
+# Floor in a Sorted Array
+
+**Pattern:** Binary Search – Floor / Last Occurrence
+
+## 1. Understand the Question
+
+We are given:
+- A sorted integer array `arr[]`.
+- An integer `x`.
+
+We need to find the **index of the largest element that is less than or equal to x**.
+
+This element is called the FLOOR of x.
+
+In simple words:
+
+Find the biggest number in the array that is either equal to x or smaller than x, and return its index.
+
+If no such number exists, return `-1`.
+
+**Example 1:**
+
+`arr = [1, 2, 8, 10, 10, 12, 19]`
+
+`x = 5`
+
+Numbers smaller than or equal to 5 are: `1, 2`
+
+The largest among them is `2`.
+
+Index of 2 = 1.
+
+**Output: `1`**
+
+**Example 2:**
+
+`arr = [1, 2, 8, 10, 10, 12, 19]`
+
+`x = 11`
+
+Numbers smaller than or equal to 11 are: `1, 2, 8, 10, 10`
+
+The largest is `10`.
+
+But 10 occurs at two indices: 3 and 4.
+
+We need the last occurrence.
+
+**Output: `4`**
+
+**Example 3:**
+
+`arr = [1, 2, 8, 10, 10, 12, 19]`
+
+`x = 0`
+
+No element is smaller than or equal to 0.
+
+**Output: `-1`**
+
+## 2. Approach – Binary Search
+
+Since the array is sorted, we can use Binary Search.
+
+We maintain three variables:
+
+```java
+int left = 0;
+int right = arr.length - 1;
+int ans = -1;
+```
+
+- `left`: Starting index.
+- `right`: Ending index.
+- `ans`: Stores the best possible floor index found so far.
+
+### Step 1: Calculate Mid
+
+```java
+int mid = left + (right - left) / 2;
+```
+
+We calculate the middle index to check whether the element can be our answer.
+
+### Step 2: Check if arr[mid] is less than or equal to x
+
+```java
+if(arr[mid] <= x) {
+    left = mid + 1;
+    ans = mid;
+}
+```
+
+This is the most important condition.
+
+Suppose:
+
+`arr = [1, 2, 8, 10, 10, 12, 19]`
+
+`x = 11`
+
+If `arr[mid] = 10`, then 10 is a valid answer because it is less than or equal to 11.
+
+But can we find a bigger valid number on the RIGHT side?
+
+Yes, so:
+
+- Store the current index in `ans`.
+- Move `left = mid + 1` to search on the right.
+
+We keep doing this to find the largest valid element.
+
+### Step 3: If arr[mid] is greater than x
+
+```java
+else {
+    right = mid - 1;
+}
+```
+
+If the middle element is greater than x, it cannot be our answer.
+
+Also, because the array is sorted, all elements on its right will be greater too.
+
+Therefore, we move LEFT.
+
+### Step 4: Return the Answer
+
+```java
+return ans;
+```
+
+If we found a valid element, `ans` contains its index.
+
+If no valid element exists, `ans` remains `-1`.
+
+## 3. Dry Run
+
+Input:
+
+`arr = [1, 2, 8, 10, 10, 12, 19]`
+
+`x = 11`
+
+| Iteration | left | right | mid | arr[mid] | Action |
+|---|---:|---:|---:|---:|---|
+| 1 | 0 | 6 | 3 | 10 | Valid, ans = 3, search right |
+| 2 | 4 | 6 | 5 | 12 | Greater than 11, search left |
+| 3 | 4 | 4 | 4 | 10 | Valid, ans = 4, search right |
+
+Now `left = 5` and `right = 4`.
+
+The loop stops because `left > right`.
+
+Final answer = 4.
+
+Why index 4?
+
+Because it is the last occurrence of the largest element less than or equal to 11.
+
+## 4. Complete Java Code (Direct Copy-Paste)
+
+```java
+class Solution {
+
+    public int findFloor(int[] arr, int x) {
+
+        int left = 0;
+        int right = arr.length - 1;
+
+        int ans = -1;
+
+        while(left <= right) {
+
+            int mid = left + (right - left) / 2;
+
+            if(arr[mid] <= x) {
+
+                left = mid + 1;
+
+                ans = mid;
+            }
+            else {
+
+                right = mid - 1;
+            }
+        }
+
+        return ans;
+    }
+}
+```
+
+## 5. Understand the Important Logic
+
+Remember these two conditions:
+
+**Case 1: arr[mid] <= x**
+
+```java
+ans = mid;
+left = mid + 1;
+```
+
+Why?
+
+We found a valid answer, but we want the BIGGEST possible valid element.
+
+So we search on the RIGHT.
+
+**Case 2: arr[mid] > x**
+
+```java
+right = mid - 1;
+```
+
+Why?
+
+The current element is too big, and everything on its right will also be too big.
+
+So we search on the LEFT.
+
+## 6. Connection With Other Binary Search Problems
+
+This problem uses the same concept as finding the last occurrence.
+
+| Problem | When target/condition is found |
+|---|---|
+| First Occurrence | Store answer and move LEFT |
+| Last Occurrence | Store answer and move RIGHT |
+| Floor in Sorted Array | Store answer and move RIGHT |
+| Search Insert Position | Return `left` after the loop |
+
+**Important takeaway:**
+
+Whenever we need the largest element satisfying a condition in a sorted array, we can often use Binary Search and keep moving RIGHT after finding a valid answer.
+
+## 7. Complexity Analysis
+
+**Time Complexity: O(log n)**
+
+In every iteration, we eliminate approximately half of the search space.
+
+**Space Complexity: O(1)**
+
+We only use three variables: `left`, `right`, and `ans`.
+
+No additional data structure is required.
