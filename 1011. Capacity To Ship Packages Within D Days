@@ -1,0 +1,540 @@
+# 1011. Capacity To Ship Packages Within D Days
+
+**Pattern:** Binary Search on Answer
+
+## 1. Understand the Question
+
+We are given:
+- `weights[]` – an array where every element represents the weight of a package.
+- `days` – the maximum number of days available to ship all packages.
+
+We need to find the **minimum ship capacity** required to ship all packages within the given number of days.
+
+### Important Rules
+
+1. Packages must be shipped in the same order as given in the array.
+2. We cannot change the order of packages.
+3. We can ship multiple packages in one day.
+4. The total weight loaded onto the ship in one day cannot exceed its capacity.
+5. We need to find the minimum possible ship capacity.
+
+### Example
+
+```text
+weights = [1,2,3,4,5,6,7,8,9,10]
+days = 5
+```
+
+We need to ship all packages within 5 days.
+
+Let's understand what capacity means.
+
+Suppose the ship capacity is 15.
+
+We can distribute packages like this:
+
+```text
+Day 1: 1, 2, 3, 4, 5  = 15
+Day 2: 6, 7           = 13
+Day 3: 8              = 8
+Day 4: 9              = 9
+Day 5: 10             = 10
+```
+
+All packages are shipped within 5 days.
+
+Therefore, capacity 15 is possible.
+
+But is 15 the minimum capacity?
+
+We need to find that using Binary Search.
+
+## 2. Approach – Binary Search on Answer
+
+First, understand the possible range of answers.
+
+We need to find the minimum ship capacity.
+
+**Step 1: Find LOW**
+
+```java
+int low = 0;
+
+for(int w : weights) {
+    low = Math.max(low, w);
+}
+```
+
+Why is LOW equal to the maximum package weight?
+
+Consider:
+
+```text
+weights = [1,2,3,4,5,6,7,8,9,10]
+```
+
+The largest package weighs 10 kg.
+
+Can a ship with capacity 8 kg carry a package weighing 10 kg?
+
+No.
+
+Therefore, the minimum possible capacity must be at least 10.
+
+So:
+
+```text
+low = 10
+```
+
+**Step 2: Find HIGH**
+
+```java
+int high = 0;
+
+for(int w : weights) {
+    high += w;
+}
+```
+
+Why is HIGH equal to the sum of all package weights?
+
+Suppose the ship has enough capacity to carry every package in one day.
+
+Then we can ship everything in just one day.
+
+So the maximum possible capacity is:
+
+```text
+1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 = 55
+```
+
+Therefore:
+
+```text
+low = 10
+high = 55
+```
+
+Our answer lies between 10 and 55.
+
+## 3. Binary Search Logic
+
+Calculate the middle capacity:
+
+```java
+int cap = low + (high - low) / 2;
+```
+
+Suppose:
+
+```text
+low = 10
+high = 55
+
+cap = 32
+```
+
+Now we check whether we can ship all packages within 5 days with capacity 32.
+
+We use a helper function:
+
+```java
+canShip(weights, days, cap)
+```
+
+It returns:
+- `true` if we can ship everything within the given days.
+- `false` if we need more days.
+
+There are two cases.
+
+### Case 1: We can ship within the given days
+
+```java
+if(canShip(weights, days, cap)) {
+
+    ans = cap;
+    high = cap - 1;
+}
+```
+
+Why?
+
+Because the current capacity is sufficient.
+
+But we need the minimum capacity.
+
+So we try a smaller capacity by moving LEFT.
+
+### Case 2: We cannot ship within the given days
+
+```java
+else {
+
+    low = cap + 1;
+}
+```
+
+Why?
+
+Because the current capacity is insufficient.
+
+We need a larger capacity.
+
+So we move RIGHT.
+
+## 4. Understand the Helper Function (Most Important)
+
+```java
+private boolean canShip(int[] weights, int days, int cap) {
+
+    int d = 1;
+    int curr = 0;
+
+    for(int w : weights) {
+
+        if(curr + w > cap) {
+
+            d++;
+            curr = w;
+
+        } else {
+
+            curr += w;
+        }
+    }
+
+    return d <= days;
+}
+```
+
+Let's understand this step by step.
+
+**Step 1: Initialize days and current weight**
+
+```java
+int d = 1;
+int curr = 0;
+```
+
+- `d = 1` means we start with day 1.
+- `curr = 0` means nothing has been loaded onto the ship yet today.
+
+**Step 2: Visit every package**
+
+```java
+for(int w : weights)
+```
+
+We process packages one by one in their original order.
+
+**Step 3: Check whether the next package fits**
+
+```java
+if(curr + w > cap)
+```
+
+Suppose:
+
+```text
+cap = 15
+curr = 12
+w = 5
+```
+
+Can we load another package weighing 5?
+
+```text
+12 + 5 = 17
+```
+
+17 is greater than capacity 15.
+
+So we cannot load this package today.
+
+We move to the next day.
+
+```java
+d++;
+curr = w;
+```
+
+Why `curr = w`?
+
+Because the current package is the first package loaded on the new day.
+
+**Step 4: If the package fits**
+
+```java
+else {
+    curr += w;
+}
+```
+
+If the package fits within the remaining capacity, simply add its weight.
+
+**Step 5: Check the total days**
+
+```java
+return d <= days;
+```
+
+If the required days are less than or equal to the available days, return true.
+
+Otherwise, return false.
+
+## 5. Complete Dry Run
+
+Input:
+
+```text
+weights = [1,2,3,4,5,6,7,8,9,10]
+days = 5
+```
+
+Initially:
+
+```text
+low = 10
+high = 55
+```
+
+Binary Search:
+
+| Iteration | Low | High | Mid (Capacity) | Days Required | Decision |
+|---|---:|---:|---:|---:|---|
+| 1 | 10 | 55 | 32 | 2 | Possible → Left |
+| 2 | 10 | 31 | 20 | 4 | Possible → Left |
+| 3 | 10 | 19 | 14 | 6 | Not possible → Right |
+| 4 | 15 | 19 | 17 | 4 | Possible → Left |
+| 5 | 15 | 16 | 15 | 5 | Possible → Left |
+| 6 | 15 | 14 | - | - | Stop |
+
+Let's understand the important iterations.
+
+### Iteration 1: Capacity = 32
+
+We can distribute packages like this:
+
+```text
+Day 1: 1,2,3,4,5,6,7 = 28
+Day 2: 8,9,10        = 27
+```
+
+Only 2 days are required.
+
+2 is less than 5.
+
+So capacity 32 is possible.
+
+We try a smaller capacity.
+
+```java
+ans = 32;
+high = 31;
+```
+
+### Iteration 2: Capacity = 20
+
+```text
+Day 1: 1,2,3,4,5 = 15
+Day 2: 6,7       = 13
+Day 3: 8,9       = 17
+Day 4: 10        = 10
+```
+
+4 days are required.
+
+So capacity 20 is possible.
+
+```java
+ans = 20;
+high = 19;
+```
+
+Try smaller capacity.
+
+### Iteration 3: Capacity = 14
+
+```text
+Day 1: 1,2,3,4 = 10
+Day 2: 5,6     = 11
+Day 3: 7       = 7
+Day 4: 8       = 8
+Day 5: 9       = 9
+Day 6: 10      = 10
+```
+
+6 days are required.
+
+But we have only 5 days.
+
+Therefore, capacity 14 is not possible.
+
+```java
+low = 15;
+```
+
+We need a bigger capacity.
+
+### Iteration 4: Capacity = 17
+
+```text
+Day 1: 1,2,3,4,5 = 15
+Day 2: 6,7       = 13
+Day 3: 8,9       = 17
+Day 4: 10        = 10
+```
+
+4 days are required.
+
+Possible!
+
+```java
+ans = 17;
+high = 16;
+```
+
+Try smaller capacity.
+
+### Iteration 5: Capacity = 15
+
+```text
+Day 1: 1,2,3,4,5 = 15
+Day 2: 6,7       = 13
+Day 3: 8         = 8
+Day 4: 9         = 9
+Day 5: 10        = 10
+```
+
+Exactly 5 days are required.
+
+Possible!
+
+```java
+ans = 15;
+high = 14;
+```
+
+Now:
+
+```text
+low = 15
+high = 14
+```
+
+Loop stops.
+
+Return 15.
+
+**Final Answer = 15**
+
+## 6. Complete Java Code (Direct Copy-Paste)
+
+```java
+class Solution {
+
+    public int shipWithinDays(int[] weights, int days) {
+
+        int low = 0;
+        int high = 0;
+
+        for(int w : weights) {
+
+            low = Math.max(low, w);
+            high += w;
+        }
+
+        int ans = 0;
+
+        while(low <= high) {
+
+            int cap = low + (high - low) / 2;
+
+            if(canShip(weights, days, cap)) {
+
+                ans = cap;
+                high = cap - 1;
+
+            } else {
+
+                low = cap + 1;
+            }
+        }
+
+        return ans;
+    }
+
+    private boolean canShip(int[] weights, int days, int cap) {
+
+        int d = 1;
+        int curr = 0;
+
+        for(int w : weights) {
+
+            if(curr + w > cap) {
+
+                d++;
+                curr = w;
+
+            } else {
+
+                curr += w;
+            }
+        }
+
+        return d <= days;
+    }
+}
+```
+
+## 7. Complexity Analysis
+
+**Time Complexity: O(n × log(sum of weights))**
+
+Where:
+- `n` = number of packages.
+- `sum of weights` = total weight of all packages.
+
+Why?
+
+- Finding LOW and HIGH takes O(n).
+- Binary Search takes O(log(sum of weights)) iterations.
+- Each iteration calls `canShip()`, which takes O(n).
+
+Therefore:
+
+`O(n × log(sum of weights))`
+
+**Space Complexity: O(1)**
+
+We only use a few variables. No extra data structure is required.
+
+## 8. Important Interview Takeaway
+
+Compare this question with Koko Eating Bananas.
+
+| Concept | Koko Eating Bananas | Capacity To Ship |
+|---|---|---|
+| What are we finding? | Minimum eating speed | Minimum ship capacity |
+| LOW | 1 | Maximum package weight |
+| HIGH | Maximum pile | Sum of all weights |
+| Checking function | Hours required | Days required |
+| If possible | Search LEFT | Search LEFT |
+| If not possible | Search RIGHT | Search RIGHT |
+
+### The Common Pattern
+
+Both questions use **Binary Search on Answer**.
+
+The process is:
+
+1. Find the minimum possible answer.
+2. Find the maximum possible answer.
+3. Calculate MID.
+4. Check whether MID is a valid answer.
+5. If valid, store it and search LEFT.
+6. If invalid, search RIGHT.
+
+**Remember:** Whenever the question asks for the minimum capacity needed to complete something within a given number of days, think about Binary Search on Answer.
