@@ -1,0 +1,159 @@
+# 1870. Minimum Speed to Arrive on Time
+
+**Pattern:** Binary Search on Answer
+
+## 1. Understand the Question
+
+We are given:
+- `dist[]` – distance of each train ride.
+- `hour` – maximum time available to reach the office.
+- `speed` – speed of the train in km/hour.
+
+We need to find the **minimum integer speed** that allows us to reach the office within the given time.
+
+## 2. Important Concept
+
+Basic formula:
+
+\[
+Time = \frac{Distance}{Speed}
+\]
+
+But there is one special condition:
+
+- Every train can depart only at an integer hour.
+- We must wait for the next integer hour before catching another train.
+- For the last train, we don't need to wait.
+
+Therefore:
+
+- For all trains except the last: use `Math.ceil()`.
+- For the last train: use normal division.
+
+## 3. Example
+
+```text
+dist = [1, 3, 2]
+hour = 6
+speed = 2
+```
+
+Train 1:
+
+1 / 2 = 0.5 hours
+
+We must wait until hour 1.
+
+Train 2:
+
+3 / 2 = 1.5 hours
+
+We must wait until hour 3 (1 + 2).
+
+Train 3 (last train):
+
+2 / 2 = 1 hour.
+
+Total time = 1 + 2 + 1 = 4 hours.
+
+Since 4 <= 6, this speed is valid.
+
+## 4. Binary Search Range
+
+```java
+int low = 1;
+int high = (int)1e7;
+```
+
+Why?
+
+- Minimum speed = 1.
+- Maximum speed = 10^7 (given constraint).
+
+We need the minimum valid speed, so we use binary search on the answer.
+
+## 5. Helper Function: canReach()
+
+```java
+private boolean canReach(int[] dist, double hour, int speed) {
+    double time = 0.0;
+
+    for (int i = 0; i < dist.length; i++) {
+        double t = (double) dist[i] / speed;
+
+        if (i != dist.length - 1) {
+            time += Math.ceil(t);
+        } else {
+            time += t;
+        }
+    }
+
+    return time <= hour;
+}
+```
+
+## 6. Binary Search Logic
+
+- If `canReach()` returns true:
+  - Current speed is valid.
+  - Store it in `ans`.
+  - Search for a smaller speed: `high = mid - 1`.
+
+- If `canReach()` returns false:
+  - Current speed is insufficient.
+  - Increase speed: `low = mid + 1`.
+
+## 7. Complete Java Code
+
+```java
+class Solution {
+    public int minSpeedOnTime(int[] dist, double hour) {
+        int low = 1, high = (int)1e7;
+        int ans = -1;
+
+        while (low <= high) {
+            int mid = low + (high - low) / 2;
+
+            if (canReach(dist, hour, mid)) {
+                ans = mid;
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+
+        return ans;
+    }
+
+    private boolean canReach(int[] dist, double hour, int speed) {
+        double time = 0.0;
+
+        for (int i = 0; i < dist.length; i++) {
+            double t = (double) dist[i] / speed;
+
+            if (i != dist.length - 1) {
+                time += Math.ceil(t);
+            } else {
+                time += t;
+            }
+        }
+
+        return time <= hour;
+    }
+}
+```
+
+## 8. Complexity
+
+- **Time:** O(n × log(10^7))
+- **Space:** O(1)
+
+## 9. Remember
+
+| Problem | Formula |
+|---|---|
+| Koko Eating Bananas | `ceil(pile / k)` |
+| Minimum Speed to Arrive on Time | `ceil(dist[i] / speed)` for all except last train |
+| Last train | Normal division |
+
+**Core pattern:** Binary Search on Answer + Feasibility Check.
