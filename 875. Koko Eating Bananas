@@ -1,0 +1,488 @@
+# 875. Koko Eating Bananas
+
+**Pattern:** Binary Search on Answer
+
+## 1. Understand the Question
+
+Koko has multiple piles of bananas.
+
+We are given:
+- `piles[]` – an array where each element represents the number of bananas in a pile.
+- `h` – the total number of hours available.
+- `k` – the number of bananas Koko can eat per hour.
+
+Our task is to find the **minimum eating speed (k)** at which Koko can finish all bananas within `h` hours.
+
+### Important Rules
+
+1. Koko can eat from only one pile in one hour.
+2. She can eat at most `k` bananas per hour.
+3. If a pile has fewer than `k` bananas, she eats the entire pile and stops for that hour.
+4. She wants to finish all bananas within `h` hours.
+5. We need the minimum possible value of `k`.
+
+### Example
+
+```text
+piles = [3, 6, 7, 11]
+h = 8
+```
+
+We need to find the minimum eating speed.
+
+Let's try different speeds.
+
+**If k = 1:**
+
+| Pile | Bananas | Hours needed |
+|---|---:|---:|
+| 1 | 3 | 3 |
+| 2 | 6 | 6 |
+| 3 | 7 | 7 |
+| 4 | 11 | 11 |
+| Total | | 27 |
+
+27 hours are required.
+
+But we have only 8 hours.
+
+So `k = 1` is not possible.
+
+**If k = 4:**
+
+| Pile | Bananas | Hours needed |
+|---|---:|---:|
+| 1 | 3 | 1 |
+| 2 | 6 | 2 |
+| 3 | 7 | 2 |
+| 4 | 11 | 3 |
+| Total | | 8 |
+
+We finish in exactly 8 hours.
+
+So `k = 4` is possible.
+
+**If k = 5:**
+
+| Pile | Bananas | Hours needed |
+|---|---:|---:|
+| 1 | 3 | 1 |
+| 2 | 6 | 2 |
+| 3 | 7 | 2 |
+| 4 | 11 | 3 |
+| Total | | 8 |
+
+This is also possible.
+
+But we need the minimum speed.
+
+Therefore, our answer is **4**.
+
+## 2. Approach – Binary Search on Answer
+
+Now the important question:
+
+Why are we using Binary Search?
+
+Because we are not searching for an element in an array.
+
+We are searching for the minimum possible eating speed.
+
+Let's understand the possible answers.
+
+For:
+
+```text
+piles = [3, 6, 7, 11]
+```
+
+The minimum possible speed is 1.
+
+The maximum possible speed is 11.
+
+Why?
+
+- Minimum = 1 because Koko must eat at least one banana per hour.
+- Maximum = 11 because eating 11 bananas per hour allows her to finish even the largest pile in one hour.
+
+Therefore:
+
+```java
+int low = 1;
+int high = 11;
+```
+
+We apply binary search between 1 and 11.
+
+### Step 1: Find the Middle Speed
+
+```java
+int mid = low + (high - low) / 2;
+```
+
+Suppose:
+
+```text
+low = 1
+high = 11
+
+mid = 6
+```
+
+Now we check whether Koko can finish all bananas with speed 6.
+
+### Step 2: Calculate Hours Required
+
+This is the most important part of this question.
+
+For every pile, we calculate:
+
+```java
+hours += (pile + k - 1) / k;
+```
+
+This formula calculates the ceiling division.
+
+In simple language, it means:
+
+**How many hours are required to finish this particular pile at speed k?**
+
+For example:
+
+```text
+pile = 11
+k = 4
+```
+
+Koko eats:
+
+- Hour 1: 4 bananas
+- Hour 2: 4 bananas
+- Hour 3: 3 bananas
+
+Total = 3 hours.
+
+Mathematically:
+
+```text
+11 / 4 = 2.75
+
+Ceiling = 3
+```
+
+In Java, we use:
+
+```java
+(pile + k - 1) / k
+```
+
+Why?
+
+Because integer division removes the decimal part.
+
+For example:
+
+```text
+(11 + 4 - 1) / 4
+
+= 14 / 4
+
+= 3
+```
+
+This gives us the required ceiling value without using `Math.ceil()`.
+
+### Step 3: Check Whether the Speed Is Possible
+
+```java
+if (canEat(piles, h, mid))
+```
+
+Our helper function checks whether the total hours required are less than or equal to `h`.
+
+There are two cases.
+
+**Case 1: Koko can finish within h hours**
+
+```java
+ans = mid;
+high = mid - 1;
+```
+
+Why?
+
+Because the current speed is possible.
+
+But we need the minimum speed.
+
+So we try smaller speeds by moving LEFT.
+
+**Case 2: Koko cannot finish within h hours**
+
+```java
+low = mid + 1;
+```
+
+Why?
+
+Because the current speed is too slow.
+
+We need to increase the eating speed.
+
+So we move RIGHT.
+
+## 3. Complete Dry Run
+
+Input:
+
+```text
+piles = [3, 6, 7, 11]
+h = 8
+```
+
+Initially:
+
+```text
+low = 1
+high = 11
+```
+
+| Iteration | Low | High | Mid | Total hours | Decision |
+|---|---:|---:|---:|---:|---|
+| 1 | 1 | 11 | 6 | 6 | Possible → Left |
+| 2 | 1 | 5 | 3 | 10 | Not possible → Right |
+| 3 | 4 | 5 | 4 | 8 | Possible → Left |
+| 4 | 4 | 3 | - | - | Stop |
+
+Let's understand each iteration.
+
+**Iteration 1: k = 6**
+
+```text
+3 / 6  = 1 hour
+6 / 6  = 1 hour
+7 / 6  = 2 hours
+11 / 6 = 2 hours
+
+Total = 6 hours
+```
+
+6 is less than 8.
+
+So speed 6 is possible.
+
+Store:
+
+```java
+ans = 6;
+high = 5;
+```
+
+We try a smaller speed.
+
+**Iteration 2: k = 3**
+
+```text
+3 / 3  = 1 hour
+6 / 3  = 2 hours
+7 / 3  = 3 hours
+11 / 3 = 4 hours
+
+Total = 10 hours
+```
+
+10 is greater than 8.
+
+Speed 3 is too slow.
+
+Therefore:
+
+```java
+low = 4;
+```
+
+**Iteration 3: k = 4**
+
+```text
+3 / 4  = 1 hour
+6 / 4  = 2 hours
+7 / 4  = 2 hours
+11 / 4 = 3 hours
+
+Total = 8 hours
+```
+
+8 is equal to our available hours.
+
+So speed 4 is possible.
+
+Store:
+
+```java
+ans = 4;
+high = 3;
+```
+
+Now:
+
+```text
+low = 4
+high = 3
+```
+
+Loop stops.
+
+Return 4.
+
+## 4. Understand the Helper Function
+
+```java
+private boolean canEat(int[] piles, int h, int k) {
+
+    int hours = 0;
+
+    for (int pile : piles) {
+
+        hours += (pile + k - 1) / k;
+    }
+
+    return hours <= h;
+}
+```
+
+Let's understand each line.
+
+**1. Initialize hours**
+
+```java
+int hours = 0;
+```
+
+We calculate the total hours required.
+
+**2. Visit every pile**
+
+```java
+for (int pile : piles)
+```
+
+We calculate the hours required for each pile.
+
+**3. Calculate hours**
+
+```java
+hours += (pile + k - 1) / k;
+```
+
+This calculates the ceiling division and adds the result to total hours.
+
+**4. Return the result**
+
+```java
+return hours <= h;
+```
+
+If total hours are within the available time, return true.
+
+Otherwise, return false.
+
+## 5. Complete Java Code (Direct Copy-Paste)
+
+```java
+class Solution {
+
+    public int minEatingSpeed(int[] piles, int h) {
+
+        int low = 1;
+        int high = 0;
+
+        for (int pile : piles) {
+            high = Math.max(high, pile);
+        }
+
+        int ans = high;
+
+        while (low <= high) {
+
+            int mid = low + (high - low) / 2;
+
+            if (canEat(piles, h, mid)) {
+
+                ans = mid;
+                high = mid - 1;
+
+            } else {
+
+                low = mid + 1;
+            }
+        }
+
+        return ans;
+    }
+
+    private boolean canEat(int[] piles, int h, int k) {
+
+        int hours = 0;
+
+        for (int pile : piles) {
+
+            hours += (pile + k - 1) / k;
+        }
+
+        return hours <= h;
+    }
+}
+```
+
+## 6. Complexity Analysis
+
+**Time Complexity: O(n × log(maxPile))**
+
+Where:
+- `n` = number of piles.
+- `maxPile` = largest pile.
+
+Why?
+
+- Finding the maximum pile takes O(n).
+- Binary Search takes O(log(maxPile)) iterations.
+- Each iteration calls `canEat()`, which takes O(n).
+
+Therefore:
+
+`O(n × log(maxPile))`
+
+**Space Complexity: O(1)**
+
+We use only a few variables. No extra data structure is required.
+
+## 7. Important Interview Takeaway
+
+This problem teaches an important Binary Search pattern called **Binary Search on Answer**.
+
+Remember the following:
+
+| Situation | Action |
+|---|---|
+| Speed is sufficient | Store answer and search LEFT |
+| Speed is insufficient | Search RIGHT |
+| Minimum speed | 1 |
+| Maximum speed | Largest pile |
+| Feasibility check | Total hours <= h |
+
+### How to Identify Binary Search on Answer?
+
+Whenever a question asks you to find:
+
+- Minimum possible capacity
+- Minimum possible speed
+- Minimum maximum distance
+- Maximum minimum value
+
+Think about Binary Search on Answer.
+
+**Most important concept:**
+
+We are not searching for a number inside an array. We are searching for the minimum value of `k` that satisfies the given condition.
+
+This is the key idea behind this entire problem.
