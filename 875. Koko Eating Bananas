@@ -422,7 +422,7 @@ class Solution {
 
     private boolean canEat(int[] piles, int h, int k) {
 
-        int hours = 0;
+        long hours = 0;
 
         for (int pile : piles) {
 
