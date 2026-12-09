@@ -1,0 +1,143 @@
+# Allocate Minimum Pages
+
+**Pattern:** Binary Search on Answer
+
+## 1. Understand the Question
+
+We are given:
+
+- `arr[]` – number of pages in each book.
+- `k` – number of students.
+
+We need to allocate books to students such that:
+
+- Every student gets at least one book.
+- Each student gets a continuous (contiguous) sequence of books.
+- A book cannot be assigned to more than one student.
+
+**Objective:** Minimize the maximum number of pages assigned to any student.
+
+In simple words, we want to distribute books so that the student receiving the maximum pages gets as few pages as possible.
+
+## 2. Binary Search Range
+
+- `low` = maximum pages in a single book (`max(arr)`).
+- `high` = sum of all pages (`sum(arr)`).
+- `ans = high`.
+
+Why?
+
+- Minimum capacity cannot be smaller than the largest book because a book cannot be divided.
+- Maximum capacity can be the sum of all books if one student gets everything.
+
+## 3. Binary Search Logic
+
+Calculate:
+
+`mid = low + (high - low) / 2`
+
+Here, `mid` represents the maximum pages allowed per student.
+
+Check whether we can allocate all books to at most `k` students within this limit.
+
+**Case 1: Possible**
+
+- Store answer: `ans = mid`
+- Try a smaller maximum page limit.
+- `high = mid - 1`
+
+**Case 2: Not Possible**
+
+- We need a larger page limit.
+- `low = mid + 1`
+
+## 4. How canAllocate() Works
+
+Maintain two variables:
+
+- `students = 1` – start with the first student.
+- `pagesSum = 0` – pages currently assigned to the student.
+
+Traverse the array:
+
+- If `pagesSum + pages <= maxPages`, assign the book to the current student.
+- Otherwise:
+  - Assign the book to the next student.
+  - Increment `students`.
+  - Reset `pagesSum = pages` because the current book goes to the new student.
+
+Finally:
+
+`return students <= k;`
+
+If the required students are less than or equal to `k`, allocation is possible.
+
+## 5. Java Code
+
+```java
+class Solution {
+    public static int findPages(int[] arr, int k) {
+
+        int n = arr.length;
+
+        if (k > n) return -1;
+
+        int low = 0, high = 0;
+
+        for (int pages : arr) {
+            low = Math.max(low, pages);
+            high += pages;
+        }
+
+        int ans = high;
+
+        while (low <= high) {
+
+            int mid = low + (high - low) / 2;
+
+            if (canAllocate(arr, k, mid)) {
+                ans = mid;
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+
+        return ans;
+    }
+
+    private static boolean canAllocate(int[] arr, int k, int maxPages) {
+
+        int students = 1;
+        int pagesSum = 0;
+
+        for (int pages : arr) {
+
+            if (pagesSum + pages <= maxPages) {
+                pagesSum += pages;
+            } else {
+                students++;
+                pagesSum = pages;
+            }
+        }
+
+        return students <= k;
+    }
+}
+```
+
+## 6. Complexity Analysis
+
+- **Time:** `O(n * log(sum(arr) - max(arr) + 1))`
+- **Space:** `O(1)`
+
+## 7. Important Pattern to Remember
+
+**Binary Search on Answer – Minimum Possible Value**
+
+- Possible → store answer and search LEFT.
+- Not possible → search RIGHT.
+
+Remember:
+
+We are not searching for an element in the array. We are searching for the minimum maximum-pages limit under which all books can be allocated.
