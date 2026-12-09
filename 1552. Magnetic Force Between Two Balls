@@ -1,0 +1,139 @@
+# 1552. Magnetic Force Between Two Balls
+
+**Pattern:** Binary Search on Answer
+
+## 1. Understand the Question
+
+We are given:
+
+- `position[]` – positions of available baskets.
+- `m` – number of balls we need to place.
+
+We need to place `m` balls in different baskets such that the **minimum distance between any two balls is maximized**.
+
+**Important:** We want to maximize the distance between the two closest balls.
+
+## 2. Binary Search Range
+
+First, sort the array.
+
+- `low = 1` – minimum possible distance.
+- `high = position[n-1] - position[0]` – maximum possible distance.
+- `ans = 0`
+
+Why?
+
+The maximum possible distance cannot exceed the distance between the first and last basket.
+
+## 3. Binary Search Logic
+
+Calculate:
+
+`mid = low + (high - low) / 2`
+
+Check whether we can place all `m` balls with at least `mid` distance between them.
+
+**Case 1: Possible**
+
+- Store answer: `ans = mid`
+- Try a larger distance.
+- `low = mid + 1`
+
+**Case 2: Not Possible**
+
+- The distance is too large.
+- Try a smaller distance.
+- `high = mid - 1`
+
+**Important:** Here we need the maximum possible distance, so when a distance is possible, we search RIGHT.
+
+## 4. How canPlace() Works
+
+Maintain two variables:
+
+- `count = 1` – first ball is placed in the first basket.
+- `last = pos[0]` – position of the last placed ball.
+
+Traverse the sorted array from index `1`:
+
+- Check `pos[i] - last >= dist`.
+- If true, place another ball.
+- Increment `count`.
+- Update `last = pos[i]`.
+
+If `count >= m`, return `true`.
+
+Otherwise, return `false`.
+
+**Why greedy?**
+
+We place each next ball in the earliest available basket that satisfies the minimum distance. This leaves maximum room for the remaining balls.
+
+## 5. Java Code
+
+```java
+import java.util.*;
+
+class Solution {
+    public int maxDistance(int[] position, int m) {
+
+        Arrays.sort(position);
+
+        int n = position.length;
+
+        int low = 1;
+        int high = position[n - 1] - position[0];
+
+        int ans = 0;
+
+        while (low <= high) {
+
+            int mid = low + (high - low) / 2;
+
+            if (canPlace(position, m, mid)) {
+                ans = mid;
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        return ans;
+    }
+
+    private boolean canPlace(int[] pos, int m, int dist) {
+
+        int count = 1;
+        int last = pos[0];
+
+        for (int i = 1; i < pos.length; i++) {
+
+            if (pos[i] - last >= dist) {
+                count++;
+                last = pos[i];
+            }
+
+            if (count >= m) return true;
+        }
+
+        return false;
+    }
+}
+```
+
+## 6. Complexity Analysis
+
+- **Time:** `O(n log n + n * log(maxDistance))`
+- **Space:** `O(1)` auxiliary space (excluding sorting implementation).
+
+## 7. Important Pattern to Remember
+
+**Binary Search on Answer – Maximum Possible Value**
+
+- Possible → store answer and search RIGHT.
+- Not possible → search LEFT.
+
+Remember the difference:
+
+- Minimum answer required → Possible means search LEFT.
+- Maximum answer required → Possible means search RIGHT.
