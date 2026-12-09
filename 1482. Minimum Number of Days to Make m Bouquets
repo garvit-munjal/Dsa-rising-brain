@@ -1,4 +1,4 @@
-# Minimum Number of Days to Make m Bouquets
+# 1482. Minimum Number of Days to Make m Bouquets
 
 **Pattern:** Binary Search on Answer
 
@@ -6,27 +6,18 @@
 
 We are given:
 
-- `bloomDay[]` – the day on which each flower blooms.
-- `m` – number of bouquets we need to make.
+- `bloomDay[]` – day on which each flower blooms.
+- `m` – number of bouquets required.
 - `k` – number of adjacent flowers required for each bouquet.
 
 We need to find the **minimum number of days** required to make `m` bouquets.
 
-Each flower can be used in exactly one bouquet.
-
-**Important:** Flowers must be adjacent to form a bouquet.
+**Important:** Flowers must be adjacent, and each flower can be used only once.
 
 ## 2. Binary Search Range
 
-We are searching for the minimum number of days.
-
 - `low` = minimum value in `bloomDay[]`.
 - `high` = maximum value in `bloomDay[]`.
-
-Why?
-
-- Before the minimum day, no flower has bloomed.
-- After the maximum day, all flowers have bloomed.
 
 ## 3. Binary Search Logic
 
@@ -34,25 +25,19 @@ Calculate:
 
 `mid = low + (high - low) / 2`
 
-Now check whether we can make `m` bouquets within `mid` days.
+Check whether we can make `m` bouquets within `mid` days.
 
 **Case 1: Possible**
-
-If we can make the required bouquets:
-
-- Store the answer: `ans = mid`
-- Search for fewer days: `high = mid - 1`
+- Store answer: `ans = mid`
+- Search LEFT: `high = mid - 1`
 
 **Case 2: Not Possible**
-
-If we cannot make the required bouquets:
-
-- We need more days.
-- `low = mid + 1`
+- Need more days.
+- Search RIGHT: `low = mid + 1`
 
 ## 4. How canMake() Works
 
-We maintain two variables:
+Maintain two variables:
 
 - `count` – consecutive bloomed flowers.
 - `bouquets` – number of bouquets made.
@@ -64,7 +49,7 @@ Traverse the array:
 - Increment `bouquets` and reset `count = 0`.
 - If a flower has not bloomed, reset `count = 0` because adjacency is broken.
 
-Finally, check:
+Finally:
 
 `return bouquets >= m;`
 
@@ -129,16 +114,14 @@ class Solution {
 
 ## 6. Complexity Analysis
 
-- **Time Complexity:** `O(n * log(maxDay - minDay + 1))`
-- **Space Complexity:** `O(1)`
+- **Time:** `O(n * log(maxDay - minDay + 1))`
+- **Space:** `O(1)`
 
 ## 7. Important Pattern to Remember
 
-This is a **Binary Search on Answer** problem.
+**Binary Search on Answer**
 
-Whenever we need to find the minimum possible value:
+- Possible → store answer and search LEFT.
+- Not possible → search RIGHT.
 
-- If the current answer is possible → store it and search LEFT.
-- If the current answer is not possible → search RIGHT.
-
-**Remember:** We are not searching for an element in an array. We are searching for the minimum number of days that satisfies the condition.
+We are searching for the minimum value that satisfies a given condition.
