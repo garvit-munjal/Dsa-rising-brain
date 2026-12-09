@@ -1,0 +1,144 @@
+# Minimum Number of Days to Make m Bouquets
+
+**Pattern:** Binary Search on Answer
+
+## 1. Understand the Question
+
+We are given:
+
+- `bloomDay[]` – the day on which each flower blooms.
+- `m` – number of bouquets we need to make.
+- `k` – number of adjacent flowers required for each bouquet.
+
+We need to find the **minimum number of days** required to make `m` bouquets.
+
+Each flower can be used in exactly one bouquet.
+
+**Important:** Flowers must be adjacent to form a bouquet.
+
+## 2. Binary Search Range
+
+We are searching for the minimum number of days.
+
+- `low` = minimum value in `bloomDay[]`.
+- `high` = maximum value in `bloomDay[]`.
+
+Why?
+
+- Before the minimum day, no flower has bloomed.
+- After the maximum day, all flowers have bloomed.
+
+## 3. Binary Search Logic
+
+Calculate:
+
+`mid = low + (high - low) / 2`
+
+Now check whether we can make `m` bouquets within `mid` days.
+
+**Case 1: Possible**
+
+If we can make the required bouquets:
+
+- Store the answer: `ans = mid`
+- Search for fewer days: `high = mid - 1`
+
+**Case 2: Not Possible**
+
+If we cannot make the required bouquets:
+
+- We need more days.
+- `low = mid + 1`
+
+## 4. How canMake() Works
+
+We maintain two variables:
+
+- `count` – consecutive bloomed flowers.
+- `bouquets` – number of bouquets made.
+
+Traverse the array:
+
+- If `bloomDay[i] <= day`, increment `count`.
+- When `count == k`, one bouquet is completed.
+- Increment `bouquets` and reset `count = 0`.
+- If a flower has not bloomed, reset `count = 0` because adjacency is broken.
+
+Finally, check:
+
+`return bouquets >= m;`
+
+## 5. Java Code
+
+```java
+class Solution {
+    public int minDays(int[] bloomDay, int m, int k) {
+
+        int n = bloomDay.length;
+
+        if ((long) m * k > n) return -1;
+
+        int low = Integer.MAX_VALUE;
+        int high = Integer.MIN_VALUE;
+
+        for (int day : bloomDay) {
+            low = Math.min(low, day);
+            high = Math.max(high, day);
+        }
+
+        int ans = -1;
+
+        while (low <= high) {
+
+            int mid = low + (high - low) / 2;
+
+            if (canMake(bloomDay, m, k, mid)) {
+                ans = mid;
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+
+        return ans;
+    }
+
+    private boolean canMake(int[] bloomDay, int m, int k, int day) {
+
+        int count = 0;
+        int bouquets = 0;
+
+        for (int bloom : bloomDay) {
+
+            if (bloom <= day) {
+                count++;
+
+                if (count == k) {
+                    bouquets++;
+                    count = 0;
+                }
+            } else {
+                count = 0;
+            }
+        }
+
+        return bouquets >= m;
+    }
+}
+```
+
+## 6. Complexity Analysis
+
+- **Time Complexity:** `O(n * log(maxDay - minDay + 1))`
+- **Space Complexity:** `O(1)`
+
+## 7. Important Pattern to Remember
+
+This is a **Binary Search on Answer** problem.
+
+Whenever we need to find the minimum possible value:
+
+- If the current answer is possible → store it and search LEFT.
+- If the current answer is not possible → search RIGHT.
+
+**Remember:** We are not searching for an element in an array. We are searching for the minimum number of days that satisfies the condition.
