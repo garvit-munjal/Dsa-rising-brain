@@ -1,0 +1,172 @@
+# 410. Split Array Largest Sum
+
+**Pattern:** Binary Search on Answer
+
+## 1. Understand the Question
+
+We are given:
+- `nums[]` – an array of integers.
+- `k` – number of subarrays we need to create.
+
+We need to split the array into exactly `k` non-empty contiguous subarrays such that the **largest subarray sum is as small as possible.**
+
+In simple words:
+- Divide the array into `k` parts.
+- Calculate the sum of each part.
+- Find the largest sum among those parts.
+- Minimize that largest sum.
+
+## 2. Example
+
+```java
+nums = [7, 2, 5, 10, 8]
+k = 2
+```
+
+One optimal split:
+
+```text
+Subarray 1 = [7, 2, 5]  → Sum = 14
+Subarray 2 = [10, 8]    → Sum = 18
+```
+
+Largest sum = 18
+
+**Answer = 18**
+
+## 3. Binary Search on Answer
+
+We binary search on the maximum allowed subarray sum.
+
+**Search Space:**
+
+- `low` = maximum element in the array.
+- `high` = sum of all elements.
+
+Why?
+
+- Minimum possible answer cannot be smaller than the largest element because every element must belong to some subarray.
+- Maximum possible answer is the sum of the entire array (one subarray).
+
+## 4. canSplit() Function
+
+```java
+private boolean canSplit(int[] nums, int k, int maxSum) {
+
+    int count = 1;
+    int currSum = 0;
+
+    for (int num : nums) {
+
+        if (currSum + num <= maxSum) {
+            currSum += num;
+        } else {
+            count++;
+            currSum = num;
+        }
+    }
+
+    return count <= k;
+}
+```
+
+**Logic:**
+
+- `count = 1` because initially we have one subarray.
+- Keep adding elements while the sum does not exceed `maxSum`.
+- If adding an element exceeds `maxSum`, create a new subarray.
+- At the end, check whether the required number of subarrays is less than or equal to `k`.
+
+If `count <= k`, the given maximum sum is possible.
+
+## 5. Binary Search Logic
+
+```java
+while (low <= high) {
+
+    int mid = low + (high - low) / 2;
+
+    if (canSplit(nums, k, mid)) {
+        ans = mid;
+        high = mid - 1;
+    } else {
+        low = mid + 1;
+    }
+}
+```
+
+- If splitting is possible, try a smaller maximum sum.
+- If splitting is not possible, increase the maximum sum.
+
+We want the minimum possible maximum sum.
+
+## 6. Complete Java Code
+
+```java
+class Solution {
+
+    public int splitArray(int[] nums, int k) {
+
+        int low = 0, high = 0;
+
+        for (int num : nums) {
+            low = Math.max(low, num);
+            high += num;
+        }
+
+        int ans = high;
+
+        while (low <= high) {
+
+            int mid = low + (high - low) / 2;
+
+            if (canSplit(nums, k, mid)) {
+                ans = mid;
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+
+        return ans;
+    }
+
+    private boolean canSplit(int[] nums, int k, int maxSum) {
+
+        int count = 1;
+        int currSum = 0;
+
+        for (int num : nums) {
+
+            if (currSum + num <= maxSum) {
+                currSum += num;
+            } else {
+                count++;
+                currSum = num;
+            }
+        }
+
+        return count <= k;
+    }
+}
+```
+
+## 7. Complexity Analysis
+
+- **Time Complexity:** O(N × log(S))
+- **Space Complexity:** O(1)
+
+Where:
+- N = number of elements.
+- S = sum of all elements.
+
+## 8. Important Concept to Remember
+
+This problem follows the same Binary Search on Answer pattern as:
+
+- Allocate Minimum Pages
+- Capacity to Ship Packages Within D Days
+- Aggressive Cows
+- Minimum Number of Days to Make m Bouquets
+
+**Remember:** When we need to minimize the maximum subarray sum, think about Binary Search on Answer.
