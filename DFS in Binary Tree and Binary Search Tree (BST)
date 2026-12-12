@@ -1,0 +1,42 @@
+# DFS in Binary Tree and Binary Search Tree (BST)
+
+DFS (Depth First Search) can be applied to both Binary Trees and Binary Search Trees because a BST is also a type of Binary Tree with an additional ordering property.
+
+## Types of DFS Traversals
+
+- **Inorder:** Left → Root → Right
+- **Preorder:** Root → Left → Right
+- **Postorder:** Left → Right → Root
+
+All three traversals work in both Binary Trees and BSTs, and their implementation remains exactly the same.
+
+## Special Property of BST
+
+Inorder traversal of a BST always returns elements in sorted order, whereas inorder traversal of a normal Binary Tree does not necessarily return elements in sorted order.
+
+**Binary Tree:**
+
+```
+       5
+      / \
+     8   2
+```
+
+Inorder: [8, 5, 2]
+
+**Binary Search Tree:**
+
+```
+       5
+      / \
+     2   8
+```
+
+Inorder: [2, 5, 8]
+
+## Important Points
+
+- Inorder, Preorder and Postorder are DFS traversals.
+- Level Order Traversal is a BFS traversal.
+- Both DFS and BFS can be applied to Binary Trees, BSTs, general trees and graphs.
+- Inorder traversal of a BST gives elements in sorted order.
