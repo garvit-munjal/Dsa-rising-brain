@@ -1,0 +1,371 @@
+# 236. Lowest Common Ancestor of a Binary Tree
+
+**Pattern:** Tree DFS + Recursion
+
+## 1. Understand the Question
+
+Given the root of a binary tree and two nodes `p` and `q`, find their Lowest Common Ancestor (LCA).
+
+The Lowest Common Ancestor is the deepest node in the tree that is an ancestor of both `p` and `q`.
+
+**Important:** A node can also be considered an ancestor of itself.
+
+## 2. Example
+
+```text
+           3
+         /   \
+        5     1
+       / \   / \
+      6   2 0   8
+         / \
+        7   4
+```
+
+### Example 1
+
+**Input:** p = 5, q = 1
+
+**Output:** 3
+
+Both nodes 5 and 1 belong to different subtrees of node 3.
+
+Therefore, their Lowest Common Ancestor is 3.
+
+### Example 2
+
+**Input:** p = 7, q = 4
+
+**Output:** 2
+
+Both nodes 7 and 4 have node 2 as their common ancestor.
+
+Although nodes 5 and 3 are also common ancestors, node 2 is the deepest common ancestor.
+
+### Example 3
+
+**Input:** p = 5, q = 4
+
+**Output:** 5
+
+Node 5 is itself an ancestor of node 4.
+
+Since a node can be considered an ancestor of itself, the answer is 5.
+
+## 3. Approach
+
+We use DFS recursion to search for nodes `p` and `q` in the left and right subtrees.
+
+### Step 1: Base Case
+
+```java
+if (root == null || root == p || root == q) {
+    return root;
+}
+```
+
+- If the current node is null, return null.
+- If the current node is p, return p.
+- If the current node is q, return q.
+
+### Step 2: Search Both Subtrees
+
+```java
+TreeNode left = lowestCommonAncestor(root.left, p, q);
+TreeNode right = lowestCommonAncestor(root.right, p, q);
+```
+
+Search for the target nodes in both subtrees.
+
+### Step 3: Check the Returned Results
+
+There are four possible cases:
+
+| Left Result | Right Result | Return |
+|---|---|---|
+| Not null | Not null | Current root |
+| Not null | null | Left result |
+| null | Not null | Right result |
+| null | null | null |
+
+If both subtrees return non-null values, one target node was found in the left subtree and the other in the right subtree.
+
+Therefore, the current node is their Lowest Common Ancestor.
+
+Otherwise, return whichever result is not null.
+
+## 4. Complete Java Code
+
+```java
+class Solution {
+
+    public TreeNode lowestCommonAncestor(TreeNode root,
+                                         TreeNode p,
+                                         TreeNode q) {
+
+        if (root == null || root == p || root == q) {
+            return root;
+        }
+
+        TreeNode left = lowestCommonAncestor(root.left, p, q);
+        TreeNode right = lowestCommonAncestor(root.right, p, q);
+
+        if (left != null && right != null) {
+            return root;
+        }
+
+        return left != null ? left : right;
+    }
+}
+```
+
+## 5. Dry Run
+
+```text
+           3
+         /   \
+        5     1
+       / \   / \
+      6   2 0   8
+         / \
+        7   4
+```
+
+**Input:** p = 7, q = 4
+
+### Recursive Calls
+
+```text
+LCA(3)
+
+    LCA(5)
+
+        LCA(6)
+            LCA(null) → null
+            LCA(null) → null
+
+            Return null
+
+        LCA(2)
+
+            LCA(7)
+                root == p
+                Return node 7
+
+            LCA(4)
+                root == q
+                Return node 4
+
+            left = 7
+            right = 4
+
+            Both are not null
+            Return node 2
+
+        left = null
+        right = 2
+
+        Return node 2
+
+    LCA(1)
+
+        LCA(0)
+            LCA(null) → null
+            LCA(null) → null
+            Return null
+
+        LCA(8)
+            LCA(null) → null
+            LCA(null) → null
+            Return null
+
+        left = null
+        right = null
+
+        Return null
+
+    left = 2
+    right = null
+
+    Return node 2
+```
+
+### Values Returned by Each Node
+
+```text
+             3 (2)
+           /       \
+        5 (2)      1 (null)
+        /   \       /    \
+  6 (null) 2 (2) 0(null) 8(null)
+           /   \
+        7 (7)  4 (4)
+```
+
+The values inside parentheses represent the nodes returned by the recursive calls.
+
+**Final Answer:** Node 2
+
+## 6. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+In the worst case, we visit every node of the binary tree once.
+
+**Auxiliary Space Complexity: O(H)**
+
+The recursion stack depends on the height of the tree.
+
+- Balanced tree: O(log N)
+- Skewed tree: O(N)
+- Worst-case space: O(N)
+
+Where N is the total number of nodes and H is the height of the tree.
+
+## 7. Important Concepts to Remember
+
+### Why do we return root when root == p or root == q?
+
+```java
+if (root == null || root == p || root == q) {
+    return root;
+}
+```
+
+Because we have found one of the target nodes and need to communicate this information to its parent through recursion.
+
+If the other target node exists somewhere below this node, the current node itself is their LCA.
+
+For example:
+
+```text
+       5 (p)
+      / \
+     6   2
+        / \
+       7   4 (q)
+```
+
+Here, p = 5 and q = 4.
+
+As soon as we reach node 5, we return it.
+
+We do not need to search below node 5 because it is already an ancestor of node 4.
+
+The question guarantees that both target nodes exist in the tree.
+
+### Why do we return root when both left and right are not null?
+
+```java
+if (left != null && right != null) {
+    return root;
+}
+```
+
+Consider:
+
+```text
+       2
+      / \
+     7   4
+    (p) (q)
+```
+
+The left subtree returns node 7.
+
+The right subtree returns node 4.
+
+Both target nodes are present in different subtrees of node 2.
+
+Therefore, node 2 is their Lowest Common Ancestor.
+
+### Why do we return whichever side is not null?
+
+```java
+return left != null ? left : right;
+```
+
+This is a ternary operator. It is equivalent to:
+
+```java
+if (left != null) {
+    return left;
+} else {
+    return right;
+}
+```
+
+Consider:
+
+```text
+        5
+       / \
+      6   2
+         / \
+        7   4
+```
+
+For p = 7 and q = 4:
+
+At node 5:
+
+```text
+left = null
+right = node 2
+```
+
+Node 2 has already been identified as the LCA.
+
+Therefore, we return node 2 instead of node 5.
+
+This allows the correct LCA to travel upwards through the recursive calls.
+
+### What if both left and right are null?
+
+```java
+return left != null ? left : right;
+```
+
+Since left is null, it returns right, which is also null.
+
+This means neither target node was found in the current subtree.
+
+### Why do we use TreeNode instead of int?
+
+```java
+TreeNode left = lowestCommonAncestor(root.left, p, q);
+```
+
+Because the question asks us to return the actual Lowest Common Ancestor node, not just its integer value.
+
+Therefore, the return type is `TreeNode`.
+
+### Which DFS traversal pattern is used?
+
+This mainly follows the Postorder DFS pattern because we calculate the results from the left and right subtrees before deciding whether the current node is the LCA.
+
+However, we stop early whenever we encounter either target node.
+
+## 8. Final Trick to Remember
+
+```java
+if (root == null || root == p || root == q)
+    return root;
+```
+
+Found a target node or reached an empty subtree.
+
+```java
+if (left != null && right != null)
+    return root;
+```
+
+Both sides returned a node, so the current node is the LCA.
+
+```java
+return left != null ? left : right;
+```
+
+Pass the non-null result upwards.
+
+**Remember: Search both sides. If both sides return a node, the current node is the LCA. Otherwise, pass the non-null result upwards.**
