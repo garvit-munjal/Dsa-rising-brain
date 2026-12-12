@@ -1,0 +1,202 @@
+# Left View of Binary Tree (GFG)
+
+**Pattern:** Tree BFS + Queue + Level Order Traversal
+
+## 1. Understand the Question
+
+Given the root of a binary tree, return the nodes visible when the tree is viewed from the left side.
+
+We need to return only the **first node of every level**.
+
+## 2. Example
+
+```text
+       1
+      / \
+     2   3
+    / \
+   4   5
+```
+
+**Input:** root = [1, 2, 3, 4, 5, null, null]
+
+**Output:** [1, 2, 4]
+
+- Level 0: [1] → Select 1
+- Level 1: [2, 3] → Select 2
+- Level 2: [4, 5] → Select 4
+
+## 3. Approach
+
+We use normal BFS Level Order Traversal, but instead of storing all the nodes of each level, we store only the first node.
+
+1. Create an ArrayList `ans` to store the answer.
+2. If the root is null, return the empty answer.
+3. Create a queue and insert the root.
+4. Run a while loop until the queue becomes empty.
+5. Store the current queue size in `size`.
+6. Run a for loop `size` times:
+   - Remove the front node using `queue.poll()`.
+   - If `i == 0`, add the node's value to `ans`.
+   - Insert the left child if it exists.
+   - Insert the right child if it exists.
+7. Return `ans`.
+
+## 4. Complete Java Code
+
+```java
+class Solution {
+
+    public ArrayList<Integer> leftView(Node root) {
+
+        ArrayList<Integer> ans = new ArrayList<>();
+
+        if (root == null)
+            return ans;
+
+        Queue<Node> queue = new LinkedList<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+
+            int size = queue.size();
+
+            for (int i = 0; i < size; i++) {
+
+                Node node = queue.poll();
+
+                if (i == 0)
+                    ans.add(node.data);
+
+                if (node.left != null)
+                    queue.offer(node.left);
+
+                if (node.right != null)
+                    queue.offer(node.right);
+            }
+        }
+
+        return ans;
+    }
+}
+```
+
+## 5. Dry Run
+
+```text
+       1
+      / \
+     2   3
+    / \
+   4   5
+```
+
+**Initially:**
+
+```text
+Queue = [1]
+ans = []
+```
+
+### Iteration 1 — Level 0
+
+```text
+size = 1
+
+i = 0
+Remove 1
+
+i == 0 → true
+ans = [1]
+
+Insert children 2 and 3
+
+Queue = [2, 3]
+```
+
+### Iteration 2 — Level 1
+
+```text
+size = 2
+
+i = 0
+Remove 2
+
+i == 0 → true
+ans = [1, 2]
+
+Insert children 4 and 5
+Queue = [3, 4, 5]
+
+i = 1
+Remove 3
+
+i == 0 → false
+Do not add 3
+
+Queue = [4, 5]
+```
+
+### Iteration 3 — Level 2
+
+```text
+size = 2
+
+i = 0
+Remove 4
+
+i == 0 → true
+ans = [1, 2, 4]
+
+i = 1
+Remove 5
+
+i == 0 → false
+Do not add 5
+
+Queue = []
+```
+
+The queue is empty, so the while loop terminates.
+
+**Final Answer:** [1, 2, 4]
+
+## 6. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+Every node is inserted into and removed from the queue exactly once.
+
+**Auxiliary Space Complexity: O(W)**
+
+Where W is the maximum width of the tree.
+
+- Balanced tree: O(N)
+- Skewed tree: O(1)
+- Worst-case auxiliary space: O(N)
+- Output list space: O(H), where H is the height of the tree.
+
+## 7. Important Concepts to Remember
+
+### Why do we check i == 0?
+
+```java
+if (i == 0)
+    ans.add(node.data);
+```
+
+Since BFS processes each level from left to right, the first node of every level is the leftmost node.
+
+The index `i` starts from 0 again for every level.
+
+### Why do we still traverse all nodes?
+
+Because even if a node is not visible from the left side, its children might be visible at deeper levels.
+
+Therefore, we cannot simply keep moving towards `node.left`.
+
+### Why don't we create a separate level list?
+
+Because we only need one node from each level. We can directly add that node's value to `ans`.
+
+**Remember:** Left View = Normal BFS + First node of every level.
