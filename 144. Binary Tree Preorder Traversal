@@ -1,0 +1,118 @@
+# 144. Binary Tree Preorder Traversal
+
+**Pattern:** Tree DFS + Recursion
+
+## 1. Understand the Question
+
+Given the root of a binary tree, return the values of all nodes in preorder traversal.
+
+**Preorder Traversal: Root → Left → Right**
+
+- First, add the current node's value.
+- Then, traverse the left subtree.
+- Finally, traverse the right subtree.
+
+## 2. Example
+
+```text
+       1
+      / \
+     2   3
+    / \
+   4   5
+```
+
+**Output:** [1, 2, 4, 5, 3]
+
+## 3. Approach
+
+- Create an ArrayList to store the answer.
+- Create a recursive function `preorder()`.
+- If the current node is null, return.
+- Add the current node's value to the list.
+- Recursively traverse the left subtree.
+- Recursively traverse the right subtree.
+- Return the answer list.
+
+## 4. Complete Java Code
+
+```java
+class Solution {
+
+    List<Integer> ans = new ArrayList<>();
+
+    public List<Integer> preorderTraversal(TreeNode root) {
+
+        preorder(root);
+        return ans;
+    }
+
+    private void preorder(TreeNode root) {
+
+        if (root == null) {
+            return;
+        }
+
+        ans.add(root.val);
+        preorder(root.left);
+        preorder(root.right);
+    }
+}
+```
+
+## 5. Dry Run
+
+```text
+preorder(1)
+    Add 1
+
+    preorder(2)
+        Add 2
+
+        preorder(4)
+            Add 4
+            preorder(null) → return
+            preorder(null) → return
+
+        preorder(5)
+            Add 5
+            preorder(null) → return
+            preorder(null) → return
+
+    preorder(3)
+        Add 3
+        preorder(null) → return
+        preorder(null) → return
+```
+
+**Answer List:**
+
+```text
+[1]
+[1, 2]
+[1, 2, 4]
+[1, 2, 4, 5]
+[1, 2, 4, 5, 3]
+```
+
+## 6. Complexity Analysis
+
+- **Time Complexity:** O(N), because every node is visited once.
+- **Auxiliary Space Complexity:** O(H), because of the recursion stack.
+- Balanced tree: O(log N).
+- Skewed tree: O(N).
+- Output list: O(N).
+
+Here, N is the number of nodes and H is the height of the tree.
+
+## 7. Important Concept to Remember
+
+In preorder traversal, the current node is processed before both recursive calls.
+
+```java
+ans.add(root.val);
+preorder(root.left);
+preorder(root.right);
+```
+
+**Remember:** Preorder means processing the root first.
