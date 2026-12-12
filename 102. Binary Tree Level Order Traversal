@@ -1,0 +1,220 @@
+# 102. Binary Tree Level Order Traversal
+
+**Pattern:** Tree BFS (Breadth First Search) + Queue
+
+## 1. Understand the Question
+
+Given the root of a binary tree, return the values of its nodes level by level, from left to right.
+
+Unlike DFS, which explores the depth of the tree, BFS completes the current level before moving to the next level.
+
+## 2. Example
+
+```text
+       1
+      / \
+     2   3
+    / \ / \
+   4  5 6  7
+```
+
+**Input:** root = [1, 2, 3, 4, 5, 6, 7]
+
+**Output:** [[1], [2, 3], [4, 5, 6, 7]]
+
+- Level 0 → [1]
+- Level 1 → [2, 3]
+- Level 2 → [4, 5, 6, 7]
+
+## 3. Approach
+
+We use a Queue because it follows FIFO (First In, First Out).
+
+1. Create a nested ArrayList `ans` to store all levels.
+2. If the root is null, return the empty answer list.
+3. Create a queue and insert the root node.
+4. Run a while loop until the queue becomes empty.
+5. Store the current queue size in `size`. It represents the number of nodes at the current level.
+6. Create a new ArrayList `level` to store the values of the current level.
+7. Run a for loop `size` times:
+   - Remove the front node from the queue.
+   - Add its value to the level list.
+   - If its left child exists, insert it into the queue.
+   - If its right child exists, insert it into the queue.
+8. After completing the current level, add the level list to `ans`.
+9. Return `ans`.
+
+## 4. Complete Java Code
+
+```java
+class Solution {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+
+        List<List<Integer>> ans = new ArrayList<>();
+
+        if (root == null)
+            return ans;
+
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+
+            int size = queue.size();
+            List<Integer> level = new ArrayList<>();
+
+            for (int i = 0; i < size; i++) {
+
+                TreeNode node = queue.poll();
+                level.add(node.val);
+
+                if (node.left != null)
+                    queue.offer(node.left);
+
+                if (node.right != null)
+                    queue.offer(node.right);
+            }
+
+            ans.add(level);
+        }
+
+        return ans;
+    }
+}
+```
+
+## 5. Dry Run
+
+```text
+       1
+      / \
+     2   3
+    / \ / \
+   4  5 6  7
+```
+
+**Initially:**
+
+```text
+Queue = [1]
+ans = []
+```
+
+### Iteration 1 — Level 0
+
+```text
+size = 1
+level = []
+
+Remove 1
+level = [1]
+
+Insert left child 2
+Insert right child 3
+
+Queue = [2, 3]
+
+ans = [[1]]
+```
+
+### Iteration 2 — Level 1
+
+```text
+size = 2
+level = []
+
+Remove 2
+level = [2]
+Insert children 4 and 5
+Queue = [3, 4, 5]
+
+Remove 3
+level = [2, 3]
+Insert children 6 and 7
+Queue = [4, 5, 6, 7]
+
+ans = [[1], [2, 3]]
+```
+
+### Iteration 3 — Level 2
+
+```text
+size = 4
+level = []
+
+Remove 4 → level = [4]
+Remove 5 → level = [4, 5]
+Remove 6 → level = [4, 5, 6]
+Remove 7 → level = [4, 5, 6, 7]
+
+All four nodes have no children.
+
+Queue = []
+
+ans = [[1], [2, 3], [4, 5, 6, 7]]
+```
+
+The queue is empty, so the while loop terminates.
+
+**Final Answer:** [[1], [2, 3], [4, 5, 6, 7]]
+
+## 6. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+Every node is inserted into and removed from the queue exactly once.
+
+**Auxiliary Space Complexity: O(W)**
+
+The queue stores nodes from the current and upcoming levels, where W is the maximum width of the tree.
+
+- Balanced Binary Tree: O(N)
+- Skewed Binary Tree: O(1)
+- Worst-case auxiliary space: O(N)
+- Output list space: O(N)
+
+## 7. Important Concepts to Remember
+
+### Why do we store queue.size() before the for loop?
+
+```java
+int size = queue.size();
+
+for (int i = 0; i < size; i++)
+```
+
+Because the queue size keeps changing when we remove nodes and insert their children.
+
+By storing the initial size, we ensure that the for loop processes only the nodes belonging to the current level.
+
+The newly inserted children will be processed in the next while loop iteration.
+
+### Why do we use Queue<TreeNode> instead of Queue<Integer>?
+
+Because we need the complete node to access:
+
+```java
+node.val
+node.left
+node.right
+```
+
+If we only store integer values, we cannot access the left and right children.
+
+### Important Queue Methods
+
+| Method | Purpose |
+|---|---|
+| offer() | Insert an element at the rear |
+| poll() | Remove and return the front element |
+| peek() | Return the front element without removing it |
+| size() | Return the number of elements |
+| isEmpty() | Check whether the queue is empty |
+
+### Why don't we need a visited array?
+
+In a normal binary tree, there are no cycles, and every non-root node has exactly one parent.
+
+Therefore, each node is reached only once.
+
+**Remember:** This is the standard BFS template for level-wise binary tree problems.
