@@ -1,0 +1,501 @@
+# 105. Construct Binary Tree from Preorder and Inorder Traversal
+
+**Pattern:** Tree DFS + Recursion + HashMap
+
+## 1. Understand the Question
+
+Given two integer arrays:
+
+- `preorder`: Preorder traversal of a binary tree.
+- `inorder`: Inorder traversal of the same binary tree.
+
+We need to construct the original binary tree and return its root.
+
+The question guarantees that all node values are unique.
+
+## 2. Example
+
+```text
+Preorder = [3, 9, 20, 15, 7]
+Inorder  = [9, 3, 15, 20, 7]
+```
+
+**Output:**
+
+```text
+       3
+      / \
+     9   20
+        /  \
+       15   7
+```
+
+## 3. Main Concept
+
+First, remember the order of both traversals.
+
+**Preorder:**
+
+```text
+Root → Left → Right
+```
+
+**Inorder:**
+
+```text
+Left → Root → Right
+```
+
+We use preorder to identify the root node and inorder to identify which nodes belong to the left and right subtrees.
+
+### How does this work?
+
+```text
+Preorder = [3, 9, 20, 15, 7]
+Inorder  = [9, 3, 15, 20, 7]
+```
+
+The first element of preorder is always the root.
+
+```text
+Root = 3
+```
+
+Now find 3 in inorder.
+
+```text
+Inorder = [9,  3,  15, 20, 7]
+           ↑   ↑       ↑
+          Left Root   Right
+```
+
+Everything before 3 belongs to the left subtree.
+
+Everything after 3 belongs to the right subtree.
+
+```text
+Left subtree  = [9]
+Right subtree = [15, 20, 7]
+```
+
+We repeat the same process recursively to construct the remaining tree.
+
+## 4. Approach
+
+1. Create a HashMap to store every inorder value along with its index.
+2. Initialize `preorderIndex = 0`.
+3. Create a recursive helper function `build()` with `left` and `right` boundaries of the inorder array.
+4. If `left > right`, return null because there are no nodes remaining in that subtree.
+5. Create a new TreeNode using the current preorder element.
+6. Increment `preorderIndex`.
+7. Find the root's index in inorder using the HashMap.
+8. Recursively construct the left subtree.
+9. Recursively construct the right subtree.
+10. Return the constructed root node.
+
+## 5. Complete Java Code
+
+```java
+class Solution {
+
+    HashMap<Integer, Integer> map = new HashMap<>();
+    int preorderIndex = 0;
+
+    public TreeNode buildTree(int[] preorder, int[] inorder) {
+
+        for (int i = 0; i < inorder.length; i++)
+            map.put(inorder[i], i);
+
+        return build(preorder, 0, inorder.length - 1);
+    }
+
+    private TreeNode build(int[] preorder, int left, int right) {
+
+        if (left > right)
+            return null;
+
+        TreeNode root = new TreeNode(preorder[preorderIndex++]);
+
+        int inorderIndex = map.get(root.val);
+
+        root.left = build(preorder, left, inorderIndex - 1);
+
+        root.right = build(preorder, inorderIndex + 1, right);
+
+        return root;
+    }
+}
+```
+
+## 6. Dry Run
+
+```text
+Preorder = [3, 9, 20, 15, 7]
+Inorder  = [9, 3, 15, 20, 7]
+
+Index:     0  1   2   3  4
+```
+
+### Initially: Create HashMap
+
+```text
+Value → Index
+
+9  → 0
+3  → 1
+15 → 2
+20 → 3
+7  → 4
+
+preorderIndex = 0
+```
+
+### Step 1 — Create Node 3
+
+```text
+build(preorder, 0, 4)
+
+root = preorder[0] = 3
+
+preorderIndex = 1
+inorderIndex = map.get(3) = 1
+```
+
+Divide the inorder range:
+
+```text
+Left subtree  = index 0 to 0
+Right subtree = index 2 to 4
+```
+
+```text
+       3
+      / \
+     ?   ?
+```
+
+First, construct the left subtree.
+
+### Step 2 — Create Node 9
+
+```text
+build(preorder, 0, 0)
+
+root = preorder[1] = 9
+
+preorderIndex = 2
+inorderIndex = 0
+```
+
+Left recursive call:
+
+```text
+build(preorder, 0, -1)
+
+left > right
+Return null
+```
+
+Right recursive call:
+
+```text
+build(preorder, 1, 0)
+
+left > right
+Return null
+```
+
+Node 9 has no children.
+
+Return node 9 and attach it to node 3.
+
+```text
+       3
+      /
+     9
+```
+
+### Step 3 — Create Node 20
+
+Now construct the right subtree of node 3.
+
+```text
+build(preorder, 2, 4)
+
+root = preorder[2] = 20
+
+preorderIndex = 3
+inorderIndex = 3
+```
+
+Divide the inorder range:
+
+```text
+Left subtree  = index 2 to 2
+Right subtree = index 4 to 4
+```
+
+### Step 4 — Create Node 15
+
+```text
+build(preorder, 2, 2)
+
+root = preorder[3] = 15
+
+preorderIndex = 4
+inorderIndex = 2
+```
+
+Left recursive call:
+
+```text
+build(preorder, 2, 1)
+Return null
+```
+
+Right recursive call:
+
+```text
+build(preorder, 3, 2)
+Return null
+```
+
+Return node 15 and attach it as the left child of node 20.
+
+### Step 5 — Create Node 7
+
+```text
+build(preorder, 4, 4)
+
+root = preorder[4] = 7
+
+preorderIndex = 5
+inorderIndex = 4
+```
+
+Left recursive call:
+
+```text
+build(preorder, 4, 3)
+Return null
+```
+
+Right recursive call:
+
+```text
+build(preorder, 5, 4)
+Return null
+```
+
+Return node 7 and attach it as the right child of node 20.
+
+Node 20 is now complete.
+
+```text
+       20
+      /  \
+     15   7
+```
+
+Return node 20 and attach it as the right child of node 3.
+
+### Complete Constructed Tree
+
+```text
+       3
+      / \
+     9   20
+        /  \
+       15   7
+```
+
+Finally, return node 3, which is the root of the constructed binary tree.
+
+### Dry Run Summary
+
+| Node Created | Left Boundary | Right Boundary | Inorder Index | Updated preorderIndex |
+|---|---|---|---|---|
+| 3 | 0 | 4 | 1 | 1 |
+| 9 | 0 | 0 | 0 | 2 |
+| 20 | 2 | 4 | 3 | 3 |
+| 15 | 2 | 2 | 2 | 4 |
+| 7 | 4 | 4 | 4 | 5 |
+
+## 7. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+- Creating the HashMap takes O(N).
+- Constructing all N nodes takes O(N).
+- Finding an inorder index using HashMap takes O(1) on average.
+
+Overall expected time complexity = O(N).
+
+**Auxiliary Space Complexity: O(N)**
+
+- HashMap: O(N)
+- Recursion stack: O(H)
+
+Recursion stack:
+
+- Balanced tree: O(log N)
+- Skewed tree: O(N)
+
+Overall auxiliary space = O(N).
+
+The constructed tree itself also requires O(N) output space.
+
+## 8. Important Concepts to Remember
+
+### Why do we need both preorder and inorder?
+
+Preorder tells us which node to create next.
+
+Inorder tells us where to divide the tree into left and right subtrees.
+
+```text
+Preorder → Identifies root
+Inorder  → Identifies subtree boundaries
+```
+
+### Why do we use a HashMap?
+
+```java
+map.put(inorder[i], i);
+```
+
+We store each node's value along with its inorder index.
+
+Without HashMap, we would need to search the inorder array repeatedly to find the root's position.
+
+This could take O(N²) time in the worst case.
+
+Using HashMap reduces the expected overall time complexity to O(N).
+
+### What does preorderIndex++ mean?
+
+```java
+TreeNode root = new TreeNode(preorder[preorderIndex++]);
+```
+
+It is equivalent to:
+
+```java
+TreeNode root = new TreeNode(preorder[preorderIndex]);
+preorderIndex++;
+```
+
+First, use the current preorder element to create a node.
+
+Then increment the index so that the next recursive call uses the next element.
+
+### Why is preorderIndex a global variable?
+
+```java
+int preorderIndex = 0;
+```
+
+Because all recursive calls must share the same index.
+
+Whenever a recursive call creates a node, the next recursive call must use the next element of preorder.
+
+### What do left and right represent?
+
+```java
+private TreeNode build(int[] preorder, int left, int right)
+```
+
+These are the starting and ending indices of the current subtree in the **inorder array**, not the preorder array.
+
+For example:
+
+```text
+Inorder = [9, 3, 15, 20, 7]
+
+left = 2
+right = 4
+```
+
+The current subtree contains:
+
+```text
+[15, 20, 7]
+```
+
+### Why do we use left > right as the base case?
+
+```java
+if (left > right)
+    return null;
+```
+
+Because when the starting index becomes greater than the ending index, there are no elements remaining to construct a subtree.
+
+### Why do we construct the left subtree before the right subtree?
+
+```java
+root.left = build(preorder, left, inorderIndex - 1);
+
+root.right = build(preorder, inorderIndex + 1, right);
+```
+
+Because preorder follows:
+
+```text
+Root → Left → Right
+```
+
+Our `preorderIndex` moves sequentially through the preorder array.
+
+Therefore, we must completely construct the left subtree before constructing the right subtree.
+
+Changing the order would produce an incorrect tree.
+
+### Why don't we pass the inorder array to the helper function?
+
+Because we have already stored every inorder value and its index inside the HashMap.
+
+```java
+int inorderIndex = map.get(root.val);
+```
+
+We only need the inorder boundaries and the HashMap to determine the left and right subtrees.
+
+### How are the nodes automatically connected?
+
+```java
+root.left = build(...);
+root.right = build(...);
+```
+
+Each recursive call creates a TreeNode, constructs its children and returns that node.
+
+The returned node is assigned to `root.left` or `root.right`.
+
+This is how the individual nodes become connected to form the complete binary tree.
+
+## 9. Final Trick to Remember
+
+**Preorder decides which node to create.**
+
+```java
+TreeNode root = new TreeNode(preorder[preorderIndex++]);
+```
+
+**Inorder decides where to divide.**
+
+```java
+int inorderIndex = map.get(root.val);
+```
+
+**Recursion constructs and connects both subtrees.**
+
+```java
+root.left = build(preorder, left, inorderIndex - 1);
+
+root.right = build(preorder, inorderIndex + 1, right);
+
+return root;
+```
+
+**Remember: Pick from Preorder, Divide using Inorder, Construct using Recursion.**
