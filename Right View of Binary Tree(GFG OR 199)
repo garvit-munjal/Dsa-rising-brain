@@ -1,0 +1,236 @@
+# Right View of Binary Tree (GFG / 199)
+
+**Pattern:** Tree BFS + Queue + Level Order Traversal
+
+## 1. Understand the Question
+
+Given the root of a binary tree, return the nodes visible when the tree is viewed from the right side.
+
+We need to return only the **last node of every level**.
+
+## 2. Example
+
+```text
+       1
+      / \
+     2   3
+        / \
+       4   5
+```
+
+**Input:** root = [1, 2, 3, null, null, 4, 5]
+
+**Output:** [1, 3, 5]
+
+- Level 0: [1] → Select 1
+- Level 1: [2, 3] → Select 3
+- Level 2: [4, 5] → Select 5
+
+## 3. Approach
+
+We use normal BFS Level Order Traversal, but instead of storing all nodes of each level, we store only the last node.
+
+1. Create an ArrayList `ans` to store the answer.
+2. If the root is null, return the empty answer.
+3. Create a queue and insert the root.
+4. Run a while loop until the queue becomes empty.
+5. Store the current queue size in `size`.
+6. Run a for loop `size` times:
+   - Remove the front node using `queue.poll()`.
+   - If `i == size - 1`, add the node's value to `ans`.
+   - Insert the left child if it exists.
+   - Insert the right child if it exists.
+7. Return `ans`.
+
+## 4. Complete Java Code
+
+```java
+class Solution {
+
+    public ArrayList<Integer> rightView(Node root) {
+
+        ArrayList<Integer> ans = new ArrayList<>();
+
+        if (root == null)
+            return ans;
+
+        Queue<Node> queue = new LinkedList<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+
+            int size = queue.size();
+
+            for (int i = 0; i < size; i++) {
+
+                Node node = queue.poll();
+
+                if (i == size - 1)
+                    ans.add(node.data);
+
+                if (node.left != null)
+                    queue.offer(node.left);
+
+                if (node.right != null)
+                    queue.offer(node.right);
+            }
+        }
+
+        return ans;
+    }
+}
+```
+
+## 5. Dry Run
+
+```text
+       1
+      / \
+     2   3
+        / \
+       4   5
+```
+
+**Initially:**
+
+```text
+Queue = [1]
+ans = []
+```
+
+### Iteration 1 — Level 0
+
+```text
+size = 1
+
+i = 0
+Remove 1
+
+i == size - 1
+0 == 0 → true
+
+ans = [1]
+
+Insert children 2 and 3
+
+Queue = [2, 3]
+```
+
+### Iteration 2 — Level 1
+
+```text
+size = 2
+
+i = 0
+Remove 2
+
+0 == 1 → false
+Do not add 2
+
+i = 1
+Remove 3
+
+1 == 1 → true
+ans = [1, 3]
+
+Insert children 4 and 5
+
+Queue = [4, 5]
+```
+
+### Iteration 3 — Level 2
+
+```text
+size = 2
+
+i = 0
+Remove 4
+
+0 == 1 → false
+Do not add 4
+
+i = 1
+Remove 5
+
+1 == 1 → true
+ans = [1, 3, 5]
+
+Queue = []
+```
+
+The queue is empty, so the while loop terminates.
+
+**Final Answer:** [1, 3, 5]
+
+## 6. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+Every node is inserted into and removed from the queue exactly once.
+
+**Auxiliary Space Complexity: O(W)**
+
+Where W is the maximum width of the tree.
+
+- Balanced tree: O(N)
+- Skewed tree: O(1)
+- Worst-case auxiliary space: O(N)
+- Output list space: O(H)
+
+## 7. Important Concepts to Remember
+
+### Why do we check i == size - 1?
+
+```java
+if (i == size - 1)
+    ans.add(node.data);
+```
+
+Since indexing starts from 0, the last node of every level is present at index `size - 1`.
+
+For example:
+
+```text
+Level = [10, 20, 30, 40]
+
+size = 4
+
+Index:    0   1   2   3
+Values:  10  20  30  40
+
+Last index = size - 1 = 3
+
+Rightmost node = 40
+```
+
+### Why can't we simply traverse node.right?
+
+Consider this tree:
+
+```text
+       1
+      / \
+     2   3
+    /
+   4
+```
+
+Right View = [1, 3, 4]
+
+Even though node 4 belongs to the left subtree, it is visible from the right side because there is no other node at that level.
+
+Therefore, we must traverse the complete tree.
+
+### Difference Between Left View and Right View
+
+| Left View | Right View |
+|---|---|
+| First node of every level | Last node of every level |
+| i == 0 | i == size - 1 |
+| BFS + Queue | BFS + Queue |
+| Time: O(N) | Time: O(N) |
+| Auxiliary Space: O(W) | Auxiliary Space: O(W) |
+
+The remaining code is exactly the same.
+
+**Remember:** Right View = Normal BFS + Last node of every level.
