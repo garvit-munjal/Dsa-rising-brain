@@ -1,0 +1,286 @@
+# 103. Binary Tree Zigzag Level Order Traversal
+
+**Pattern:** Tree BFS + Queue + LinkedList
+
+## 1. Understand the Question
+
+Given the root of a binary tree, return the values of its nodes level by level in zigzag order.
+
+- First level: Left → Right
+- Second level: Right → Left
+- Third level: Left → Right
+- Fourth level: Right → Left
+
+The direction keeps alternating after every level.
+
+## 2. Example
+
+```text
+       1
+      / \
+     2   3
+    / \ / \
+   4  5 6  7
+```
+
+**Input:** root = [1, 2, 3, 4, 5, 6, 7]
+
+**Output:** [[1], [3, 2], [4, 5, 6, 7]]
+
+```text
+Level 0: Left  → Right  [1]
+Level 1: Right → Left   [3, 2]
+Level 2: Left  → Right  [4, 5, 6, 7]
+```
+
+## 3. Approach
+
+This is almost the same as normal Level Order Traversal, with two additional changes:
+
+- Use a boolean variable `flag` to maintain the direction.
+- Use a LinkedList to insert values at either the beginning or the end.
+
+**Steps:**
+
+1. Create a nested ArrayList `ans` to store the answer.
+2. If the root is null, return the empty answer.
+3. Create a queue and insert the root.
+4. Initialize `flag = true`.
+5. Run a while loop until the queue becomes empty.
+6. Store the current queue size and create a LinkedList called `level`.
+7. Process all nodes belonging to the current level:
+   - Remove the front node using `queue.poll()`.
+   - If `flag == true`, insert its value at the end using `addLast()`.
+   - Otherwise, insert its value at the beginning using `addFirst()`.
+   - Insert the left child into the queue if it exists.
+   - Insert the right child into the queue if it exists.
+8. Add the completed level to `ans`.
+9. Reverse the direction using `flag = !flag`.
+10. Return `ans`.
+
+## 4. Complete Java Code
+
+```java
+class Solution {
+
+    public List<List<Integer>> zigzagLevelOrder(TreeNode root) {
+
+        List<List<Integer>> ans = new ArrayList<>();
+
+        if (root == null)
+            return ans;
+
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+
+        boolean flag = true;
+
+        while (!queue.isEmpty()) {
+
+            int size = queue.size();
+            LinkedList<Integer> level = new LinkedList<>();
+
+            for (int i = 0; i < size; i++) {
+
+                TreeNode node = queue.poll();
+
+                if (flag)
+                    level.addLast(node.val);
+                else
+                    level.addFirst(node.val);
+
+                if (node.left != null)
+                    queue.offer(node.left);
+
+                if (node.right != null)
+                    queue.offer(node.right);
+            }
+
+            ans.add(level);
+            flag = !flag;
+        }
+
+        return ans;
+    }
+}
+```
+
+## 5. Dry Run
+
+```text
+       1
+      / \
+     2   3
+    / \ / \
+   4  5 6  7
+```
+
+**Initially:**
+
+```text
+Queue = [1]
+ans = []
+flag = true
+```
+
+### Iteration 1 — Level 0
+
+```text
+size = 1
+flag = true
+level = []
+
+Remove 1
+level.addLast(1)
+
+level = [1]
+
+Insert children 2 and 3
+
+Queue = [2, 3]
+ans = [[1]]
+
+flag = false
+```
+
+### Iteration 2 — Level 1
+
+```text
+size = 2
+flag = false
+level = []
+
+Remove 2
+level.addFirst(2)
+level = [2]
+
+Insert children 4 and 5
+Queue = [3, 4, 5]
+
+Remove 3
+level.addFirst(3)
+level = [3, 2]
+
+Insert children 6 and 7
+Queue = [4, 5, 6, 7]
+
+ans = [[1], [3, 2]]
+
+flag = true
+```
+
+### Iteration 3 — Level 2
+
+```text
+size = 4
+flag = true
+level = []
+
+Remove 4 → addLast(4)
+level = [4]
+
+Remove 5 → addLast(5)
+level = [4, 5]
+
+Remove 6 → addLast(6)
+level = [4, 5, 6]
+
+Remove 7 → addLast(7)
+level = [4, 5, 6, 7]
+
+Queue = []
+
+ans = [[1], [3, 2], [4, 5, 6, 7]]
+
+flag = false
+```
+
+The queue is empty, so the while loop terminates.
+
+**Final Answer:** [[1], [3, 2], [4, 5, 6, 7]]
+
+## 6. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+- Every node is visited exactly once.
+- Insertion and removal from the queue take O(1).
+- `addFirst()` and `addLast()` in LinkedList take O(1).
+
+**Auxiliary Space Complexity: O(W)**
+
+Where W is the maximum width of the tree.
+
+- Worst-case auxiliary space: O(N)
+- Output list space: O(N)
+
+## 7. Important Concepts to Remember
+
+### Why do we use LinkedList instead of ArrayList for level?
+
+```java
+LinkedList<Integer> level = new LinkedList<>();
+```
+
+Because we need efficient insertion at both the beginning and the end.
+
+| Operation | LinkedList | ArrayList |
+|---|---|---|
+| Insert at beginning | O(1) | O(N) |
+| Insert at end | O(1) | O(1) amortized |
+
+In ArrayList, inserting at the beginning requires shifting existing elements.
+
+### How do addFirst() and addLast() work?
+
+```java
+LinkedList<Integer> list = new LinkedList<>();
+
+list.addLast(10);  // [10]
+list.addLast(20);  // [10, 20]
+list.addFirst(30); // [30, 10, 20]
+list.addFirst(40); // [40, 30, 10, 20]
+```
+
+- `addFirst()` inserts an element at the beginning.
+- `addLast()` inserts an element at the end.
+
+### How does flag = !flag work?
+
+```java
+boolean flag = true;
+
+flag = !flag; // false
+flag = !flag; // true
+flag = !flag; // false
+```
+
+It reverses the boolean value after every level.
+
+- `true` → Left to Right
+- `false` → Right to Left
+
+### Do we change the order of inserting children into the queue?
+
+No. We always insert the left child first and then the right child.
+
+```java
+if (node.left != null)
+    queue.offer(node.left);
+
+if (node.right != null)
+    queue.offer(node.right);
+```
+
+The actual BFS traversal remains unchanged. We only change the order in which node values are stored inside the `level` list.
+
+### Difference from Normal Level Order Traversal
+
+| Normal Level Order | Zigzag Level Order |
+|---|---|
+| Always left to right | Alternating directions |
+| ArrayList for level | LinkedList for level |
+| No flag required | Boolean flag required |
+| level.add() | addFirst() or addLast() |
+
+**Remember:** Zigzag Level Order Traversal is simply normal BFS with alternating insertion directions in the level list.
