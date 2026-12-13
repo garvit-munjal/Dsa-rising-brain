@@ -1,0 +1,659 @@
+# 450. Delete Node in a BST
+
+**Pattern:** BST + DFS + Recursion + Inorder Successor
+
+## 1. Understand the Question
+
+Given the root of a Binary Search Tree and an integer `key`, delete the node containing the given key and return the updated root of the BST.
+
+After deleting the node, the tree must still follow the BST property.
+
+The question can be divided into two stages:
+
+- Search for the node to delete.
+- Delete the node while maintaining the BST property.
+
+If the key does not exist, return the original tree.
+
+## 2. Example
+
+**Input:**
+
+```text
+root = [5,3,6,2,4,null,7]
+key = 3
+```
+
+```text
+        5
+       / \
+      3   6
+     / \   \
+    2   4   7
+```
+
+We need to delete node 3.
+
+**Output:**
+
+```text
+        5
+       / \
+      4   6
+     /     \
+    2       7
+```
+
+The resulting tree is still a valid BST.
+
+## 3. Main Concept — Three Cases of Deletion
+
+There are three possible cases when deleting a node from a BST.
+
+### Case 1 — Node Has No Children (Leaf Node)
+
+```text
+Before deletion:
+
+       5
+      / \
+     3   7
+
+key = 3
+```
+
+Simply remove the node by returning null.
+
+```text
+After deletion:
+
+       5
+        \
+         7
+```
+
+### Case 2 — Node Has Only One Child
+
+```text
+Before deletion:
+
+       5
+      / \
+     3   7
+    /
+   2
+
+key = 3
+```
+
+Replace the node with its existing child.
+
+```text
+After deletion:
+
+       5
+      / \
+     2   7
+```
+
+If the left child is null, return the right child.
+
+```java
+if (root.left == null)
+    return root.right;
+```
+
+If the right child is null, return the left child.
+
+```java
+if (root.right == null)
+    return root.left;
+```
+
+These conditions also handle the leaf node case automatically.
+
+### Case 3 — Node Has Both Children
+
+```text
+        5
+       / \
+      3   8
+         / \
+        6   10
+         \
+          7
+
+key = 5
+```
+
+We cannot simply return the left or right child because we would lose the other subtree.
+
+Instead:
+
+1. Find the smallest node in the right subtree.
+2. Copy its value into the current node.
+3. Delete the original occurrence of that smallest node from the right subtree.
+
+The smallest node in the right subtree is called the **Inorder Successor**.
+
+```text
+Right subtree:
+
+       8
+      / \
+     6   10
+      \
+       7
+
+Minimum value = 6
+```
+
+Replace the value of node 5 with 6.
+
+```text
+        6
+       / \
+      3   8
+         / \
+        6   10
+         \
+          7
+```
+
+Now delete the original node 6 from the right subtree.
+
+```text
+        6
+       / \
+      3   8
+         / \
+        7   10
+```
+
+The resulting tree is a valid BST.
+
+## 4. Approach
+
+1. If the current root is null, return null.
+2. If `key < root.val`, search in the left subtree.
+3. If `key > root.val`, search in the right subtree.
+4. Otherwise, we have found the node to delete.
+5. If its left child is null, return its right child.
+6. If its right child is null, return its left child.
+7. If both children exist, find the inorder successor.
+8. Replace the current node's value with the successor's value.
+9. Recursively delete the successor from the right subtree.
+10. Return the updated root.
+
+## 5. Complete Java Code
+
+```java
+class Solution {
+
+    public TreeNode deleteNode(TreeNode root, int key) {
+
+        if (root == null)
+            return null;
+
+        if (key < root.val) {
+
+            root.left = deleteNode(root.left, key);
+
+        } else if (key > root.val) {
+
+            root.right = deleteNode(root.right, key);
+
+        } else {
+
+            if (root.left == null)
+                return root.right;
+
+            if (root.right == null)
+                return root.left;
+
+            TreeNode successor = findMin(root.right);
+
+            root.val = successor.val;
+
+            root.right = deleteNode(root.right, successor.val);
+        }
+
+        return root;
+    }
+
+    private TreeNode findMin(TreeNode root) {
+
+        while (root.left != null)
+            root = root.left;
+
+        return root;
+    }
+}
+```
+
+## 6. Helper Function — findMin()
+
+```java
+private TreeNode findMin(TreeNode root) {
+
+    while (root.left != null)
+        root = root.left;
+
+    return root;
+}
+```
+
+In a BST, smaller values are always present on the left side.
+
+Therefore, to find the minimum value, we keep moving left until there is no left child.
+
+```text
+       20
+      /  \
+     15   30
+    /
+   10
+  /
+ 5
+```
+
+Traversal:
+
+```text
+20 → 15 → 10 → 5
+```
+
+Node 5 has no left child.
+
+Therefore, return node 5.
+
+## 7. Dry Run
+
+```text
+        5
+       / \
+      3   6
+     / \   \
+    2   4   7
+
+key = 3
+```
+
+### Step 1 — At Node 5
+
+```text
+deleteNode(5, 3)
+
+key = 3
+root.val = 5
+
+3 < 5
+```
+
+Search in the left subtree.
+
+```java
+root.left = deleteNode(root.left, key);
+```
+
+Recursive call:
+
+```text
+deleteNode(3, 3)
+```
+
+### Step 2 — At Node 3
+
+```text
+key = 3
+root.val = 3
+```
+
+We have found the node to delete.
+
+```text
+       3
+      / \
+     2   4
+```
+
+Both children exist.
+
+Therefore, we need to find the inorder successor.
+
+### Step 3 — Find Inorder Successor
+
+```java
+TreeNode successor = findMin(root.right);
+```
+
+The right subtree contains node 4.
+
+```text
+successor = 4
+```
+
+### Step 4 — Replace the Current Node's Value
+
+```java
+root.val = successor.val;
+```
+
+Node 3's value becomes 4.
+
+```text
+        5
+       / \
+      4   6
+     / \   \
+    2   4   7
+```
+
+Now there are temporarily two nodes containing 4.
+
+### Step 5 — Delete the Original Successor
+
+```java
+root.right = deleteNode(root.right, successor.val);
+```
+
+Recursive call:
+
+```text
+deleteNode(4, 4)
+```
+
+The original node 4 has no children.
+
+```java
+if (root.left == null)
+    return root.right;
+```
+
+Since its right child is also null, it returns null.
+
+The returned null is assigned to the right child of the updated node.
+
+```text
+       4
+      /
+     2
+```
+
+### Step 6 — Return the Updated Subtree
+
+The updated node 4 returns itself to node 5.
+
+```java
+root.left = deleteNode(root.left, key);
+```
+
+Node 5 connects the returned subtree as its left child.
+
+### Final Tree
+
+```text
+        5
+       / \
+      4   6
+     /     \
+    2       7
+```
+
+Finally, return node 5.
+
+**Output:**
+
+```text
+[5,4,6,2,null,null,7]
+```
+
+## 8. Complete Recursion Flow
+
+```text
+deleteNode(5, 3)
+│
+│   3 < 5 → Move left
+│
+└── deleteNode(3, 3)
+    │
+    │   Node found
+    │   Both children exist
+    │
+    ├── findMin(4)
+    │   └── Returns node 4
+    │
+    │   Change current node value from 3 to 4
+    │
+    ├── deleteNode(4, 4)
+    │   └── Returns null
+    │
+    │   Connect null as right child
+    │
+    └── Returns updated node 4
+
+Node 5 connects updated node 4 as its left child.
+
+Return node 5.
+```
+
+## 9. Complexity Analysis
+
+**Time Complexity: O(H)**
+
+We use the BST property to search for the node.
+
+Finding and deleting the inorder successor also takes at most O(H).
+
+Overall time complexity remains O(H).
+
+- Balanced BST: O(log N)
+- Skewed BST: O(N)
+
+**Auxiliary Space Complexity: O(H)**
+
+The recursive call stack depends on the height of the tree.
+
+- Balanced BST: O(log N)
+- Skewed BST: O(N)
+
+Where:
+
+- N = Number of nodes
+- H = Height of the tree
+
+## 10. Important Concepts to Remember
+
+### Why do we assign the result back to root.left or root.right?
+
+```java
+root.left = deleteNode(root.left, key);
+```
+
+Deletion can change the root of a subtree.
+
+Consider:
+
+```text
+       5
+      /
+     3
+    /
+   2
+```
+
+We want to delete node 3.
+
+```java
+deleteNode(root.left, 3);
+```
+
+Recursion returns node 2 because node 3 has only one child.
+
+We need to connect that returned node to node 5.
+
+```java
+root.left = deleteNode(root.left, 3);
+```
+
+Now:
+
+```text
+       5
+      /
+     2
+```
+
+Without assigning the returned node, the parent may remain connected to the node we wanted to delete.
+
+### Why do we not need a separate condition for leaf nodes?
+
+```java
+if (root.left == null)
+    return root.right;
+```
+
+For a leaf node:
+
+```text
+root.left = null
+root.right = null
+```
+
+Therefore, the above condition automatically returns null and removes the leaf node from the tree.
+
+### What is an Inorder Successor?
+
+The inorder successor is the next greater node in the inorder traversal.
+
+When a node has a right subtree, its inorder successor is the smallest node in that right subtree.
+
+```text
+        10
+       /  \
+      5    20
+          /  \
+         15   25
+```
+
+```text
+Inorder = [5, 10, 15, 20, 25]
+
+Inorder successor of 10 = 15
+```
+
+### Why do we select the smallest node from the right subtree?
+
+Because it is the smallest value greater than the current node.
+
+It satisfies both conditions:
+
+- Greater than all values in the left subtree.
+- Smaller than all remaining values in the right subtree.
+
+Therefore, replacing the current value with the inorder successor maintains the BST property.
+
+### Can we use the largest node from the left subtree instead?
+
+Yes.
+
+It is called the **Inorder Predecessor**.
+
+Both approaches are valid:
+
+```text
+Inorder Successor   = Minimum of right subtree
+
+Inorder Predecessor = Maximum of left subtree
+```
+
+Our solution uses the inorder successor.
+
+### Why do we delete the successor again?
+
+```java
+root.val = successor.val;
+```
+
+This only copies the value. It does not remove the original successor node.
+
+Therefore, we must delete its original occurrence.
+
+```java
+root.right = deleteNode(root.right, successor.val);
+```
+
+Otherwise, the tree would contain duplicate values.
+
+### Why is deleting the successor easier?
+
+The smallest node in the right subtree cannot have a left child.
+
+Otherwise, it would not be the smallest node.
+
+Therefore, the successor can have:
+
+- No children.
+- Only a right child.
+
+Both cases are already handled by our existing conditions.
+
+## 11. Understand Recursion in Simple Language
+
+```java
+deleteNode(TreeNode root, int key)
+```
+
+We are asking recursion:
+
+"Delete the given key from this subtree and return the updated root of this subtree."
+
+If the key is smaller:
+
+```java
+root.left = deleteNode(root.left, key);
+```
+
+We ask recursion to delete the node from the left subtree and return the updated left subtree.
+
+If the key is greater:
+
+```java
+root.right = deleteNode(root.right, key);
+```
+
+We ask recursion to delete the node from the right subtree and return the updated right subtree.
+
+If the current node is the node to delete, we handle the three deletion cases.
+
+Finally:
+
+```java
+return root;
+```
+
+We return the updated subtree to its parent.
+
+## 12. Final Trick to Remember
+
+```text
+Searching:
+
+key < root.val → Move left
+key > root.val → Move right
+key = root.val → Delete node
+```
+
+```text
+Deletion:
+
+0 children → Return null
+
+1 child → Return existing child
+
+2 children → Find minimum of right subtree
+             Copy its value
+             Delete original successor
+```
+
+**Remember: Every recursive call deletes the required node from its subtree and returns the updated subtree root.**
