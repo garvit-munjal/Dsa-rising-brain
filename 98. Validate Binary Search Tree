@@ -1,0 +1,472 @@
+# 98. Validate Binary Search Tree
+
+**Pattern:** Tree DFS + Recursion + Minimum and Maximum Range
+
+## 1. Understand the Question
+
+Given the root of a binary tree, determine whether it is a valid Binary Search Tree (BST).
+
+A valid BST follows three conditions:
+
+- All nodes in the left subtree must be smaller than the current node.
+- All nodes in the right subtree must be greater than the current node.
+- Both left and right subtrees must also be valid BSTs.
+
+Duplicate values are not allowed in this question.
+
+## 2. Example
+
+### Example 1 — Valid BST
+
+```text
+       5
+      / \
+     3   8
+    / \ / \
+   2  4 6  9
+```
+
+**Output:** true
+
+Every node follows the BST property.
+
+### Example 2 — Invalid BST
+
+```text
+       10
+      /  \
+     5    15
+      \
+       12
+```
+
+**Output:** false
+
+Although 12 is greater than its immediate parent 5, it is present in the left subtree of 10.
+
+Every node in the left subtree of 10 must be smaller than 10.
+
+Therefore, this is not a valid BST.
+
+## 3. Main Concept
+
+We cannot validate a BST by simply comparing a node with its immediate left and right children.
+
+Instead, we maintain a valid range for every node.
+
+```text
+min < root.val < max
+```
+
+Every node must be strictly between its minimum and maximum allowed values.
+
+Initially, the root can have any integer value.
+
+```text
+min = Long.MIN_VALUE
+max = Long.MAX_VALUE
+```
+
+### How do we update the range?
+
+Consider:
+
+```text
+       10
+      /  \
+     5    15
+```
+
+For node 10:
+
+```text
+Allowed range = (-infinity, +infinity)
+```
+
+For its left child:
+
+```text
+Allowed range = (-infinity, 10)
+```
+
+For its right child:
+
+```text
+Allowed range = (10, +infinity)
+```
+
+We keep updating these ranges as we move deeper into the tree.
+
+## 4. Approach
+
+1. Create a recursive helper function `dfs(root, min, max)`.
+2. Initially, pass `Long.MIN_VALUE` and `Long.MAX_VALUE`.
+3. If the current node is null, return true.
+4. If the current node is outside its allowed range, return false.
+5. Recursively validate the left subtree by updating the maximum limit to `root.val`.
+6. Recursively validate the right subtree by updating the minimum limit to `root.val`.
+7. Return true only if both subtrees are valid.
+
+## 5. Complete Java Code
+
+```java
+class Solution {
+
+    public boolean isValidBST(TreeNode root) {
+
+        return dfs(root, Long.MIN_VALUE, Long.MAX_VALUE);
+    }
+
+    private boolean dfs(TreeNode root, long min, long max) {
+
+        if (root == null)
+            return true;
+
+        if (root.val <= min || root.val >= max)
+            return false;
+
+        return dfs(root.left, min, root.val) &&
+               dfs(root.right, root.val, max);
+    }
+}
+```
+
+## 6. Dry Run
+
+### Example 1 — Valid BST
+
+```text
+       5
+      / \
+     3   8
+    / \
+   2   4
+```
+
+### Step 1 — Node 5
+
+```text
+dfs(5, -infinity, +infinity)
+
+-infinity < 5 < +infinity
+
+Valid
+```
+
+Recursive calls:
+
+```java
+dfs(root.left, min, root.val);
+dfs(root.right, root.val, max);
+```
+
+Which become:
+
+```text
+dfs(3, -infinity, 5)
+dfs(8, 5, +infinity)
+```
+
+### Step 2 — Node 3
+
+```text
+dfs(3, -infinity, 5)
+
+-infinity < 3 < 5
+
+Valid
+```
+
+Recursive calls:
+
+```text
+dfs(2, -infinity, 3)
+dfs(4, 3, 5)
+```
+
+### Step 3 — Node 2
+
+```text
+dfs(2, -infinity, 3)
+
+-infinity < 2 < 3
+
+Valid
+
+Both children are null.
+
+Return true && true
+Return true
+```
+
+### Step 4 — Node 4
+
+```text
+dfs(4, 3, 5)
+
+3 < 4 < 5
+
+Valid
+
+Both children are null.
+
+Return true
+```
+
+Node 3 returns:
+
+```text
+true && true = true
+```
+
+### Step 5 — Node 8
+
+```text
+dfs(8, 5, +infinity)
+
+5 < 8 < +infinity
+
+Valid
+
+Both children are null.
+
+Return true
+```
+
+Finally, node 5 returns:
+
+```text
+Left subtree  = true
+Right subtree = true
+
+true && true = true
+```
+
+**Final Answer:** true
+
+### Dry Run Summary
+
+| Node | Minimum | Maximum | Valid? |
+|---|---|---|---|
+| 5 | -infinity | +infinity | Yes |
+| 3 | -infinity | 5 | Yes |
+| 2 | -infinity | 3 | Yes |
+| 4 | 3 | 5 | Yes |
+| 8 | 5 | +infinity | Yes |
+
+### Example 2 — Invalid BST
+
+```text
+       10
+      /  \
+     5    15
+      \
+       12
+```
+
+Recursive calls:
+
+```text
+dfs(10, -infinity, +infinity)
+    Valid
+
+    dfs(5, -infinity, 10)
+        Valid
+
+        dfs(null, -infinity, 5)
+            Return true
+
+        dfs(12, 5, 10)
+
+            Is 5 < 12 < 10?
+
+            No, because 12 >= 10
+
+            Return false
+
+        Return true && false
+        Return false
+
+    Return false
+```
+
+The right subtree of node 10 is not visited because `&&` stops evaluation when the left result is false.
+
+**Final Answer:** false
+
+## 7. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+In the worst case, every node is visited exactly once.
+
+**Auxiliary Space Complexity: O(H)**
+
+The recursion stack depends on the height of the tree.
+
+- Balanced tree: O(log N)
+- Skewed tree: O(N)
+- Worst-case space: O(N)
+
+## 8. Important Concepts to Remember
+
+### Why do we return true when root is null?
+
+```java
+if (root == null)
+    return true;
+```
+
+An empty subtree does not violate any BST property.
+
+Therefore, it is considered valid.
+
+### Why do we update only the maximum for the left subtree?
+
+```java
+dfs(root.left, min, root.val)
+```
+
+Every node in the left subtree must be smaller than the current node.
+
+Therefore, the current node becomes the new maximum limit.
+
+The previous minimum limit remains unchanged because it was decided by earlier ancestors.
+
+### Why do we update only the minimum for the right subtree?
+
+```java
+dfs(root.right, root.val, max)
+```
+
+Every node in the right subtree must be greater than the current node.
+
+Therefore, the current node becomes the new minimum limit.
+
+The previous maximum limit remains unchanged.
+
+### Why do we need to preserve the previous limits?
+
+Consider:
+
+```text
+       10
+      /
+     5
+      \
+       12
+```
+
+At node 5:
+
+```text
+min = -infinity
+max = 10
+```
+
+When we move to its right child, we update only the minimum.
+
+```text
+min = 5
+max = 10
+```
+
+Node 12 must satisfy both conditions:
+
+- Greater than 5 because it is in the right subtree of 5.
+- Smaller than 10 because it is in the left subtree of 10.
+
+This is how recursion remembers the restrictions imposed by previous ancestors.
+
+### Why do we use <= and >= instead of < and >?
+
+```java
+if (root.val <= min || root.val >= max)
+    return false;
+```
+
+Because duplicate values are not allowed.
+
+```text
+       5
+      / \
+     5   8
+```
+
+The left child is equal to the root, which violates the BST property.
+
+Therefore, equality must also return false.
+
+### Why do we use long instead of int?
+
+Node values can themselves be `Integer.MIN_VALUE` or `Integer.MAX_VALUE`.
+
+Consider a tree containing only one node:
+
+```text
+2147483647
+```
+
+If we initialize the maximum limit with `Integer.MAX_VALUE`, the condition becomes:
+
+```java
+root.val >= Integer.MAX_VALUE
+```
+
+This returns true and incorrectly rejects a valid BST.
+
+Using `Long.MIN_VALUE` and `Long.MAX_VALUE` provides limits beyond the entire integer range.
+
+### Why do we use && between both recursive calls?
+
+```java
+return dfs(root.left, min, root.val) &&
+       dfs(root.right, root.val, max);
+```
+
+Both subtrees must be valid for the complete tree to be a valid BST.
+
+```text
+true  && true  = true
+true  && false = false
+false && true  = false
+false && false = false
+```
+
+If even one subtree is invalid, the entire tree is invalid.
+
+## 9. Understand Recursion in Simple Language
+
+We are asking the recursive function:
+
+"Check whether this subtree is a valid BST while making sure every node stays within the given minimum and maximum limits."
+
+Every recursive call performs three tasks:
+
+1. Check whether its own node is valid.
+2. Ask recursion to validate its left subtree with an updated maximum.
+3. Ask recursion to validate its right subtree with an updated minimum.
+
+If both recursive calls return true, the current subtree is valid.
+
+## 10. Final Trick to Remember
+
+**Moving left — update maximum.**
+
+```java
+dfs(root.left, min, root.val)
+```
+
+**Moving right — update minimum.**
+
+```java
+dfs(root.right, root.val, max)
+```
+
+**Check the current node:**
+
+```java
+min < root.val < max
+```
+
+**Remember: A BST node must satisfy the restrictions of all its ancestors, not just its immediate parent.**
