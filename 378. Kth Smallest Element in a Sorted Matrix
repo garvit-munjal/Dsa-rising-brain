@@ -4,7 +4,7 @@
 
 ## 1. Understand the Question
 
-Given an N × N matrix in which every row and every column is sorted in non-decreasing order, find the kth smallest element in the matrix.
+Given an N × N matrix in which every row and every column is sorted in ascending order (non-decreasing order), find the kth smallest element in the matrix.
 
 We need to find the kth smallest element, not the kth distinct smallest element.
 
@@ -28,9 +28,9 @@ k = 7
 If we arrange all elements in sorted order:
 
 ```text
-10, 15, 20, 24, 25, 29, 30, 32, 33, 35...
-                         ↑
-                    7th smallest
+10, 15, 20, 24, 25, 29, 30, 32, 33...
+                        ↑
+                   7th smallest
 ```
 
 **Output:** 30
@@ -45,11 +45,11 @@ Since every row and column is sorted:
 Therefore, our possible answer range is:
 
 ```java
-int low = mat[0][0];
-int high = mat[n - 1][n - 1];
+int low = matrix[0][0];
+int high = matrix[n - 1][n - 1];
 ```
 
-For every `mid`, we count how many elements in the matrix are smaller than or equal to `mid`.
+For every `mid`, we count how many elements are smaller than or equal to `mid`.
 
 ### Case 1 — count < k
 
@@ -115,16 +115,18 @@ row--;
 ```java
 class Solution {
 
-    public int kthSmallest(int[][] mat, int n, int k) {
+    public int kthSmallest(int[][] matrix, int k) {
 
-        int low = mat[0][0];
-        int high = mat[n - 1][n - 1];
+        int n = matrix.length;
+
+        int low = matrix[0][0];
+        int high = matrix[n - 1][n - 1];
 
         while (low <= high) {
 
             int mid = low + (high - low) / 2;
 
-            int count = countLessEqual(mat, n, mid);
+            int count = countLessEqual(matrix, n, mid);
 
             if (count < k) {
                 low = mid + 1;
@@ -136,7 +138,7 @@ class Solution {
         return low;
     }
 
-    private int countLessEqual(int[][] mat, int n, int target) {
+    private int countLessEqual(int[][] matrix, int n, int target) {
 
         int row = n - 1;
         int col = 0;
@@ -144,13 +146,10 @@ class Solution {
 
         while (row >= 0 && col < n) {
 
-            if (mat[row][col] <= target) {
-
+            if (matrix[row][col] <= target) {
                 count += row + 1;
                 col++;
-
             } else {
-
                 row--;
             }
         }
@@ -161,8 +160,6 @@ class Solution {
 ```
 
 ## 6. Dry Run — Helper Function
-
-Consider:
 
 ```text
         Col 0  Col 1  Col 2  Col 3
@@ -203,7 +200,7 @@ count = 0
 24 <= 30
 ```
 
-Since the column is sorted, all elements above 24 are also valid.
+All elements above 24 are also valid.
 
 ```text
 10  ✓
@@ -286,18 +283,11 @@ The loop stops.
 
 **Final count = 7**
 
-There are exactly seven elements smaller than or equal to 30.
+There are seven elements smaller than or equal to 30.
 
 ## 7. Dry Run — Binary Search
 
 ```text
-matrix = [
-    [10, 20, 30, 40],
-    [15, 25, 35, 45],
-    [24, 29, 37, 48],
-    [32, 33, 39, 50]
-]
-
 k = 7
 
 low = 10
@@ -334,11 +324,9 @@ return low;
 
 **Time Complexity: O(N × log(max - min + 1))**
 
-The helper function takes O(N) time because we can move upward at most N times and rightward at most N times.
+The helper function takes O(N) time because we move upward at most N times and rightward at most N times.
 
 Binary search operates on the range of possible values.
-
-Therefore:
 
 ```text
 Helper function = O(N)
@@ -379,6 +367,14 @@ Number of elements = row + 1
 We have already counted all valid elements in the current column.
 
 Therefore, we move to the next column to avoid counting the same elements again.
+
+### Why do we not reset the row when moving right?
+
+Every row is sorted.
+
+If an element in the previous column was greater than the target, the element to its right will also be greater than the target.
+
+Therefore, we do not need to check those rows again.
 
 ### Why do we move upward when the current element is greater?
 
@@ -435,13 +431,21 @@ Target     Count     Valid (count >= 7)
 
 ```text
 False False False True True True
-                  ↑
-                Answer
+                   ↑
+                 Answer
 ```
 
 We need to find the first true value.
 
 This monotonic property allows us to apply binary search on answer.
+
+### Why do we return low?
+
+We are finding the smallest value that satisfies the condition `count >= k`.
+
+Whenever mid satisfies the condition, we move high toward the left to find a smaller valid answer.
+
+When binary search ends, low points to the first valid value, which is the kth smallest element.
 
 ## 10. Final Trick to Remember
 
