@@ -1,0 +1,478 @@
+# 378. Kth Smallest Element in a Sorted Matrix
+
+**Pattern:** Binary Search on Answer + Staircase Traversal
+
+## 1. Understand the Question
+
+Given an N × N matrix in which every row and every column is sorted in non-decreasing order, find the kth smallest element in the matrix.
+
+We need to find the kth smallest element, not the kth distinct smallest element.
+
+Duplicate elements are also counted.
+
+## 2. Example
+
+**Input:**
+
+```text
+matrix = [
+    [10, 20, 30, 40],
+    [15, 25, 35, 45],
+    [24, 29, 37, 48],
+    [32, 33, 39, 50]
+]
+
+k = 7
+```
+
+If we arrange all elements in sorted order:
+
+```text
+10, 15, 20, 24, 25, 29, 30, 32, 33, 35...
+                         ↑
+                    7th smallest
+```
+
+**Output:** 30
+
+## 3. Main Concept — Binary Search on Answer
+
+Since every row and column is sorted:
+
+- The smallest element is present at the top-left corner.
+- The largest element is present at the bottom-right corner.
+
+Therefore, our possible answer range is:
+
+```java
+int low = mat[0][0];
+int high = mat[n - 1][n - 1];
+```
+
+For every `mid`, we count how many elements in the matrix are smaller than or equal to `mid`.
+
+### Case 1 — count < k
+
+There are not enough elements smaller than or equal to mid.
+
+Therefore, our answer must be greater than mid.
+
+```java
+low = mid + 1;
+```
+
+### Case 2 — count >= k
+
+There are enough elements smaller than or equal to mid.
+
+Therefore, mid could be our answer, but a smaller valid answer might exist.
+
+```java
+high = mid - 1;
+```
+
+We are searching for the **smallest value for which count >= k**.
+
+## 4. Helper Function — countLessEqual()
+
+This function counts the number of elements smaller than or equal to a given target.
+
+We start from the bottom-left corner.
+
+```java
+int row = n - 1;
+int col = 0;
+```
+
+From this position:
+
+- Moving upward gives smaller or equal elements.
+- Moving right gives greater or equal elements.
+
+### Case 1 — Current element <= target
+
+Since the column is sorted, all elements above the current element are also smaller than or equal to the target.
+
+```java
+count += row + 1;
+col++;
+```
+
+We count all those elements together and move to the next column.
+
+### Case 2 — Current element > target
+
+The current element is too large.
+
+Therefore, move upward to find a smaller element.
+
+```java
+row--;
+```
+
+## 5. Complete Java Code
+
+```java
+class Solution {
+
+    public int kthSmallest(int[][] mat, int n, int k) {
+
+        int low = mat[0][0];
+        int high = mat[n - 1][n - 1];
+
+        while (low <= high) {
+
+            int mid = low + (high - low) / 2;
+
+            int count = countLessEqual(mat, n, mid);
+
+            if (count < k) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        return low;
+    }
+
+    private int countLessEqual(int[][] mat, int n, int target) {
+
+        int row = n - 1;
+        int col = 0;
+        int count = 0;
+
+        while (row >= 0 && col < n) {
+
+            if (mat[row][col] <= target) {
+
+                count += row + 1;
+                col++;
+
+            } else {
+
+                row--;
+            }
+        }
+
+        return count;
+    }
+}
+```
+
+## 6. Dry Run — Helper Function
+
+Consider:
+
+```text
+        Col 0  Col 1  Col 2  Col 3
+
+Row 0     10     20     30     40
+Row 1     15     25     35     45
+Row 2     24     29     37     48
+Row 3     32     33     39     50
+
+target = 30
+```
+
+Initially:
+
+```text
+row = 3
+col = 0
+count = 0
+```
+
+### Step 1 — Element 32
+
+```text
+32 > 30
+```
+
+Move upward.
+
+```text
+row = 2
+col = 0
+count = 0
+```
+
+### Step 2 — Element 24
+
+```text
+24 <= 30
+```
+
+Since the column is sorted, all elements above 24 are also valid.
+
+```text
+10  ✓
+15  ✓
+24  ✓
+32  ✗
+```
+
+```text
+count += row + 1
+count += 2 + 1
+count = 3
+```
+
+Move right.
+
+### Step 3 — Element 29
+
+```text
+29 <= 30
+```
+
+All elements above 29 are also valid.
+
+```text
+20  ✓
+25  ✓
+29  ✓
+33  ✗
+```
+
+```text
+count += 2 + 1
+count = 6
+```
+
+Move right.
+
+### Step 4 — Element 37
+
+```text
+37 > 30
+```
+
+Move upward to 35.
+
+```text
+35 > 30
+```
+
+Move upward to 30.
+
+### Step 5 — Element 30
+
+```text
+30 <= 30
+```
+
+```text
+count += row + 1
+count += 0 + 1
+count = 7
+```
+
+Move right.
+
+### Step 6 — Element 40
+
+```text
+40 > 30
+```
+
+Move upward.
+
+```text
+row = -1
+```
+
+The loop stops.
+
+**Final count = 7**
+
+There are exactly seven elements smaller than or equal to 30.
+
+## 7. Dry Run — Binary Search
+
+```text
+matrix = [
+    [10, 20, 30, 40],
+    [15, 25, 35, 45],
+    [24, 29, 37, 48],
+    [32, 33, 39, 50]
+]
+
+k = 7
+
+low = 10
+high = 50
+```
+
+| Low | High | Mid | Count | Decision |
+|---|---|---|---|---|
+| 10 | 50 | 30 | 7 | high = 29 |
+| 10 | 29 | 19 | 2 | low = 20 |
+| 20 | 29 | 24 | 4 | low = 25 |
+| 25 | 29 | 27 | 5 | low = 28 |
+| 28 | 29 | 28 | 5 | low = 29 |
+| 29 | 29 | 29 | 6 | low = 30 |
+
+Finally:
+
+```text
+low = 30
+high = 29
+
+low > high
+```
+
+Binary search stops.
+
+```java
+return low;
+```
+
+**Answer = 30**
+
+## 8. Complexity Analysis
+
+**Time Complexity: O(N × log(max - min + 1))**
+
+The helper function takes O(N) time because we can move upward at most N times and rightward at most N times.
+
+Binary search operates on the range of possible values.
+
+Therefore:
+
+```text
+Helper function = O(N)
+
+Binary search = O(log(max - min + 1))
+
+Overall = O(N × log(max - min + 1))
+```
+
+**Space Complexity: O(1)**
+
+We only use a few variables and do not create any additional data structures.
+
+## 9. Important Concepts to Remember
+
+### Why do we use row + 1?
+
+Array indexing starts from 0.
+
+Suppose we are at row 2.
+
+```text
+Row 0 → 10
+Row 1 → 15
+Row 2 → 24  ← Current position
+```
+
+If 24 is smaller than or equal to the target, all three elements are valid.
+
+```text
+Number of elements = row + 1
+                   = 2 + 1
+                   = 3
+```
+
+### Why do we move right after counting?
+
+We have already counted all valid elements in the current column.
+
+Therefore, we move to the next column to avoid counting the same elements again.
+
+### Why do we move upward when the current element is greater?
+
+Because the column is sorted in ascending order.
+
+Moving upward allows us to find smaller elements.
+
+### Why do we move left in binary search even when count == k?
+
+Because mid might not actually exist in the matrix.
+
+For example:
+
+```text
+matrix = [
+    [1, 5],
+    [10, 15]
+]
+
+k = 2
+mid = 7
+```
+
+Elements smaller than or equal to 7:
+
+```text
+1, 5
+```
+
+Count = 2, but 7 is not the second smallest element.
+
+The actual answer is 5.
+
+Therefore, even when `count == k`, we continue searching for a smaller valid answer.
+
+```java
+high = mid - 1;
+```
+
+### What is the monotonic property?
+
+As the target increases, the number of elements smaller than or equal to it can only increase or remain the same.
+
+```text
+Target     Count     Valid (count >= 7)
+
+24           4          False
+25           5          False
+29           6          False
+30           7          True
+32           8          True
+33           9          True
+```
+
+```text
+False False False True True True
+                  ↑
+                Answer
+```
+
+We need to find the first true value.
+
+This monotonic property allows us to apply binary search on answer.
+
+## 10. Final Trick to Remember
+
+```text
+Search range:
+
+low  = Top-left element
+high = Bottom-right element
+```
+
+```text
+Counting:
+
+Start from bottom-left.
+
+Element <= target:
+    count += row + 1
+    Move right
+
+Element > target:
+    Move up
+```
+
+```text
+Binary search:
+
+count < k  → low = mid + 1
+
+count >= k → high = mid - 1
+
+Return low
+```
+
+**Find the smallest value for which at least k elements are smaller than or equal to it.**
