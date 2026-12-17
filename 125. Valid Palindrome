@@ -1,0 +1,328 @@
+# 125. Valid Palindrome
+
+**Pattern:** Two Pointers (Opposite Direction)
+
+## 1. Understand the Question
+
+Given a string `s`, check whether it is a palindrome after:
+
+- Ignoring spaces and special characters.
+- Converting uppercase letters into lowercase.
+- Considering only letters and numbers (alphanumeric characters).
+
+A palindrome reads the same from left to right and right to left.
+
+## 2. Example
+
+**Input:**
+
+```text
+s = "A man, a plan, a canal: Panama"
+```
+
+After ignoring special characters and converting to lowercase:
+
+```text
+amanaplanacanalpanama
+```
+
+**Output:** true
+
+**Example 2:**
+
+```text
+Input: s = "race a car"
+
+After cleaning: "raceacar"
+
+Output: false
+```
+
+## 3. Approach — Two Pointers
+
+Initialize two pointers:
+
+```java
+int left = 0;
+int right = s.length() - 1;
+```
+
+- `left` starts from the beginning.
+- `right` starts from the end.
+
+Continue until both pointers meet or cross each other.
+
+### Case 1 — Left character is not alphanumeric
+
+Skip the left character.
+
+```java
+left++;
+```
+
+### Case 2 — Right character is not alphanumeric
+
+Skip the right character.
+
+```java
+right--;
+```
+
+### Case 3 — Both characters are alphanumeric
+
+Convert both characters to lowercase and compare them.
+
+```java
+if (Character.toLowerCase(l) != Character.toLowerCase(r)) {
+    return false;
+}
+```
+
+If they match, move both pointers inward.
+
+```java
+left++;
+right--;
+```
+
+If all valid characters match, return true.
+
+## 4. Helper Function — isAlphaNum()
+
+An alphanumeric character can be:
+
+- Lowercase letter: 'a' to 'z'
+- Uppercase letter: 'A' to 'Z'
+- Number: '0' to '9'
+
+```java
+private boolean isAlphaNum(char c) {
+
+    return (c >= 'a' && c <= 'z') ||
+           (c >= 'A' && c <= 'Z') ||
+           (c >= '0' && c <= '9');
+}
+```
+
+If any of these conditions is true, the character is alphanumeric.
+
+Otherwise, it is ignored.
+
+## 5. Complete Java Code
+
+```java
+class Solution {
+
+    public boolean isPalindrome(String s) {
+
+        int left = 0;
+        int right = s.length() - 1;
+
+        while (left < right) {
+
+            char l = s.charAt(left);
+            char r = s.charAt(right);
+
+            if (!isAlphaNum(l)) {
+                left++;
+            }
+            else if (!isAlphaNum(r)) {
+                right--;
+            }
+            else {
+
+                if (Character.toLowerCase(l) !=
+                    Character.toLowerCase(r)) {
+
+                    return false;
+                }
+
+                left++;
+                right--;
+            }
+        }
+
+        return true;
+    }
+
+    private boolean isAlphaNum(char c) {
+
+        return (c >= 'a' && c <= 'z') ||
+               (c >= 'A' && c <= 'Z') ||
+               (c >= '0' && c <= '9');
+    }
+}
+```
+
+## 6. Dry Run
+
+```text
+s = "A,b a"
+
+Index:  0  1  2  3  4
+Char:   A  ,  b     a
+        L           R
+```
+
+### Step 1
+
+```text
+left = 0
+right = 4
+
+l = 'A'
+r = 'a'
+```
+
+Convert both to lowercase.
+
+```text
+'a' == 'a'
+```
+
+Characters match. Move both pointers.
+
+```text
+Index:  0  1  2  3  4
+Char:   A  ,  b     a
+           L     R
+```
+
+### Step 2
+
+```text
+l = ','
+r = ' '
+```
+
+Left character is not alphanumeric.
+
+```text
+left++
+```
+
+```text
+Index:  0  1  2  3  4
+Char:   A  ,  b     a
+              L  R
+```
+
+### Step 3
+
+```text
+l = 'b'
+r = ' '
+```
+
+Right character is not alphanumeric.
+
+```text
+right--
+```
+
+```text
+Index:  0  1  2  3  4
+Char:   A  ,  b     a
+             L/R
+```
+
+### Step 4
+
+```text
+left = 2
+right = 2
+```
+
+Both pointers meet, so the loop stops.
+
+```java
+return true;
+```
+
+**Answer: true**
+
+## 7. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+Each pointer moves towards the centre. Every character is processed at most a constant number of times.
+
+**Space Complexity: O(1)**
+
+We do not create a new string or use any additional data structure.
+
+## 8. Important Concepts
+
+### Why do we use Character.toLowerCase()?
+
+Because uppercase and lowercase characters have different character values.
+
+```java
+'A' == 'a'  // false
+```
+
+After converting to lowercase:
+
+```java
+Character.toLowerCase('A') == 'a'  // true
+```
+
+### Can we avoid writing the helper function?
+
+Yes. Java provides a built-in method:
+
+```java
+Character.isLetterOrDigit(c)
+```
+
+For this problem, we can replace:
+
+```java
+if (!isAlphaNum(l))
+```
+
+With:
+
+```java
+if (!Character.isLetterOrDigit(l))
+```
+
+The same can be done for the right character.
+
+### Why do we use left < right?
+
+When both pointers meet, only the middle character remains.
+
+A single character is always equal to itself, so there is no need to compare it.
+
+### What if the string contains only spaces or special characters?
+
+After ignoring those characters, the string becomes empty.
+
+An empty string is considered a valid palindrome.
+
+## 9. Final Trick to Remember
+
+```text
+Left character invalid:
+    left++
+
+Right character invalid:
+    right--
+
+Both characters valid:
+    Convert to lowercase
+    Compare characters
+
+    If different:
+        return false
+
+    Otherwise:
+        left++
+        right--
+
+Finally:
+    return true
+```
+
+**Skip invalid characters, compare valid characters, and move both pointers towards the centre.**
