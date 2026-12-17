@@ -1,6 +1,6 @@
 # 438. Find All Anagrams in a String
 
-**Pattern:** Fixed Size Sliding Window + HashMap
+**Pattern:** Fixed Size Sliding Window + Frequency Array
 
 ## 1. Understand the Question
 
@@ -82,240 +82,158 @@ bac → Valid
 acd → Invalid
 ```
 
-Instead of calculating the frequencies again for every window, we use a HashMap and update it whenever a character enters or leaves the window.
+Instead of calculating the frequencies again for every window, we maintain two frequency arrays.
 
-## 4. Create the Frequency Map
+## 4. Create Two Frequency Arrays
 
-Store the frequency of every character in `p`.
+Since both strings contain only lowercase English letters, there are only 26 possible characters.
 
 ```java
-Map<Character, Integer> map = new HashMap<>();
+int[] pFreq = new int[26];
+int[] sFreq = new int[26];
+```
 
+- `pFreq` stores the frequencies of characters in `p`.
+- `sFreq` stores the frequencies of characters in the current window of `s`.
+
+Initially, all elements of both arrays are zero.
+
+### How do we convert characters into indices?
+
+```java
+c - 'a'
+```
+
+Java characters have numerical values. Subtracting `'a'` gives us an index between 0 and 25.
+
+| Character | Calculation | Index |
+|---|---|---|
+| a | 'a' - 'a' | 0 |
+| b | 'b' - 'a' | 1 |
+| c | 'c' - 'a' | 2 |
+| d | 'd' - 'a' | 3 |
+| ... | ... | ... |
+| z | 'z' - 'a' | 25 |
+
+### Store the frequency of p
+
+```java
 for (char c : p.toCharArray()) {
-    map.put(c, map.getOrDefault(c, 0) + 1);
+    pFreq[c - 'a']++;
 }
 ```
 
-For:
+Suppose:
 
 ```text
-p = "abc"
+p = "aab"
+
+Character:  a  b  c  d  e ...
+Index:      0  1  2  3  4 ...
+
+pFreq:      2  1  0  0  0 ...
 ```
 
-The map becomes:
+This means we need two occurrences of 'a' and one occurrence of 'b'.
 
-```text
-a → 1
-b → 1
-c → 1
-```
+## 5. Adding a Character to the Window
 
-Initialize:
+Initialize the left pointer.
 
 ```java
 int left = 0;
-int count = p.length();
 ```
 
-Here, `count` represents the total number of required characters that are still missing from the current window.
-
-Initially:
-
-```text
-count = 3
-```
-
-We still need one 'a', one 'b' and one 'c'.
-
-## 5. Understanding the HashMap Values
-
-The map stores how many more occurrences of each character we need.
-
-| Map Value | Meaning |
-|---|---|
-| Positive | Character is still required |
-| Zero | Required frequency is exactly satisfied |
-| Negative | Extra occurrences are present |
-
-For example, if `p = "abc"`:
-
-```text
-a → 1   We still need one 'a'
-b → 0   We have exactly enough 'b'
-c → -1  We have one extra 'c'
-e → -1  We have an unwanted 'e'
-```
-
-This is the most important concept in this solution.
-
-## 6. Adding a Character to the Window
-
-The right pointer moves through the string.
+Use a for loop to move the right pointer.
 
 ```java
-char ch = s.charAt(right);
-
-int val = map.getOrDefault(ch, 0);
-
-if (val > 0) {
-    count--;
-}
-
-map.put(ch, val - 1);
+for (int right = 0; right < s.length(); right++)
 ```
 
-### Case 1 — val > 0
-
-The character is still required.
-
-Therefore, adding it satisfies one requirement.
+Whenever a character enters the window, increase its frequency.
 
 ```java
-count--;
+sFreq[s.charAt(right) - 'a']++;
 ```
 
-Example:
+For example, if the current character is 'b':
 
 ```text
-Before adding 'a':
+'b' - 'a' = 1
 
-map[a] = 1
-count = 3
-
-After adding 'a':
-
-map[a] = 0
-count = 2
+sFreq[1]++;
 ```
 
-### Case 2 — val == 0
+This increases the frequency of 'b' in the current window.
 
-We already have enough occurrences of this character, or the character is not required.
+## 6. Removing a Character from the Window
 
-Therefore, adding it does not reduce count.
-
-```text
-Before:
-
-map[a] = 0
-count = 2
-
-After adding another 'a':
-
-map[a] = -1
-count = 2
-```
-
-### Case 3 — val < 0
-
-We already have extra occurrences of this character.
-
-Adding another occurrence does not help satisfy any requirement.
-
-However, in all three cases, we decrease the map value because a character has entered the window.
+The window size is calculated using:
 
 ```java
-map.put(ch, val - 1);
+right - left + 1
 ```
-
-## 7. Removing a Character from the Window
 
 If the window becomes larger than `p.length()`, remove the leftmost character.
 
 ```java
 if (right - left + 1 > p.length()) {
 
-    char leftChar = s.charAt(left);
-
-    int leftVal = map.getOrDefault(leftChar, 0);
-
-    if (leftVal >= 0) {
-        count++;
-    }
-
-    map.put(leftChar, leftVal + 1);
-
+    sFreq[s.charAt(left) - 'a']--;
     left++;
 }
 ```
 
-### Case 1 — leftVal >= 0
+First, decrease the frequency of the character leaving the window.
 
-We do not have any extra occurrences of this character.
+Then move the left pointer forward.
 
-Removing it creates or increases a shortage.
-
-Therefore:
-
-```java
-count++;
-```
-
-Example:
+For example:
 
 ```text
-Before removing 'a':
+Window = "cbae"
+Required window size = 3
 
-map[a] = 0
-count = 0
+Remove 'c'
 
-After removing 'a':
-
-map[a] = 1
-count = 1
+New window = "bae"
 ```
 
-Now we need one 'a' again.
+## 7. Check Whether the Window Is an Anagram
 
-### Case 2 — leftVal < 0
+Java provides a built-in method to compare two arrays.
 
-We have extra occurrences of this character.
+```java
+Arrays.equals(pFreq, sFreq)
+```
 
-Removing one extra occurrence does not create a shortage.
+It returns true if both arrays contain the same values at every index.
 
-Therefore, count remains unchanged.
+For example:
 
 ```text
-Before removing 'a':
+p = "abc"
+Window = "cba"
 
-map[a] = -1
-count = 1
+Character:  a  b  c  d  e ...
 
-After removing 'a':
-
-map[a] = 0
-count = 1
+pFreq:      1  1  1  0  0 ...
+sFreq:      1  1  1  0  0 ...
 ```
 
-In both cases, increase the map value because a character has left the window.
+Both arrays are identical.
+
+Therefore, the current window is an anagram.
 
 ```java
-map.put(leftChar, leftVal + 1);
-```
-
-Finally, move the left pointer.
-
-```java
-left++;
-```
-
-## 8. Checking for an Anagram
-
-```java
-if (count == 0) {
+if (Arrays.equals(pFreq, sFreq)) {
     res.add(left);
 }
 ```
 
-If count becomes zero, all required characters are present in the current window.
+Store the starting index of the current window.
 
-Since the window size never exceeds `p.length()`, there cannot be any extra characters when all requirements are satisfied.
-
-Therefore, the current window is an anagram.
-
-We store its starting index.
-
-## 9. Complete Java Code
+## 8. Complete Java Code
 
 ```java
 import java.util.*;
@@ -326,47 +244,26 @@ class Solution {
 
         List<Integer> res = new ArrayList<>();
 
-        if (s.length() < p.length()) {
-            return res;
-        }
-
-        Map<Character, Integer> map = new HashMap<>();
+        int[] pFreq = new int[26];
+        int[] sFreq = new int[26];
 
         for (char c : p.toCharArray()) {
-            map.put(c, map.getOrDefault(c, 0) + 1);
+            pFreq[c - 'a']++;
         }
 
         int left = 0;
-        int count = p.length();
 
         for (int right = 0; right < s.length(); right++) {
 
-            char ch = s.charAt(right);
-
-            int val = map.getOrDefault(ch, 0);
-
-            if (val > 0) {
-                count--;
-            }
-
-            map.put(ch, val - 1);
+            sFreq[s.charAt(right) - 'a']++;
 
             if (right - left + 1 > p.length()) {
 
-                char leftChar = s.charAt(left);
-
-                int leftVal = map.getOrDefault(leftChar, 0);
-
-                if (leftVal >= 0) {
-                    count++;
-                }
-
-                map.put(leftChar, leftVal + 1);
-
+                sFreq[s.charAt(left) - 'a']--;
                 left++;
             }
 
-            if (count == 0) {
+            if (Arrays.equals(pFreq, sFreq)) {
                 res.add(left);
             }
         }
@@ -376,7 +273,7 @@ class Solution {
 }
 ```
 
-## 10. Dry Run
+## 9. Dry Run
 
 ```text
 s = "abab"
@@ -391,194 +288,213 @@ Window size = 2
 Initially:
 
 ```text
-map = {a=1, b=1}
+pFreq = [1, 1, 0, 0, ...]
+sFreq = [0, 0, 0, 0, ...]
 
 left = 0
-count = 2
 res = []
 ```
 
+For simplicity, we will only show the frequencies of 'a' and 'b'.
+
 ### Step 1 — right = 0
+
+```text
+Index:  0  1  2  3
+Char:   a  b  a  b
+       L/R
+```
 
 Add 'a'.
 
 ```text
-val = map[a] = 1
+sFreq[a]++
 
-val > 0 → true
+pFreq = [1, 1]
+sFreq = [1, 0]
 
-count-- → 1
-map[a] = 0
+Window = "a"
+Window size = 1
 ```
 
-Current state:
+The arrays are different.
 
 ```text
-Window = "a"
+Arrays.equals() → false
 
-map = {a=0, b=1}
-count = 1
 res = []
 ```
 
-Count is not zero.
-
 ### Step 2 — right = 1
+
+```text
+Index:  0  1  2  3
+Char:   a  b  a  b
+        L  R
+```
 
 Add 'b'.
 
 ```text
-val = map[b] = 1
+sFreq[b]++
 
-val > 0 → true
+pFreq = [1, 1]
+sFreq = [1, 1]
 
-count-- → 0
-map[b] = 0
-```
-
-Current state:
-
-```text
 Window = "ab"
-
-map = {a=0, b=0}
-count = 0
+Window size = 2
 ```
 
-Count is zero, so add left.
+Both arrays are equal.
 
 ```text
+Arrays.equals() → true
+
+res.add(left)
+
 res = [0]
 ```
 
 ### Step 3 — right = 2
 
+```text
+Index:  0  1  2  3
+Char:   a  b  a  b
+        L     R
+```
+
 Add 'a'.
 
 ```text
-val = map[a] = 0
+sFreq[a]++
 
-val > 0 → false
+sFreq = [2, 1]
 
-count remains 0
-map[a] = -1
+Window = "aba"
+Window size = 3
 ```
 
-Current state:
+The window size is greater than the required size.
 
 ```text
-Window = "aba"
-
-map = {a=-1, b=0}
-count = 0
+3 > 2 → true
 ```
-
-But the window size is 3, which is greater than 2.
 
 Remove the leftmost 'a'.
 
 ```text
-leftVal = map[a] = -1
+sFreq[a]--
+left++
 
-leftVal >= 0 → false
-
-count remains 0
-
-map[a] = 0
-left++ → 1
+sFreq = [1, 1]
+left = 1
 ```
 
-Current state:
+New window:
+
+```text
+Index:  0  1  2  3
+Char:   a  b  a  b
+           L  R
+```
 
 ```text
 Window = "ba"
 
-map = {a=0, b=0}
-count = 0
+pFreq = [1, 1]
+sFreq = [1, 1]
 ```
 
-Add left to the result.
+Both arrays are equal.
 
 ```text
+res.add(left)
+
 res = [0, 1]
 ```
 
 ### Step 4 — right = 3
 
+```text
+Index:  0  1  2  3
+Char:   a  b  a  b
+           L     R
+```
+
 Add 'b'.
 
 ```text
-val = map[b] = 0
+sFreq[b]++
 
-val > 0 → false
+sFreq = [1, 2]
 
-count remains 0
-map[b] = -1
-```
-
-Current window:
-
-```text
 Window = "bab"
+Window size = 3
 ```
 
-Window size is greater than 2.
-
-Remove the leftmost 'b'.
+Remove the leftmost 'b' because the window is too large.
 
 ```text
-leftVal = map[b] = -1
+sFreq[b]--
+left++
 
-leftVal >= 0 → false
-
-count remains 0
-
-map[b] = 0
-left++ → 2
+sFreq = [1, 1]
+left = 2
 ```
 
-Current state:
+New window:
+
+```text
+Index:  0  1  2  3
+Char:   a  b  a  b
+              L  R
+```
 
 ```text
 Window = "ab"
 
-map = {a=0, b=0}
-count = 0
+pFreq = [1, 1]
+sFreq = [1, 1]
 ```
 
-Add left to the result.
+Both arrays are equal.
 
 ```text
+res.add(left)
+
 res = [0, 1, 2]
 ```
 
 **Final Answer: [0, 1, 2]**
 
-## 11. Complete Dry Run Table
+## 10. Complete Dry Run Table
 
 ```text
 s = "cbaebabacd"
 p = "abc"
+
+Required frequencies:
+
+Character:  a  b  c  d  e
+pFreq:      1  1  1  0  0
 ```
 
-The following values represent the state after adding the right character and shrinking the window if necessary.
-
-| Right | Left | Window | Count | Result |
-|---|---|---|---|---|
-| 0 | 0 | c | 2 | [] |
-| 1 | 0 | cb | 1 | [] |
-| 2 | 0 | cba | 0 | [0] |
-| 3 | 1 | bae | 1 | [0] |
-| 4 | 2 | aeb | 1 | [0] |
-| 5 | 3 | eba | 1 | [0] |
-| 6 | 4 | bab | 1 | [0] |
-| 7 | 5 | aba | 1 | [0] |
-| 8 | 6 | bac | 0 | [0, 6] |
-| 9 | 7 | acd | 1 | [0, 6] |
+| Right | Left | Window | a | b | c | d | e | Anagram? |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | c | 0 | 0 | 1 | 0 | 0 | No |
+| 1 | 0 | cb | 0 | 1 | 1 | 0 | 0 | No |
+| 2 | 0 | cba | 1 | 1 | 1 | 0 | 0 | Yes |
+| 3 | 1 | bae | 1 | 1 | 0 | 0 | 1 | No |
+| 4 | 2 | aeb | 1 | 1 | 0 | 0 | 1 | No |
+| 5 | 3 | eba | 1 | 1 | 0 | 0 | 1 | No |
+| 6 | 4 | bab | 1 | 2 | 0 | 0 | 0 | No |
+| 7 | 5 | aba | 2 | 1 | 0 | 0 | 0 | No |
+| 8 | 6 | bac | 1 | 1 | 1 | 0 | 0 | Yes |
+| 9 | 7 | acd | 1 | 0 | 1 | 1 | 0 | No |
 
 **Final Answer: [0, 6]**
 
-## 12. Complexity Analysis
+## 11. Complexity Analysis
 
 Let:
 
@@ -589,131 +505,148 @@ M = p.length()
 
 **Time Complexity: O(N + M)**
 
-- Creating the frequency map takes O(M).
-- Traversing the string takes O(N).
-- HashMap operations take O(1) average time.
+Creating the frequency array of `p` takes O(M).
+
+Traversing `s` takes O(N).
+
+Comparing both frequency arrays takes O(26) time per iteration.
+
+```text
+Overall = O(M + 26 × N)
+
+Since 26 is constant:
+
+Overall = O(N + M)
+```
 
 **Auxiliary Space Complexity: O(1)**
 
-Both strings contain only lowercase English letters.
-
-Therefore, the HashMap can contain at most 26 different characters.
+Both frequency arrays have a fixed size of 26.
 
 ```text
-O(26) = O(1)
+pFreq = 26 elements
+sFreq = 26 elements
+
+O(26 + 26) = O(1)
 ```
 
-The result list can require O(N) space in the worst case.
+The result list may require O(N) space in the worst case.
 
-## 13. Important Concepts
+## 12. Important Concepts
 
-### Why do we initialize count with p.length() instead of map.size()?
+### Why do we use two frequency arrays?
 
-Because we need to count every required character, including duplicates.
+One array stores the required frequencies, and the other stores the frequencies of the current window.
 
-For example:
+If both arrays are equal, the current window contains exactly the same characters with the same frequencies as `p`.
+
+### Why do we use c - 'a'?
+
+Because array indices are integers.
+
+Subtracting `'a'` converts lowercase characters into indices from 0 to 25.
+
+```java
+'a' - 'a' = 0
+'b' - 'a' = 1
+'c' - 'a' = 2
+```
+
+### What is toCharArray()?
+
+It converts a string into a character array.
+
+```java
+String p = "abc";
+
+char[] arr = p.toCharArray();
+```
 
 ```text
-p = "aab"
-
-map = {a=2, b=1}
-
-map.size() = 2
-p.length() = 3
+arr = ['a', 'b', 'c']
 ```
 
-We need three characters, not just two distinct characters.
+This allows us to traverse every character using a for-each loop.
 
-Therefore:
+### Why do we use Arrays.equals() instead of ==?
+
+In Java, `==` compares array references, not their contents.
+
+`Arrays.equals()` compares the actual values stored inside both arrays.
 
 ```java
-int count = p.length();
+int[] a = {1, 2, 3};
+int[] b = {1, 2, 3};
+
+a == b;                 // false
+Arrays.equals(a, b);    // true
 ```
-
-### Why do we use val > 0 when adding?
-
-Because a positive value means the character is still required.
-
-Adding it reduces the number of missing characters.
-
-```java
-if (val > 0) {
-    count--;
-}
-```
-
-### Why do we use leftVal >= 0 when removing?
-
-Because a zero or positive value means there are no extra occurrences available.
-
-Removing that character increases the number of missing characters.
-
-```java
-if (leftVal >= 0) {
-    count++;
-}
-```
-
-Remember the difference:
-
-```text
-Adding a character:
-    1 → 0 : Requirement satisfied
-    0 → -1 : Extra character
-
-Removing a character:
-    0 → 1 : Requirement created
-   -1 → 0 : Extra character removed
-```
-
-### Why do we store negative frequencies?
-
-Negative frequencies represent extra characters in the current window.
-
-This helps us determine whether removing a character creates a shortage or simply removes an extra occurrence.
 
 ### Why do we use if instead of while to shrink the window?
 
-Because the window grows by only one character in each iteration.
+Because we add only one character in every iteration.
 
-Therefore, it can exceed the required size by at most one.
+The window can exceed the required size by at most one.
 
-Removing one character is sufficient.
+Therefore, removing one character is sufficient.
 
-### Why do we check count == 0 without checking the window size?
+### Why do we not explicitly check the window size before comparing arrays?
 
-Because count can become zero only when all `p.length()` required characters are present.
+The sum of all frequencies in `pFreq` equals `p.length()`.
 
-Also, we have already ensured that the window size never exceeds `p.length()`.
+The sum of all frequencies in `sFreq` equals the current window size.
 
-Therefore, count being zero automatically means the window has exactly the required size and frequencies.
+If both arrays are equal, their sums must also be equal.
+
+Therefore, equal frequency arrays automatically mean the window has the required size.
+
+### What if s is shorter than p?
+
+The frequency arrays will never become equal because `s` does not contain enough characters.
+
+The function automatically returns an empty list.
+
+### Does Arrays.equals() make the solution slower?
+
+It checks at most 26 elements per iteration.
+
+Since 26 is a constant, the overall time complexity remains O(N + M).
+
+## 13. Comparison with HashMap Approach
+
+| HashMap Approach | Frequency Array Approach |
+|---|---|
+| Uses HashMap | Uses two arrays |
+| Maintains missing count | No count variable required |
+| Uses negative frequencies | No negative frequencies |
+| More conditions | Fewer conditions |
+| O(N + M) time | O(N + M) time |
+| O(1) auxiliary space | O(1) auxiliary space |
+| Supports broader character sets | Designed for lowercase English letters |
+
+The frequency array approach is simpler to understand and implement while maintaining the same asymptotic complexity.
 
 ## 14. Final Trick to Remember
 
 ```text
-Create frequency map of p.
+Create two frequency arrays of size 26.
 
-count = p.length()
+Store frequencies of p in pFreq.
 
 For every right character:
 
-    If map value > 0:
-        count--
-
-    Decrease map value.
+    Increase its frequency in sFreq.
 
     If window size > p.length():
 
-        If left character's map value >= 0:
-            count++
+        Decrease left character's frequency.
+        Move left pointer.
 
-        Increase left character's map value.
-        left++
+    If both frequency arrays are equal:
 
-    If count == 0:
         Store left index.
+
+Return result.
 ```
 
-**Positive means required, zero means satisfied, and negative means extra.**
-
-**Adding a required character decreases count. Removing a required occurrence increases count.**
+**Add the right character, remove the left character if the window becomes too large, and compare both frequency arrays.**
