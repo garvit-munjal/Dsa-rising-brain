@@ -1,0 +1,475 @@
+# 5. Longest Palindromic Substring
+
+**Pattern:** Two Pointers + Expand Around Centre
+
+## 1. Understand the Question
+
+Given a string `s`, return the longest substring that is a palindrome.
+
+A palindrome reads the same forward and backward.
+
+A substring is a continuous part of a string.
+
+## 2. Example
+
+**Example 1:**
+
+```text
+Input: s = "babad"
+
+Output: "bab"
+```
+
+"aba" is also a valid answer because both have length 3.
+
+**Example 2:**
+
+```text
+Input: s = "cbbd"
+
+Output: "bb"
+```
+
+## 3. Main Concept — Expand Around Centre
+
+Every palindrome has a centre.
+
+There are two types of palindromes.
+
+### Odd Length Palindrome
+
+There is one middle character.
+
+```text
+b  a  b
+   ↑
+ Centre
+```
+
+Both pointers start from the same index.
+
+```java
+int len1 = expand(s, i, i);
+```
+
+### Even Length Palindrome
+
+The centre lies between two characters.
+
+```text
+a  b  b  a
+    ↑
+  Centre
+```
+
+Both pointers start from adjacent indices.
+
+```java
+int len2 = expand(s, i, i + 1);
+```
+
+For every index, we check both possibilities and take the maximum length.
+
+```java
+int len = Math.max(len1, len2);
+```
+
+## 4. Helper Function — expand()
+
+The helper function expands both pointers outwards as long as:
+
+- The left pointer is within the string.
+- The right pointer is within the string.
+- Both characters are equal.
+
+```java
+while (left >= 0 && right < s.length() &&
+       s.charAt(left) == s.charAt(right)) {
+
+    left--;
+    right++;
+}
+```
+
+When the loop stops, both pointers are outside the valid palindrome.
+
+Therefore, the length of the palindrome is:
+
+```java
+return right - left - 1;
+```
+
+## 5. Finding Start and End Indices
+
+We maintain two variables to store the boundaries of the longest palindrome.
+
+```java
+int start = 0;
+int end = 0;
+```
+
+Whenever we find a palindrome whose length is at least as large as the current longest palindrome, we update its boundaries.
+
+```java
+if (len > end - start) {
+
+    start = i - (len - 1) / 2;
+    end = i + len / 2;
+}
+```
+
+These formulas work for both odd and even length palindromes.
+
+Finally, return the substring:
+
+```java
+return s.substring(start, end + 1);
+```
+
+We use `end + 1` because the ending index in Java's substring method is excluded.
+
+## 6. Complete Java Code
+
+```java
+class Solution {
+
+    public String longestPalindrome(String s) {
+
+        int n = s.length();
+        int start = 0, end = 0;
+
+        for (int i = 0; i < n; i++) {
+
+            int len1 = expand(s, i, i);
+            int len2 = expand(s, i, i + 1);
+
+            int len = Math.max(len1, len2);
+
+            if (len > end - start) {
+
+                start = i - (len - 1) / 2;
+                end = i + len / 2;
+            }
+        }
+
+        return s.substring(start, end + 1);
+    }
+
+    private int expand(String s, int left, int right) {
+
+        while (left >= 0 && right < s.length() &&
+               s.charAt(left) == s.charAt(right)) {
+
+            left--;
+            right++;
+        }
+
+        return right - left - 1;
+    }
+}
+```
+
+## 7. Dry Run — Odd Length Palindrome
+
+```text
+s = "babad"
+
+Index:  0  1  2  3  4
+Char:   b  a  b  a  d
+```
+
+Suppose `i = 1`.
+
+```java
+expand(s, 1, 1);
+```
+
+### Step 1
+
+```text
+Index:  0  1  2  3  4
+Char:   b  a  b  a  d
+          L/R
+```
+
+Both characters are 'a'.
+
+Expand outwards.
+
+```text
+left = 0
+right = 2
+```
+
+### Step 2
+
+```text
+Index:  0  1  2  3  4
+Char:   b  a  b  a  d
+        L     R
+```
+
+Both characters are 'b'.
+
+Expand again.
+
+```text
+left = -1
+right = 3
+```
+
+### Step 3
+
+The left pointer is outside the string.
+
+The loop stops.
+
+```text
+Length = right - left - 1
+
+       = 3 - (-1) - 1
+
+       = 3
+```
+
+Now calculate the boundaries:
+
+```text
+start = i - (len - 1) / 2
+      = 1 - (3 - 1) / 2
+      = 0
+
+end = i + len / 2
+    = 1 + 3 / 2
+    = 2
+```
+
+Remember that integer division gives `3 / 2 = 1`.
+
+```text
+Palindrome = "bab"
+```
+
+## 8. Dry Run — Even Length Palindrome
+
+```text
+s = "cbbd"
+
+Index:  0  1  2  3
+Char:   c  b  b  d
+```
+
+Suppose `i = 1`.
+
+```java
+expand(s, 1, 2);
+```
+
+### Step 1
+
+```text
+Index:  0  1  2  3
+Char:   c  b  b  d
+           L  R
+```
+
+Both characters are 'b'.
+
+Expand outwards.
+
+```text
+left = 0
+right = 3
+```
+
+### Step 2
+
+```text
+Index:  0  1  2  3
+Char:   c  b  b  d
+        L        R
+```
+
+'c' and 'd' do not match.
+
+The loop stops.
+
+```text
+Length = right - left - 1
+       = 3 - 0 - 1
+       = 2
+```
+
+Calculate the boundaries:
+
+```text
+start = i - (len - 1) / 2
+      = 1 - (2 - 1) / 2
+      = 1 - 0
+      = 1
+
+end = i + len / 2
+    = 1 + 2 / 2
+    = 2
+```
+
+```java
+s.substring(1, 3);
+```
+
+**Answer: "bb"**
+
+## 9. Complete Dry Run
+
+```text
+s = "babad"
+```
+
+| i | Character | Odd Length | Even Length | Longest Palindrome |
+|---|---|---|---|---|
+| 0 | b | 1 | 0 | b |
+| 1 | a | 3 | 0 | bab |
+| 2 | b | 3 | 0 | aba |
+| 3 | a | 1 | 0 | aba |
+| 4 | d | 1 | 0 | aba |
+
+**Final Answer: "aba"**
+
+Both "bab" and "aba" are accepted.
+
+## 10. Complexity Analysis
+
+**Time Complexity: O(N²)**
+
+We visit every index and expand around it.
+
+```text
+Outer loop = O(N)
+
+Expansion = O(N)
+
+Overall = O(N²)
+```
+
+**Auxiliary Space Complexity: O(1)**
+
+We only use variables and pointers.
+
+The returned substring requires O(N) space in the worst case.
+
+## 11. Important Concepts
+
+### Why do we return right - left - 1?
+
+When expansion stops, both pointers are outside the valid palindrome.
+
+```text
+Index:  0  1  2  3  4
+Char:   x  a  b  a  y
+        L           R
+           └────┘
+          Palindrome
+```
+
+The actual palindrome starts at `left + 1` and ends at `right - 1`.
+
+```text
+Length = Ending index - Starting index + 1
+
+       = (right - 1) - (left + 1) + 1
+
+       = right - left - 1
+```
+
+### Why do we check both odd and even lengths?
+
+Because a palindrome can have either one middle character or two middle characters.
+
+```text
+"racecar" → Odd length
+"abba"    → Even length
+```
+
+Checking only one type could miss the correct answer.
+
+### Why do we use these formulas?
+
+```java
+start = i - (len - 1) / 2;
+end = i + len / 2;
+```
+
+For odd length, both sides of the centre contain an equal number of characters.
+
+For even length, `i` represents the left middle character, so the right side contains one extra character.
+
+Java's integer division makes these formulas work for both cases.
+
+### Why do we use len > end - start?
+
+The actual length of the current longest palindrome is:
+
+```java
+end - start + 1
+```
+
+The condition in the code:
+
+```java
+len > end - start
+```
+
+Also allows updating when both palindromes have equal lengths.
+
+This is valid because the question accepts any longest palindrome.
+
+If we only want to update when a strictly longer palindrome is found, we can use:
+
+```java
+if (len > end - start + 1)
+```
+
+### Why do we check boundaries before comparing characters?
+
+```java
+left >= 0 && right < s.length() &&
+s.charAt(left) == s.charAt(right)
+```
+
+Java's AND operator uses short-circuit evaluation.
+
+If either pointer is outside the string, Java will not execute `charAt()`.
+
+This prevents an index-out-of-bounds exception.
+
+## 12. Final Trick to Remember
+
+```text
+For every index:
+
+    Odd palindrome:
+        expand(i, i)
+
+    Even palindrome:
+        expand(i, i + 1)
+
+    Take maximum length.
+
+    Update start and end.
+
+Expansion:
+    While characters match:
+        left--
+        right++
+
+    Return right - left - 1
+
+Boundaries:
+    start = i - (len - 1) / 2
+    end = i + len / 2
+
+Final answer:
+    s.substring(start, end + 1)
+```
+
+**Treat every index as a possible centre and expand outwards to find the longest palindrome.**
