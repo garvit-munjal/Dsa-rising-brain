@@ -1,0 +1,344 @@
+# 680. Valid Palindrome II
+
+**Pattern:** Two Pointers (Opposite Direction)
+
+## 1. Understand the Question
+
+Given a string `s`, check whether it can become a palindrome after deleting at most one character.
+
+At most one means:
+
+- We can delete zero characters if the string is already a palindrome.
+- We can delete one character to make it a palindrome.
+- We cannot delete more than one character.
+
+## 2. Example
+
+**Example 1:**
+
+```text
+Input: s = "aba"
+Output: true
+```
+
+The string is already a palindrome.
+
+**Example 2:**
+
+```text
+Input: s = "abca"
+Output: true
+```
+
+We can delete either:
+
+```text
+Delete 'b' → "aca"
+Delete 'c' → "aba"
+```
+
+Both are valid palindromes.
+
+**Example 3:**
+
+```text
+Input: s = "abc"
+Output: false
+```
+
+Deleting any single character cannot make it a palindrome.
+
+## 3. Approach — Two Pointers
+
+Initialize two pointers:
+
+```java
+int left = 0;
+int right = s.length() - 1;
+```
+
+Compare characters from both ends.
+
+### Case 1 — Both characters are equal
+
+Move both pointers towards the centre.
+
+```java
+left++;
+right--;
+```
+
+### Case 2 — Both characters are different
+
+We have two possibilities:
+
+**Option 1:** Skip the left character and check whether the remaining string is a palindrome.
+
+```java
+isPalindrome(s, left + 1, right)
+```
+
+**Option 2:** Skip the right character and check whether the remaining string is a palindrome.
+
+```java
+isPalindrome(s, left, right - 1)
+```
+
+If either possibility returns true, our answer is true.
+
+```java
+return isPalindrome(s, left + 1, right) ||
+       isPalindrome(s, left, right - 1);
+```
+
+We use a helper function because we have already used our one allowed deletion.
+
+The helper function only checks for a normal palindrome without allowing any further deletion.
+
+## 4. Complete Java Code
+
+```java
+class Solution {
+
+    public boolean validPalindrome(String s) {
+
+        int left = 0;
+        int right = s.length() - 1;
+
+        while (left < right) {
+
+            if (s.charAt(left) != s.charAt(right)) {
+
+                return isPalindrome(s, left + 1, right) ||
+                       isPalindrome(s, left, right - 1);
+            }
+
+            left++;
+            right--;
+        }
+
+        return true;
+    }
+
+    private boolean isPalindrome(String s, int left, int right) {
+
+        while (left < right) {
+
+            if (s.charAt(left) != s.charAt(right)) {
+                return false;
+            }
+
+            left++;
+            right--;
+        }
+
+        return true;
+    }
+}
+```
+
+## 5. Dry Run
+
+```text
+s = "abca"
+
+Index:  0  1  2  3
+Char:   a  b  c  a
+        L        R
+```
+
+### Step 1 — Compare 'a' and 'a'
+
+```text
+s.charAt(left) == s.charAt(right)
+```
+
+Both characters match.
+
+Move both pointers.
+
+```text
+Index:  0  1  2  3
+Char:   a  b  c  a
+           L  R
+```
+
+### Step 2 — Compare 'b' and 'c'
+
+```text
+'b' != 'c'
+```
+
+We have found a mismatch.
+
+Now we check two possibilities.
+
+### Option 1 — Skip the left character 'b'
+
+```java
+isPalindrome(s, left + 1, right)
+```
+
+```text
+left = 2
+right = 2
+
+Remaining string after deletion: "aca"
+```
+
+The helper function returns true because both pointers meet.
+
+### Option 2 — Skip the right character 'c'
+
+```java
+isPalindrome(s, left, right - 1)
+```
+
+```text
+left = 1
+right = 1
+
+Remaining string after deletion: "aba"
+```
+
+This possibility would also return true.
+
+However, Java does not actually execute the second function call because the first one already returned true.
+
+**Final Answer: true**
+
+## 6. Dry Run — False Case
+
+```text
+s = "abc"
+
+Index:  0  1  2
+Char:   a  b  c
+        L     R
+```
+
+Compare 'a' and 'c'.
+
+```text
+'a' != 'c'
+```
+
+**Option 1 — Skip 'a':**
+
+```text
+Remaining string = "bc"
+
+'b' != 'c'
+
+Returns false
+```
+
+**Option 2 — Skip 'c':**
+
+```text
+Remaining string = "ab"
+
+'a' != 'b'
+
+Returns false
+```
+
+```text
+false || false = false
+```
+
+**Final Answer: false**
+
+## 7. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+The main loop takes O(N) time.
+
+At the first mismatch, we check at most two possible remaining substrings, each taking O(N) time.
+
+```text
+O(N) + O(N) + O(N)
+= O(3N)
+= O(N)
+```
+
+**Space Complexity: O(1)**
+
+We only use pointers and do not create any new strings or additional data structures.
+
+## 8. Important Concepts
+
+### Why do we only skip the left or right character?
+
+When two characters do not match, both cannot remain as the opposite characters of a palindrome.
+
+Since we can delete only one character, we need to try deleting either the left or the right mismatched character.
+
+Deleting a character strictly between them would not resolve their mismatch.
+
+### Are we actually deleting characters?
+
+No. We are simply skipping a character using pointers.
+
+```java
+left + 1
+```
+
+Skips the left character.
+
+```java
+right - 1
+```
+
+Skips the right character.
+
+This avoids creating a new string and keeps space complexity O(1).
+
+### Why do we use the OR operator (||)?
+
+We only need one of the two possibilities to be a palindrome.
+
+```text
+true  || false = true
+false || true  = true
+true  || true  = true
+false || false = false
+```
+
+### Why do we directly return after finding a mismatch?
+
+Because the helper function checks the entire remaining portion of the string.
+
+The characters outside the current pointers have already matched.
+
+Therefore, there is no need to continue the main loop.
+
+### Why do we need a separate helper function?
+
+The main function allows one deletion.
+
+The helper function does not allow any deletion.
+
+If another mismatch occurs inside the helper function, it immediately returns false.
+
+## 9. Final Trick to Remember
+
+```text
+Characters match:
+    left++
+    right--
+
+Characters do not match:
+    Try skipping left character
+    OR
+    Try skipping right character
+
+If either remaining portion is a palindrome:
+    return true
+
+Otherwise:
+    return false
+```
+
+**At the first mismatch, try skipping either the left or the right character and check for a normal palindrome.**
