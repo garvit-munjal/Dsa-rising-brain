@@ -1,0 +1,467 @@
+# 647. Palindromic Substrings
+
+**Pattern:** Two Pointers + Expand Around Centre
+
+## 1. Understand the Question
+
+Given a string `s`, return the total number of palindromic substrings present in it.
+
+- Palindrome: A string that reads the same forward and backward.
+- Substring: A continuous portion of a string.
+
+We need to count all palindromic substrings, not just the longest one.
+
+Identical substrings occurring at different positions are counted separately.
+
+## 2. Example
+
+**Example 1:**
+
+```text
+Input: s = "abc"
+
+Palindromic substrings:
+"a", "b", "c"
+
+Output: 3
+```
+
+Every single character is itself a palindrome.
+
+**Example 2:**
+
+```text
+Input: s = "aaa"
+
+Length 1: "a", "a", "a"
+Length 2: "aa", "aa"
+Length 3: "aaa"
+
+Output: 6
+```
+
+## 3. Approach — Expand Around Centre
+
+This question uses almost the same approach as Longest Palindromic Substring.
+
+Every palindrome has a centre.
+
+We treat every index as a possible centre and check both odd and even length palindromes.
+
+### Odd Length Palindrome
+
+Both pointers start from the same index.
+
+```text
+a  b  a
+   ↑
+  L/R
+```
+
+```java
+count += expand(s, i, i);
+```
+
+### Even Length Palindrome
+
+Both pointers start from adjacent indices.
+
+```text
+a  b  b  a
+   L  R
+```
+
+```java
+count += expand(s, i, i + 1);
+```
+
+Every time we successfully expand, we discover one new palindromic substring.
+
+Therefore, instead of calculating the maximum length, we simply increase the count.
+
+## 4. Helper Function — expand()
+
+```java
+private int expand(String s, int left, int right) {
+
+    int count = 0;
+
+    while (left >= 0 && right < s.length() &&
+           s.charAt(left) == s.charAt(right)) {
+
+        count++;
+        left--;
+        right++;
+    }
+
+    return count;
+}
+```
+
+The while loop checks three conditions:
+
+- `left >= 0` — Left pointer is within the string.
+- `right < s.length()` — Right pointer is within the string.
+- `s.charAt(left) == s.charAt(right)` — Both characters match.
+
+Whenever all three conditions are true, we have found a valid palindrome.
+
+```java
+count++;
+```
+
+Then expand outwards to find a larger palindrome.
+
+```java
+left--;
+right++;
+```
+
+Finally, return the total number of palindromes found around that centre.
+
+## 5. Complete Java Code
+
+```java
+class Solution {
+
+    public int countSubstrings(String s) {
+
+        int n = s.length();
+        int count = 0;
+
+        for (int i = 0; i < n; i++) {
+
+            count += expand(s, i, i);
+            count += expand(s, i, i + 1);
+        }
+
+        return count;
+    }
+
+    private int expand(String s, int left, int right) {
+
+        int count = 0;
+
+        while (left >= 0 && right < s.length() &&
+               s.charAt(left) == s.charAt(right)) {
+
+            count++;
+            left--;
+            right++;
+        }
+
+        return count;
+    }
+}
+```
+
+## 6. Dry Run
+
+```text
+s = "aaa"
+
+Index:  0  1  2
+Char:   a  a  a
+
+Total count = 0
+```
+
+### Iteration 1 — i = 0
+
+**Odd length:**
+
+```java
+expand(s, 0, 0);
+```
+
+```text
+Index:  0  1  2
+Char:   a  a  a
+       L/R
+```
+
+Both characters match.
+
+Palindrome found: "a"
+
+```text
+count = 1
+
+left = -1
+right = 1
+```
+
+Left pointer is outside the string, so stop.
+
+Odd count = 1
+
+**Even length:**
+
+```java
+expand(s, 0, 1);
+```
+
+```text
+Index:  0  1  2
+Char:   a  a  a
+        L  R
+```
+
+Both characters match.
+
+Palindrome found: "aa"
+
+```text
+count = 1
+
+left = -1
+right = 2
+```
+
+Stop expanding.
+
+Even count = 1
+
+```text
+Total count = 0 + 1 + 1
+            = 2
+```
+
+### Iteration 2 — i = 1
+
+**Odd length:**
+
+```java
+expand(s, 1, 1);
+```
+
+```text
+Index:  0  1  2
+Char:   a  a  a
+          L/R
+```
+
+Palindrome found: "a"
+
+```text
+count = 1
+
+left = 0
+right = 2
+```
+
+Expand again.
+
+```text
+Index:  0  1  2
+Char:   a  a  a
+        L     R
+```
+
+Both characters match.
+
+Palindrome found: "aaa"
+
+```text
+count = 2
+
+left = -1
+right = 3
+```
+
+Stop expanding.
+
+Odd count = 2
+
+**Even length:**
+
+```java
+expand(s, 1, 2);
+```
+
+```text
+Index:  0  1  2
+Char:   a  a  a
+           L  R
+```
+
+Palindrome found: "aa"
+
+```text
+count = 1
+
+left = 0
+right = 3
+```
+
+Right pointer is outside the string.
+
+Even count = 1
+
+```text
+Total count = 2 + 2 + 1
+            = 5
+```
+
+### Iteration 3 — i = 2
+
+**Odd length:**
+
+```java
+expand(s, 2, 2);
+```
+
+```text
+Index:  0  1  2
+Char:   a  a  a
+             L/R
+```
+
+Palindrome found: "a"
+
+Odd count = 1
+
+**Even length:**
+
+```java
+expand(s, 2, 3);
+```
+
+Right pointer is already outside the string.
+
+Even count = 0
+
+```text
+Total count = 5 + 1 + 0
+            = 6
+```
+
+**Final Answer: 6**
+
+## 7. Complete Dry Run Table
+
+| i | Odd Palindromes | Odd Count | Even Palindromes | Even Count | Total Count |
+|---|---|---|---|---|---|
+| 0 | a | 1 | aa | 1 | 2 |
+| 1 | a, aaa | 2 | aa | 1 | 5 |
+| 2 | a | 1 | None | 0 | 6 |
+
+## 8. Complexity Analysis
+
+**Time Complexity: O(N²)**
+
+For every index, we expand around its centre.
+
+```text
+Outer loop = O(N)
+Expansion = O(N)
+
+Overall = O(N²)
+```
+
+**Space Complexity: O(1)**
+
+We only use variables and pointers. No additional data structures are required.
+
+## 9. Important Concepts
+
+### Why do we increase count on every successful expansion?
+
+Because every successful expansion represents a new palindromic substring.
+
+Consider:
+
+```text
+s = "abcba"
+
+Centre = 'c'
+```
+
+Expansion discovers:
+
+```text
+"c"     → count = 1
+"bcb"   → count = 2
+"abcba" → count = 3
+```
+
+All three are separate valid palindromic substrings.
+
+### Why do we not count the same substring twice?
+
+Every palindromic substring has exactly one centre.
+
+An odd-length palindrome has a single-character centre, while an even-length palindrome has a centre between two characters.
+
+Therefore, each substring is discovered only once.
+
+Identical substrings at different positions are counted separately.
+
+### Why are there two count variables?
+
+The count inside `expand()` stores the number of palindromes found around the current centre.
+
+The count inside `countSubstrings()` stores the total number of palindromes found across all centres.
+
+The helper function returns its local count, which is added to the total count.
+
+### Why do we not need start and end variables?
+
+Because the question only asks for the total number of palindromic substrings.
+
+We do not need to return the actual substring.
+
+### Why does expand(s, i, i + 1) not cause an error at the last index?
+
+The while loop checks:
+
+```java
+right < s.length()
+```
+
+If the right pointer is outside the string, the condition becomes false.
+
+Due to short-circuit evaluation, Java does not execute `s.charAt(right)`.
+
+## 10. Difference from Longest Palindromic Substring
+
+| Longest Palindromic Substring | Palindromic Substrings |
+|---|---|
+| Find the longest palindrome | Count all palindromes |
+| Returns a String | Returns an integer |
+| Helper returns palindrome length | Helper returns palindrome count |
+| Uses Math.max() | Adds both counts |
+| Maintains start and end | Maintains total count |
+| Returns right - left - 1 from helper | Returns count from helper |
+| Time: O(N²) | Time: O(N²) |
+
+Both questions use the same expand-around-centre approach.
+
+## 11. Final Trick to Remember
+
+```text
+For every index i:
+
+    Count odd palindromes:
+        expand(s, i, i)
+
+    Count even palindromes:
+        expand(s, i, i + 1)
+
+    Add both counts to total.
+```
+
+```text
+Helper function:
+
+    While boundaries are valid
+    and characters match:
+
+        count++
+        left--
+        right++
+
+    Return count.
+```
+
+**Every successful expansion gives one new palindromic substring.**
