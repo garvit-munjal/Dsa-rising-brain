@@ -1,0 +1,719 @@
+# 438. Find All Anagrams in a String
+
+**Pattern:** Fixed Size Sliding Window + HashMap
+
+## 1. Understand the Question
+
+Given two strings `s` and `p`, find all substrings in `s` that are anagrams of `p`.
+
+Return the starting indices of those substrings.
+
+Two strings are anagrams if they contain the same characters with the same frequencies, regardless of their order.
+
+```text
+"abc" and "cba" → Anagram
+"abc" and "abc" → Anagram
+"aab" and "aba" → Anagram
+"abc" and "abb" → Not an anagram
+```
+
+## 2. Example
+
+**Example 1:**
+
+```text
+Input:
+
+s = "cbaebabacd"
+p = "abc"
+
+Index:  0 1 2 3 4 5 6 7 8 9
+Char:   c b a e b a b a c d
+        └───┘       └───┘
+         cba         bac
+
+Output: [0, 6]
+```
+
+Both "cba" and "bac" are anagrams of "abc".
+
+**Example 2:**
+
+```text
+s = "abab"
+p = "ab"
+
+Index 0 → "ab"
+Index 1 → "ba"
+Index 2 → "ab"
+
+Output: [0, 1, 2]
+```
+
+## 3. Main Concept — Fixed Size Sliding Window
+
+An anagram of `p` must have exactly the same length as `p`.
+
+Therefore:
+
+```text
+Window size = p.length()
+```
+
+For example:
+
+```text
+s = "cbaebabacd"
+p = "abc"
+
+Window size = 3
+```
+
+We check every window of size 3.
+
+```text
+cba → Valid
+bae → Invalid
+aeb → Invalid
+eba → Invalid
+bab → Invalid
+aba → Invalid
+bac → Valid
+acd → Invalid
+```
+
+Instead of calculating the frequencies again for every window, we use a HashMap and update it whenever a character enters or leaves the window.
+
+## 4. Create the Frequency Map
+
+Store the frequency of every character in `p`.
+
+```java
+Map<Character, Integer> map = new HashMap<>();
+
+for (char c : p.toCharArray()) {
+    map.put(c, map.getOrDefault(c, 0) + 1);
+}
+```
+
+For:
+
+```text
+p = "abc"
+```
+
+The map becomes:
+
+```text
+a → 1
+b → 1
+c → 1
+```
+
+Initialize:
+
+```java
+int left = 0;
+int count = p.length();
+```
+
+Here, `count` represents the total number of required characters that are still missing from the current window.
+
+Initially:
+
+```text
+count = 3
+```
+
+We still need one 'a', one 'b' and one 'c'.
+
+## 5. Understanding the HashMap Values
+
+The map stores how many more occurrences of each character we need.
+
+| Map Value | Meaning |
+|---|---|
+| Positive | Character is still required |
+| Zero | Required frequency is exactly satisfied |
+| Negative | Extra occurrences are present |
+
+For example, if `p = "abc"`:
+
+```text
+a → 1   We still need one 'a'
+b → 0   We have exactly enough 'b'
+c → -1  We have one extra 'c'
+e → -1  We have an unwanted 'e'
+```
+
+This is the most important concept in this solution.
+
+## 6. Adding a Character to the Window
+
+The right pointer moves through the string.
+
+```java
+char ch = s.charAt(right);
+
+int val = map.getOrDefault(ch, 0);
+
+if (val > 0) {
+    count--;
+}
+
+map.put(ch, val - 1);
+```
+
+### Case 1 — val > 0
+
+The character is still required.
+
+Therefore, adding it satisfies one requirement.
+
+```java
+count--;
+```
+
+Example:
+
+```text
+Before adding 'a':
+
+map[a] = 1
+count = 3
+
+After adding 'a':
+
+map[a] = 0
+count = 2
+```
+
+### Case 2 — val == 0
+
+We already have enough occurrences of this character, or the character is not required.
+
+Therefore, adding it does not reduce count.
+
+```text
+Before:
+
+map[a] = 0
+count = 2
+
+After adding another 'a':
+
+map[a] = -1
+count = 2
+```
+
+### Case 3 — val < 0
+
+We already have extra occurrences of this character.
+
+Adding another occurrence does not help satisfy any requirement.
+
+However, in all three cases, we decrease the map value because a character has entered the window.
+
+```java
+map.put(ch, val - 1);
+```
+
+## 7. Removing a Character from the Window
+
+If the window becomes larger than `p.length()`, remove the leftmost character.
+
+```java
+if (right - left + 1 > p.length()) {
+
+    char leftChar = s.charAt(left);
+
+    int leftVal = map.getOrDefault(leftChar, 0);
+
+    if (leftVal >= 0) {
+        count++;
+    }
+
+    map.put(leftChar, leftVal + 1);
+
+    left++;
+}
+```
+
+### Case 1 — leftVal >= 0
+
+We do not have any extra occurrences of this character.
+
+Removing it creates or increases a shortage.
+
+Therefore:
+
+```java
+count++;
+```
+
+Example:
+
+```text
+Before removing 'a':
+
+map[a] = 0
+count = 0
+
+After removing 'a':
+
+map[a] = 1
+count = 1
+```
+
+Now we need one 'a' again.
+
+### Case 2 — leftVal < 0
+
+We have extra occurrences of this character.
+
+Removing one extra occurrence does not create a shortage.
+
+Therefore, count remains unchanged.
+
+```text
+Before removing 'a':
+
+map[a] = -1
+count = 1
+
+After removing 'a':
+
+map[a] = 0
+count = 1
+```
+
+In both cases, increase the map value because a character has left the window.
+
+```java
+map.put(leftChar, leftVal + 1);
+```
+
+Finally, move the left pointer.
+
+```java
+left++;
+```
+
+## 8. Checking for an Anagram
+
+```java
+if (count == 0) {
+    res.add(left);
+}
+```
+
+If count becomes zero, all required characters are present in the current window.
+
+Since the window size never exceeds `p.length()`, there cannot be any extra characters when all requirements are satisfied.
+
+Therefore, the current window is an anagram.
+
+We store its starting index.
+
+## 9. Complete Java Code
+
+```java
+import java.util.*;
+
+class Solution {
+
+    public List<Integer> findAnagrams(String s, String p) {
+
+        List<Integer> res = new ArrayList<>();
+
+        if (s.length() < p.length()) {
+            return res;
+        }
+
+        Map<Character, Integer> map = new HashMap<>();
+
+        for (char c : p.toCharArray()) {
+            map.put(c, map.getOrDefault(c, 0) + 1);
+        }
+
+        int left = 0;
+        int count = p.length();
+
+        for (int right = 0; right < s.length(); right++) {
+
+            char ch = s.charAt(right);
+
+            int val = map.getOrDefault(ch, 0);
+
+            if (val > 0) {
+                count--;
+            }
+
+            map.put(ch, val - 1);
+
+            if (right - left + 1 > p.length()) {
+
+                char leftChar = s.charAt(left);
+
+                int leftVal = map.getOrDefault(leftChar, 0);
+
+                if (leftVal >= 0) {
+                    count++;
+                }
+
+                map.put(leftChar, leftVal + 1);
+
+                left++;
+            }
+
+            if (count == 0) {
+                res.add(left);
+            }
+        }
+
+        return res;
+    }
+}
+```
+
+## 10. Dry Run
+
+```text
+s = "abab"
+p = "ab"
+
+Index:  0  1  2  3
+Char:   a  b  a  b
+
+Window size = 2
+```
+
+Initially:
+
+```text
+map = {a=1, b=1}
+
+left = 0
+count = 2
+res = []
+```
+
+### Step 1 — right = 0
+
+Add 'a'.
+
+```text
+val = map[a] = 1
+
+val > 0 → true
+
+count-- → 1
+map[a] = 0
+```
+
+Current state:
+
+```text
+Window = "a"
+
+map = {a=0, b=1}
+count = 1
+res = []
+```
+
+Count is not zero.
+
+### Step 2 — right = 1
+
+Add 'b'.
+
+```text
+val = map[b] = 1
+
+val > 0 → true
+
+count-- → 0
+map[b] = 0
+```
+
+Current state:
+
+```text
+Window = "ab"
+
+map = {a=0, b=0}
+count = 0
+```
+
+Count is zero, so add left.
+
+```text
+res = [0]
+```
+
+### Step 3 — right = 2
+
+Add 'a'.
+
+```text
+val = map[a] = 0
+
+val > 0 → false
+
+count remains 0
+map[a] = -1
+```
+
+Current state:
+
+```text
+Window = "aba"
+
+map = {a=-1, b=0}
+count = 0
+```
+
+But the window size is 3, which is greater than 2.
+
+Remove the leftmost 'a'.
+
+```text
+leftVal = map[a] = -1
+
+leftVal >= 0 → false
+
+count remains 0
+
+map[a] = 0
+left++ → 1
+```
+
+Current state:
+
+```text
+Window = "ba"
+
+map = {a=0, b=0}
+count = 0
+```
+
+Add left to the result.
+
+```text
+res = [0, 1]
+```
+
+### Step 4 — right = 3
+
+Add 'b'.
+
+```text
+val = map[b] = 0
+
+val > 0 → false
+
+count remains 0
+map[b] = -1
+```
+
+Current window:
+
+```text
+Window = "bab"
+```
+
+Window size is greater than 2.
+
+Remove the leftmost 'b'.
+
+```text
+leftVal = map[b] = -1
+
+leftVal >= 0 → false
+
+count remains 0
+
+map[b] = 0
+left++ → 2
+```
+
+Current state:
+
+```text
+Window = "ab"
+
+map = {a=0, b=0}
+count = 0
+```
+
+Add left to the result.
+
+```text
+res = [0, 1, 2]
+```
+
+**Final Answer: [0, 1, 2]**
+
+## 11. Complete Dry Run Table
+
+```text
+s = "cbaebabacd"
+p = "abc"
+```
+
+The following values represent the state after adding the right character and shrinking the window if necessary.
+
+| Right | Left | Window | Count | Result |
+|---|---|---|---|---|
+| 0 | 0 | c | 2 | [] |
+| 1 | 0 | cb | 1 | [] |
+| 2 | 0 | cba | 0 | [0] |
+| 3 | 1 | bae | 1 | [0] |
+| 4 | 2 | aeb | 1 | [0] |
+| 5 | 3 | eba | 1 | [0] |
+| 6 | 4 | bab | 1 | [0] |
+| 7 | 5 | aba | 1 | [0] |
+| 8 | 6 | bac | 0 | [0, 6] |
+| 9 | 7 | acd | 1 | [0, 6] |
+
+**Final Answer: [0, 6]**
+
+## 12. Complexity Analysis
+
+Let:
+
+```text
+N = s.length()
+M = p.length()
+```
+
+**Time Complexity: O(N + M)**
+
+- Creating the frequency map takes O(M).
+- Traversing the string takes O(N).
+- HashMap operations take O(1) average time.
+
+**Auxiliary Space Complexity: O(1)**
+
+Both strings contain only lowercase English letters.
+
+Therefore, the HashMap can contain at most 26 different characters.
+
+```text
+O(26) = O(1)
+```
+
+The result list can require O(N) space in the worst case.
+
+## 13. Important Concepts
+
+### Why do we initialize count with p.length() instead of map.size()?
+
+Because we need to count every required character, including duplicates.
+
+For example:
+
+```text
+p = "aab"
+
+map = {a=2, b=1}
+
+map.size() = 2
+p.length() = 3
+```
+
+We need three characters, not just two distinct characters.
+
+Therefore:
+
+```java
+int count = p.length();
+```
+
+### Why do we use val > 0 when adding?
+
+Because a positive value means the character is still required.
+
+Adding it reduces the number of missing characters.
+
+```java
+if (val > 0) {
+    count--;
+}
+```
+
+### Why do we use leftVal >= 0 when removing?
+
+Because a zero or positive value means there are no extra occurrences available.
+
+Removing that character increases the number of missing characters.
+
+```java
+if (leftVal >= 0) {
+    count++;
+}
+```
+
+Remember the difference:
+
+```text
+Adding a character:
+    1 → 0 : Requirement satisfied
+    0 → -1 : Extra character
+
+Removing a character:
+    0 → 1 : Requirement created
+   -1 → 0 : Extra character removed
+```
+
+### Why do we store negative frequencies?
+
+Negative frequencies represent extra characters in the current window.
+
+This helps us determine whether removing a character creates a shortage or simply removes an extra occurrence.
+
+### Why do we use if instead of while to shrink the window?
+
+Because the window grows by only one character in each iteration.
+
+Therefore, it can exceed the required size by at most one.
+
+Removing one character is sufficient.
+
+### Why do we check count == 0 without checking the window size?
+
+Because count can become zero only when all `p.length()` required characters are present.
+
+Also, we have already ensured that the window size never exceeds `p.length()`.
+
+Therefore, count being zero automatically means the window has exactly the required size and frequencies.
+
+## 14. Final Trick to Remember
+
+```text
+Create frequency map of p.
+
+count = p.length()
+
+For every right character:
+
+    If map value > 0:
+        count--
+
+    Decrease map value.
+
+    If window size > p.length():
+
+        If left character's map value >= 0:
+            count++
+
+        Increase left character's map value.
+        left++
+
+    If count == 0:
+        Store left index.
+```
+
+**Positive means required, zero means satisfied, and negative means extra.**
+
+**Adding a required character decreases count. Removing a required occurrence increases count.**
