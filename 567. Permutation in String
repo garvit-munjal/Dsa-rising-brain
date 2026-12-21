@@ -1,0 +1,378 @@
+# 567. Permutation in String
+
+**Difficulty:** Medium  
+**Pattern:** Fixed Size Sliding Window + HashMap  
+**Topic:** String
+
+## 1. Understand the Question
+
+Given two strings `s1` and `s2`, return `true` if `s2` contains any permutation of `s1`.
+
+Otherwise, return `false`.
+
+A permutation means the same characters with the same frequencies, but in any order.
+
+For example:
+
+```text
+s1 = "ab"
+
+Permutations:
+ab
+ba
+```
+
+If either `"ab"` or `"ba"` exists as a continuous substring in `s2`, return true.
+
+**Example 1:**
+
+```text
+s1 = "ab"
+s2 = "eidbaooo"
+
+Output = true
+
+Explanation:
+"ba" is present in s2.
+```
+
+**Example 2:**
+
+```text
+s1 = "ab"
+s2 = "eidboaoo"
+
+Output = false
+```
+
+## 2. Approach — Fixed Size Sliding Window + HashMap
+
+We use a fixed-size sliding window.
+
+The window size must always be equal to:
+
+```java
+s1.length()
+```
+
+We use a HashMap to store the required frequency of each character in `s1`.
+
+We also maintain a variable `count` that tells us how many required character occurrences are still missing.
+
+## 3. Initial Check
+
+```java
+if (s1.length() > s2.length()) {
+    return false;
+}
+```
+
+If `s1` is longer than `s2`, no permutation of `s1` can exist as a substring of `s2`.
+
+Therefore, return false immediately.
+
+## 4. Create HashMap
+
+```java
+HashMap<Character, Integer> map = new HashMap<>();
+
+for (char c : s1.toCharArray()) {
+    map.put(c, map.getOrDefault(c, 0) + 1);
+}
+```
+
+The HashMap stores the required frequencies.
+
+For example:
+
+```text
+s1 = "aab"
+
+map = {
+    a = 2,
+    b = 1
+}
+```
+
+We need two occurrences of `a` and one occurrence of `b`.
+
+## 5. Initialize Left and Count
+
+```java
+int left = 0;
+int count = s1.length();
+```
+
+- `left` represents the starting index of the window.
+- `count` represents the total number of required character occurrences still missing.
+
+For example:
+
+```text
+s1 = "abc"
+
+count = 3
+```
+
+Initially, we need three characters.
+
+## 6. Expand the Window
+
+```java
+for (int right = 0; right < s2.length(); right++) {
+
+    char ch = s2.charAt(right);
+
+    int val = map.getOrDefault(ch, 0);
+
+    if (val > 0) {
+        count--;
+    }
+
+    map.put(ch, val - 1);
+}
+```
+
+Whenever a character enters the window:
+
+1. Get its current required frequency.
+2. If its value is positive, we still need that character, so decrease count.
+3. Decrease its map value.
+
+Remember:
+
+| Map value | Meaning |
+|---|---|
+| Positive | Character is still required |
+| Zero | Exactly enough occurrences |
+| Negative | Extra occurrences |
+
+For example, if `s1 = "ab"`:
+
+```text
+Initially:
+
+a = 1
+b = 1
+count = 2
+```
+
+Add `a`:
+
+```text
+a = 0
+b = 1
+count = 1
+```
+
+Add `b`:
+
+```text
+a = 0
+b = 0
+count = 0
+```
+
+All required characters have been found.
+
+## 7. Check Count
+
+```java
+if (count == 0) {
+    return true;
+}
+```
+
+If count becomes zero, all required character occurrences have been found.
+
+Since the window has not exceeded the length of `s1`, this means we found a valid permutation.
+
+## 8. Shrink the Window
+
+```java
+if (right - left + 1 == s1.length()) {
+
+    char leftChar = s2.charAt(left);
+
+    int leftVal = map.get(leftChar);
+
+    if (leftVal >= 0) {
+        count++;
+    }
+
+    map.put(leftChar, leftVal + 1);
+
+    left++;
+}
+```
+
+When the window reaches the required size, we remove its leftmost character before moving to the next window.
+
+Why?
+
+Because we want to maintain a window of size `s1.length()`.
+
+When removing a character:
+
+- If its map value is zero or positive, removing it creates a shortage, so increase count.
+- If its map value is negative, we were removing an extra occurrence, so count does not change.
+
+## 9. Complete Java Code
+
+```java
+import java.util.*;
+
+class Solution {
+
+    public boolean checkInclusion(String s1, String s2) {
+
+        if (s1.length() > s2.length()) {
+            return false;
+        }
+
+        HashMap<Character, Integer> map = new HashMap<>();
+
+        for (char c : s1.toCharArray()) {
+            map.put(c, map.getOrDefault(c, 0) + 1);
+        }
+
+        int left = 0;
+        int count = s1.length();
+
+        for (int right = 0; right < s2.length(); right++) {
+
+            char ch = s2.charAt(right);
+
+            int val = map.getOrDefault(ch, 0);
+
+            if (val > 0) {
+                count--;
+            }
+
+            map.put(ch, val - 1);
+
+            if (count == 0) {
+                return true;
+            }
+
+            if (right - left + 1 == s1.length()) {
+
+                char leftChar = s2.charAt(left);
+
+                int leftVal = map.get(leftChar);
+
+                if (leftVal >= 0) {
+                    count++;
+                }
+
+                map.put(leftChar, leftVal + 1);
+
+                left++;
+            }
+        }
+
+        return false;
+    }
+}
+```
+
+## 10. Dry Run
+
+```text
+s1 = "ab"
+s2 = "eidbaooo"
+
+Required frequencies:
+
+a = 1
+b = 1
+
+count = 2
+Window size = 2
+```
+
+| Right | Character added | Window | Count | Result |
+|---:|---|---|---:|---|
+| 0 | e | e | 2 | Not found |
+| 1 | i | ei | 2 | Not found |
+| 2 | d | id | 2 | Not found |
+| 3 | b | db | 1 | Not found |
+| 4 | a | ba | 0 | Found! |
+
+At right = 4:
+
+```text
+Window = "ba"
+
+s1 = "ab"
+```
+
+Both contain exactly the same characters.
+
+Therefore:
+
+```text
+Output = true
+```
+
+## 11. Complexity Analysis
+
+Let:
+
+```text
+N = s2.length()
+M = s1.length()
+```
+
+**Time Complexity: O(N + M)**
+
+- Creating the frequency HashMap takes O(M).
+- Traversing `s2` takes O(N).
+- HashMap operations take O(1) average time.
+
+**Space Complexity: O(Σ)**
+
+The map can contain characters from both strings. Under the problem's lowercase English letter constraint, Σ is 26, so auxiliary space is O(1).
+
+## 12. Important Concepts
+
+### Why do we use count = s1.length()?
+
+Because count represents the total number of required character occurrences, not the number of distinct characters.
+
+For example:
+
+```text
+s1 = "aab"
+
+count = 3
+```
+
+We need three occurrences: two `a` and one `b`.
+
+### Why do we use val > 0 when adding?
+
+Because only positive values mean that we still need that character.
+
+If the value is zero or negative, adding another occurrence does not satisfy a new requirement.
+
+### Why do we use leftVal >= 0 when removing?
+
+Because removing a character whose value is zero or positive creates a shortage.
+
+If the value is negative, we are removing an extra occurrence.
+
+### Why do we check count == 0 before shrinking?
+
+Because the current window may already contain a valid permutation. We should return true before removing its leftmost character.
+
+### Difference between Permutation in String and Find All Anagrams
+
+| Permutation in String | Find All Anagrams |
+|---|---|
+| Return boolean | Return starting indices |
+| Stop when an anagram is found | Continue searching |
+| Uses `count == 0` | Uses `count == 0` to record index |
+| Fixed-size window | Fixed-size window |
+
+**Remember:** Store required frequencies, add right characters, maintain the missing count, remove the left character when the window reaches the required size, and return true when count becomes zero.
