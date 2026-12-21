@@ -1,0 +1,244 @@
+# Longest Substring with K Uniques
+
+**Difficulty:** Medium  
+**Pattern:** Variable Size Sliding Window + HashMap  
+**Topic:** String
+
+## 1. Understand the Question
+
+Given a string `s` and an integer `k`, find the length of the longest substring containing **exactly k distinct characters**.
+
+If no such substring exists, return `-1`.
+
+A distinct character means a unique/different character.
+
+For example:
+
+```text
+s = "aabacbebebe"
+k = 3
+
+Output = 7
+
+Longest valid substring = "cbebebe"
+```
+
+It contains exactly 3 distinct characters:
+
+```text
+c, b, e
+```
+
+## 2. Approach — Sliding Window + HashMap
+
+We use a variable-size sliding window.
+
+- `right` expands the window by adding characters.
+- `left` shrinks the window when distinct characters become greater than k.
+- HashMap stores each character and its frequency.
+- We update the maximum length only when the map contains exactly k distinct characters.
+
+## 3. Initialize HashMap and Variables
+
+```java
+Map<Character, Integer> map = new HashMap<>();
+
+int left = 0;
+int maxLen = -1;
+```
+
+- `map` stores characters and their frequencies.
+- `left` represents the starting index of the window.
+- `maxLen` stores the maximum valid substring length.
+
+We initialize `maxLen = -1` because the question asks us to return -1 if no valid substring exists.
+
+## 4. Expand the Window
+
+```java
+for (int r = 0; r < s.length(); r++) {
+
+    char ch = s.charAt(r);
+
+    map.put(ch, map.getOrDefault(ch, 0) + 1);
+}
+```
+
+We add the current character to the HashMap.
+
+For example:
+
+```text
+s = "aab"
+
+After adding first 'a':
+{a=1}
+
+After adding second 'a':
+{a=2}
+
+After adding 'b':
+{a=2, b=1}
+```
+
+Notice that repeated characters increase their frequency but do not increase the number of distinct characters.
+
+## 5. Shrink the Window
+
+```java
+while (map.size() > k) {
+
+    char c = s.charAt(left);
+
+    map.put(c, map.get(c) - 1);
+
+    if (map.get(c) == 0) {
+        map.remove(c);
+    }
+
+    left++;
+}
+```
+
+**Why do we use while?**
+
+Because we must keep shrinking until the number of distinct characters becomes at most k.
+
+Suppose:
+
+```text
+k = 2
+
+Current window = "abc"
+
+Distinct characters = 3
+```
+
+We remove characters from the left until only 2 distinct characters remain.
+
+Important:
+
+- Decrease the frequency of the leftmost character.
+- If its frequency becomes zero, remove it from the HashMap.
+- Move `left` forward.
+
+`map.size()` tells us the number of distinct characters because each character has only one entry in the map.
+
+## 6. Update Maximum Length
+
+```java
+if (map.size() == k) {
+
+    maxLen = Math.max(maxLen, r - left + 1);
+}
+```
+
+We calculate the current window length:
+
+```java
+r - left + 1
+```
+
+We update `maxLen` only when the window contains exactly k distinct characters.
+
+Why not update when `map.size() < k`?
+
+Because the question specifically asks for exactly k distinct characters.
+
+## 7. Complete Java Code
+
+```java
+import java.util.*;
+
+class Solution {
+
+    public int longestKSubstr(String s, int k) {
+
+        Map<Character, Integer> map = new HashMap<>();
+
+        int left = 0;
+        int maxLen = -1;
+
+        for (int r = 0; r < s.length(); r++) {
+
+            char ch = s.charAt(r);
+
+            map.put(ch, map.getOrDefault(ch, 0) + 1);
+
+            while (map.size() > k) {
+
+                char c = s.charAt(left);
+
+                map.put(c, map.get(c) - 1);
+
+                if (map.get(c) == 0) {
+                    map.remove(c);
+                }
+
+                left++;
+            }
+
+            if (map.size() == k) {
+                maxLen = Math.max(maxLen, r - left + 1);
+            }
+        }
+
+        return maxLen;
+    }
+}
+```
+
+## 8. Dry Run
+
+```text
+s = "aabacbebebe"
+k = 3
+```
+
+| Window | Distinct characters | Valid? |
+|---|---:|---|
+| a | 1 | No |
+| aa | 1 | No |
+| aab | 2 | No |
+| aaba | 2 | No |
+| aabac | 3 | Yes |
+| abacb | 3 | Yes |
+| bacbe | 4 initially | Shrink |
+| acbeb | 4 initially | Shrink |
+| cbebebe | 3 | Yes |
+
+The longest valid substring is:
+
+```text
+"cbebebe"
+
+Length = 7
+```
+
+Output:
+
+```text
+7
+```
+
+## 9. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+- Right pointer traverses the string once.
+- Left pointer also moves forward at most N times.
+- HashMap operations take O(1) average time.
+
+**Space Complexity: O(K)** in terms of the maximum number of distinct characters retained in the valid window, with at most K+1 entries briefly before shrinking.
+
+For lowercase English letters, this is bounded by O(26) = O(1).
+
+## 10. Important Concepts
+
+- `map.size()` gives the number of distinct characters.
+- `map.get(character)` gives its frequency.
+- `map.remove(character)` removes a character when its frequency becomes zero.
+- `while` is used because we may need to shrink multiple times.
+- Update `maxLen` only when `map.size() == k`.
+
+**Remember:** Expand the window, shrink while distinct characters exceed k, and update the answer when distinct characters equal k.
