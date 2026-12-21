@@ -1,0 +1,276 @@
+# 3. Longest Substring Without Repeating Characters
+
+**Difficulty:** Medium  
+**Pattern:** Variable Size Sliding Window + HashMap  
+**Topic:** String
+
+## 1. Understand the Question
+
+Given a string `s`, find the length of the longest substring that contains no duplicate characters.
+
+A substring must be continuous.
+
+For example:
+
+```text
+s = "abcabcbb"
+
+Output = 3
+
+Longest substring = "abc"
+```
+
+Other valid substrings of length 3 include `"bca"` and `"cab"`.
+
+Another example:
+
+```text
+s = "bbbbb"
+
+Output = 1
+
+Longest substring = "b"
+```
+
+## 2. Approach — Sliding Window + HashMap
+
+We use a variable-size sliding window.
+
+The HashMap stores:
+
+```text
+Character → Its latest index
+```
+
+For example:
+
+```text
+a → 0
+b → 1
+c → 2
+```
+
+Whenever we encounter a duplicate character inside the current window, we move the left pointer forward to remove the previous occurrence.
+
+## 3. Initialize HashMap and Variables
+
+```java
+Map<Character, Integer> map = new HashMap<>();
+
+int left = 0;
+int maxLen = 0;
+```
+
+- `map` stores each character's latest index.
+- `left` represents the starting index.
+- `maxLen` stores the longest valid substring length.
+
+## 4. Traverse the String
+
+```java
+for (int right = 0; right < s.length(); right++) {
+
+    char ch = s.charAt(right);
+}
+```
+
+The right pointer moves forward and adds characters to our window.
+
+## 5. Check for Duplicate Characters
+
+```java
+if (map.containsKey(ch)) {
+
+    left = Math.max(left, map.get(ch) + 1);
+}
+```
+
+This is the most important part of the solution.
+
+Suppose:
+
+```text
+s = "abba"
+```
+
+We encounter:
+
+```text
+Index:  0  1  2  3
+Char:   a  b  b  a
+```
+
+At index 2, we encounter another `b`.
+
+The previous `b` was at index 1.
+
+Therefore, we need to move left to index 2.
+
+```java
+map.get(ch) + 1
+```
+
+Means:
+
+Previous occurrence index + 1.
+
+### Why do we use Math.max()?
+
+Consider:
+
+```text
+s = "abba"
+```
+
+After processing the second `b`:
+
+```text
+left = 2
+```
+
+Now we encounter another `a` at index 3.
+
+The previous `a` was at index 0.
+
+If we simply write:
+
+```java
+left = map.get(ch) + 1;
+```
+
+Then left becomes 1, which is incorrect because it moves backwards.
+
+Instead:
+
+```java
+left = Math.max(left, map.get(ch) + 1);
+```
+
+This ensures that `left` never moves backwards.
+
+## 6. Update the Latest Index
+
+```java
+map.put(ch, right);
+```
+
+We store the current character's latest index.
+
+For example:
+
+```text
+a → 0
+b → 1
+```
+
+If we encounter `b` again at index 2:
+
+```text
+b → 2
+```
+
+The old index is replaced by the new one.
+
+## 7. Calculate Maximum Length
+
+```java
+maxLen = Math.max(maxLen, right - left + 1);
+```
+
+The current window length is:
+
+```java
+right - left + 1
+```
+
+We update the maximum length whenever we find a larger valid substring.
+
+## 8. Complete Java Code
+
+```java
+import java.util.*;
+
+class Solution {
+
+    public int lengthOfLongestSubstring(String s) {
+
+        Map<Character, Integer> map = new HashMap<>();
+
+        int left = 0;
+        int maxLen = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+
+            char ch = s.charAt(right);
+
+            if (map.containsKey(ch)) {
+                left = Math.max(left, map.get(ch) + 1);
+            }
+
+            map.put(ch, right);
+
+            maxLen = Math.max(maxLen, right - left + 1);
+        }
+
+        return maxLen;
+    }
+}
+```
+
+## 9. Dry Run
+
+```text
+s = "abcabcbb"
+```
+
+| Right | Character | Left | Current window | Max length |
+|---:|---|---:|---|---:|
+| 0 | a | 0 | a | 1 |
+| 1 | b | 0 | ab | 2 |
+| 2 | c | 0 | abc | 3 |
+| 3 | a | 1 | bca | 3 |
+| 4 | b | 2 | cab | 3 |
+| 5 | c | 3 | abc | 3 |
+| 6 | b | 5 | cb | 3 |
+| 7 | b | 7 | b | 3 |
+
+Output:
+
+```text
+3
+```
+
+## 10. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+- Right pointer traverses the string once.
+- HashMap lookup and insertion take O(1) average time.
+- Left pointer only moves forward.
+
+**Space Complexity: O(min(N, Σ))**
+
+Where Σ is the number of possible characters.
+
+The HashMap stores the latest index of each distinct character.
+
+## 11. Important Concepts
+
+### Why do we store the index instead of frequency?
+
+Because we need to know exactly where the previous occurrence was so that we can move the left pointer past it.
+
+### Why do we use Math.max()?
+
+To prevent the left pointer from moving backwards when a duplicate character's previous occurrence is already outside the current window.
+
+### Difference between this and Longest Substring with K Uniques
+
+| K Uniques | Without Repeating |
+|---|---|
+| Find exactly K distinct characters | Find no duplicate characters |
+| HashMap stores frequency | HashMap stores latest index |
+| Shrink when map.size() > k | Move left past duplicate |
+| Update when map.size() == k | Update after every valid window |
+
+**Remember:** Store the latest index of each character. When a duplicate occurs, move left to one position after its previous occurrence.
