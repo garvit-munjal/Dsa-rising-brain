@@ -1,0 +1,278 @@
+# 150. Evaluate Reverse Polish Notation
+
+**Difficulty:** Medium  
+**Pattern:** Stack  
+**Topic:** Array + Stack + Math
+
+## 1. Understand the Question
+
+You are given an array of strings `tokens` representing a mathematical expression in **Reverse Polish Notation (RPN)**.
+
+You need to evaluate the expression and return its final answer.
+
+In RPN, the operator comes after its operands.
+
+For example:
+
+```text
+Normal expression: (2 + 1) * 3
+
+RPN expression: ["2", "1", "+", "3", "*"]
+
+Output: 9
+```
+
+Other examples:
+
+```text
+["4", "13", "5", "/", "+"]
+
+13 / 5 = 2
+4 + 2 = 6
+
+Output: 6
+```
+
+## 2. Approach — Stack
+
+We use a stack to evaluate the expression.
+
+**Main logic:**
+
+1. Traverse every token in the array.
+2. If the token is a number, convert it into an integer and push it into the stack.
+3. If the token is an operator, pop the top two numbers.
+4. Perform the required mathematical operation.
+5. Push the result back into the stack.
+6. After processing all tokens, return the top element using `peek()`.
+
+**Important:** The first popped number is `b`, and the second popped number is `a`.
+
+```java
+int b = st.pop();
+int a = st.pop();
+```
+
+So the operations must be:
+
+- Addition: `a + b`
+- Subtraction: `a - b`
+- Multiplication: `a * b`
+- Division: `a / b`
+
+This order is especially important for subtraction and division.
+
+## 3. Java Code Explanation
+
+### Initialize Stack
+
+```java
+Stack<Integer> st = new Stack<>();
+```
+
+Stores numbers and intermediate results.
+
+### Traverse Tokens
+
+```java
+for (String t : tokens) {
+```
+
+Processes each string from the array.
+
+### Check for Operators
+
+```java
+if (t.equals("+") ||
+    t.equals("-") ||
+    t.equals("*") ||
+    t.equals("/")) {
+```
+
+Checks whether the current token is an operator.
+
+### Pop Two Numbers
+
+```java
+int b = st.pop();
+int a = st.pop();
+```
+
+Removes the top two numbers to perform the operation.
+
+### Perform the Operation
+
+```java
+if (t.equals("+")) {
+    st.push(a + b);
+}
+
+else if (t.equals("-")) {
+    st.push(a - b);
+}
+
+else if (t.equals("*")) {
+    st.push(a * b);
+}
+
+else {
+    st.push(a / b);
+}
+```
+
+Calculate the result and push it back into the stack.
+
+### If the Token Is a Number
+
+```java
+else {
+    st.push(Integer.parseInt(t));
+}
+```
+
+`Integer.parseInt(t)` converts the String into an integer.
+
+For example:
+
+```java
+Integer.parseInt("13") = 13;
+```
+
+### Return Answer
+
+```java
+return st.peek();
+```
+
+After all tokens are processed, only the final result remains in the stack.
+
+## 4. Complete Java Code
+
+```java
+import java.util.*;
+
+class Solution {
+
+    public int evalRPN(String[] tokens) {
+
+        Stack<Integer> st = new Stack<>();
+
+        for (String t : tokens) {
+
+            if (t.equals("+") ||
+                t.equals("-") ||
+                t.equals("*") ||
+                t.equals("/")) {
+
+                int b = st.pop();
+                int a = st.pop();
+
+                if (t.equals("+")) {
+                    st.push(a + b);
+                }
+
+                else if (t.equals("-")) {
+                    st.push(a - b);
+                }
+
+                else if (t.equals("*")) {
+                    st.push(a * b);
+                }
+
+                else {
+                    st.push(a / b);
+                }
+
+            } else {
+
+                st.push(Integer.parseInt(t));
+
+            }
+        }
+
+        return st.peek();
+    }
+}
+```
+
+## 5. Complete Dry Run
+
+**Input:**
+
+```text
+tokens = ["2", "1", "+", "3", "*"]
+```
+
+Initially:
+
+```text
+Stack = []
+```
+
+| Token | Action | Stack |
+|---|---|---|
+| `"2"` | Push 2 | `[2]` |
+| `"1"` | Push 1 | `[2, 1]` |
+| `"+"` | Pop 1 and 2, calculate 2 + 1 = 3 | `[3]` |
+| `"3"` | Push 3 | `[3, 3]` |
+| `"*"` | Pop 3 and 3, calculate 3 × 3 = 9 | `[9]` |
+
+Now all tokens are processed.
+
+```text
+return st.peek();
+
+Answer = 9
+```
+
+## 6. Important Dry Run — Subtraction and Division
+
+**Input:**
+
+```text
+tokens = ["10", "6", "2", "/", "-"]
+```
+
+| Token | Action | Stack |
+|---|---|---|
+| `"10"` | Push 10 | `[10]` |
+| `"6"` | Push 6 | `[10, 6]` |
+| `"2"` | Push 2 | `[10, 6, 2]` |
+| `"/"` | 6 / 2 = 3 | `[10, 3]` |
+| `"-"` | 10 - 3 = 7 | `[7]` |
+
+**Output: 7**
+
+Remember that for division and subtraction, operand order matters.
+
+## 7. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+- We traverse the tokens array once.
+- Every token is processed once.
+- Each stack operation takes O(1) time.
+
+**Space Complexity: O(N)**
+
+In the worst case, the stack can contain O(N) elements.
+
+## 8. Important Concepts to Remember
+
+| Situation | Action |
+|---|---|
+| Number encountered | Convert and push |
+| Operator encountered | Pop two numbers |
+| Addition | Push `a + b` |
+| Subtraction | Push `a - b` |
+| Multiplication | Push `a * b` |
+| Division | Push `a / b` |
+| End of traversal | Return `st.peek()` |
+
+**Main trick to remember:**
+
+Number → Push.
+
+Operator → Pop two, calculate, push result.
+
+Finally → Return the top of the stack.
