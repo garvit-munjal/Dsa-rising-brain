@@ -1,0 +1,536 @@
+# 227. Basic Calculator II
+
+**Difficulty:** Medium  
+**Pattern:** Stack  
+**Topic:** String + Stack + Math
+
+## 1. Understand the Question
+
+You are given a string `s` representing a mathematical expression.
+
+You need to calculate its final result.
+
+The expression can contain:
+
+- Numbers (0–9)
+- Addition `+`
+- Subtraction `-`
+- Multiplication `*`
+- Division `/`
+- Spaces
+
+**Important:** Multiplication and division have higher priority than addition and subtraction.
+
+Division should truncate towards zero.
+
+### Example 1
+
+```text
+Input:  s = "3+2*2"
+
+Output: 7
+```
+
+Explanation:
+
+Multiplication happens first:
+
+```text
+3 + (2 * 2)
+
+3 + 4 = 7
+```
+
+### Example 2
+
+```text
+Input:  s = "3/2"
+
+Output: 1
+```
+
+Because integer division truncates the decimal part.
+
+### Example 3
+
+```text
+Input:  s = "3+5 / 2"
+
+Output: 5
+```
+
+Division first:
+
+```text
+3 + (5 / 2)
+
+3 + 2 = 5
+```
+
+## 2. Understand the Approach — Stack
+
+The main challenge is operator precedence.
+
+For example:
+
+```text
+3 + 2 * 2
+```
+
+We cannot simply calculate from left to right because multiplication has higher priority.
+
+We use a stack to handle this.
+
+**Main idea:**
+
+- For `+`, push the current number.
+- For `-`, push the negative of the current number.
+- For `*`, pop the previous number, multiply it with the current number, and push the result.
+- For `/`, pop the previous number, divide it by the current number, and push the result.
+
+At the end, add all numbers present in the stack.
+
+### Why does this approach work?
+
+Consider:
+
+```text
+3 + 2 * 2
+```
+
+We process the expression:
+
+1. Push 3.
+2. Push 2.
+3. When we encounter `*`, pop 2 and multiply it by the next number 2.
+4. Push 4.
+5. Finally, add the stack values.
+
+```text
+Stack = [3, 4]
+
+Answer = 3 + 4 = 7
+```
+
+Multiplication is handled immediately, so we don't need to worry about its priority later.
+
+## 3. Initialize Variables
+
+```java
+Stack<Integer> stack = new Stack<>();
+
+int num = 0;
+
+char op = '+';
+```
+
+Understand each variable:
+
+- `stack` stores numbers with their signs.
+- `num` builds the current number.
+- `op` stores the previous operator.
+
+Why is `op` initially `+`?
+
+Because the first number should be treated as a positive number.
+
+## 4. Traverse the String
+
+```java
+for (int i = 0; i <= s.length(); i++) {
+
+    char ch = (i == s.length()) ? '+' : s.charAt(i);
+}
+```
+
+We traverse the entire string.
+
+Why do we use `i <= s.length()` instead of `i < s.length()`?
+
+Because we go one extra step after the last character.
+
+At that position, we artificially insert `+`.
+
+This forces the last number to be processed.
+
+For example:
+
+```text
+s = "3+2*2"
+```
+
+The loop processes the characters:
+
+```text
+3  +  2  *  2  +
+```
+
+The last `+` is artificial. It is not part of the original expression.
+
+## 5. Build the Number
+
+```java
+if (Character.isDigit(ch)) {
+
+    num = num * 10 + (ch - '0');
+
+}
+```
+
+This condition checks whether the current character is a digit.
+
+Why do we use:
+
+```java
+num = num * 10 + (ch - '0');
+```
+
+Because a number can contain multiple digits.
+
+For example, consider:
+
+```text
+s = "123"
+```
+
+Step by step:
+
+| Character | Calculation | num |
+|---|---|---:|
+| 1 | 0 × 10 + 1 | 1 |
+| 2 | 1 × 10 + 2 | 12 |
+| 3 | 12 × 10 + 3 | 123 |
+
+**What does `ch - '0'` mean?**
+
+It converts a digit character into its integer value.
+
+For example:
+
+```java
+'5' - '0' = 5
+```
+
+## 6. Process the Operator
+
+```java
+else if (ch != ' ') {
+```
+
+This condition means:
+
+If the current character is not a digit and not a space, it must be an operator.
+
+Now we process the previous operator stored in `op`.
+
+### Case 1: Addition (+)
+
+```java
+if (op == '+') {
+    stack.push(num);
+}
+```
+
+If the previous operator was `+`, push the current number as positive.
+
+Example:
+
+```text
+3 + 2
+
+Stack = [3, 2]
+```
+
+### Case 2: Subtraction (-)
+
+```java
+else if (op == '-') {
+    stack.push(-num);
+}
+```
+
+If the previous operator was `-`, push the current number as negative.
+
+Example:
+
+```text
+3 - 2
+
+Stack = [3, -2]
+```
+
+Why push a negative number?
+
+Because at the end, we simply add everything in the stack.
+
+```text
+3 + (-2) = 1
+```
+
+### Case 3: Multiplication (*)
+
+```java
+else if (op == '*') {
+    stack.push(stack.pop() * num);
+}
+```
+
+This is important.
+
+First:
+
+```java
+stack.pop()
+```
+
+Removes the previous number from the stack.
+
+Then we multiply it by the current number.
+
+Example:
+
+```text
+3 + 2 * 4
+```
+
+Before multiplication:
+
+```text
+Stack = [3, 2]
+num = 4
+```
+
+Now:
+
+```java
+stack.pop() * num
+```
+
+Means:
+
+```text
+2 * 4 = 8
+```
+
+Push 8 back into the stack.
+
+```text
+Stack = [3, 8]
+```
+
+This is how we handle multiplication immediately.
+
+### Case 4: Division (/)
+
+```java
+else if (op == '/') {
+    stack.push(stack.pop() / num);
+}
+```
+
+Same logic as multiplication, but we divide.
+
+Example:
+
+```text
+10 / 2
+```
+
+Before division:
+
+```text
+Stack = [10]
+num = 2
+```
+
+Perform:
+
+```text
+10 / 2 = 5
+```
+
+Push 5 back.
+
+```text
+Stack = [5]
+```
+
+Java integer division automatically truncates towards zero.
+
+For example:
+
+```java
+-7 / 2 = -3
+```
+
+## 7. Update the Operator and Reset Number
+
+```java
+op = ch;
+
+num = 0;
+```
+
+After processing the previous operator, we update the operator to the current one.
+
+Why?
+
+Because the current operator will be used when the next number is completed.
+
+We also reset `num` to zero because we need to build the next number.
+
+## 8. Add All Stack Values
+
+After processing the complete expression:
+
+```java
+int ans = 0;
+
+while (!stack.isEmpty()) {
+    ans += stack.pop();
+}
+
+return ans;
+```
+
+Why do we add everything?
+
+Because addition and subtraction have already been represented using positive and negative numbers.
+
+Multiplication and division have already been calculated.
+
+Therefore, only addition remains.
+
+## 9. Complete Java Code
+
+```java
+import java.util.*;
+
+class Solution {
+
+    public int calculate(String s) {
+
+        Stack<Integer> stack = new Stack<>();
+
+        int num = 0;
+        char op = '+';
+
+        for (int i = 0; i <= s.length(); i++) {
+
+            char ch = (i == s.length()) ? '+' : s.charAt(i);
+
+            if (Character.isDigit(ch)) {
+
+                num = num * 10 + (ch - '0');
+
+            } else if (ch != ' ') {
+
+                if (op == '+') {
+                    stack.push(num);
+                }
+
+                else if (op == '-') {
+                    stack.push(-num);
+                }
+
+                else if (op == '*') {
+                    stack.push(stack.pop() * num);
+                }
+
+                else if (op == '/') {
+                    stack.push(stack.pop() / num);
+                }
+
+                op = ch;
+
+                num = 0;
+            }
+        }
+
+        int ans = 0;
+
+        while (!stack.isEmpty()) {
+            ans += stack.pop();
+        }
+
+        return ans;
+    }
+}
+```
+
+## 10. Complete Dry Run
+
+```text
+s = "3+2*2"
+```
+
+Initially:
+
+```text
+Stack = []
+num = 0
+op = '+'
+```
+
+| Character | What happens | Stack | num | op |
+|---|---|---|---:|---|
+| 3 | Build number | [] | 3 | + |
+| + | Previous op is +, push 3 | [3] | 0 | + |
+| 2 | Build number | [3] | 2 | + |
+| * | Previous op is +, push 2 | [3, 2] | 0 | * |
+| 2 | Build number | [3, 2] | 2 | * |
+| + | Previous op is *, calculate 2 × 2 | [3, 4] | 0 | + |
+
+The final artificial `+` makes the last number get processed.
+
+Now:
+
+```text
+Stack = [3, 4]
+```
+
+Add all elements:
+
+```text
+ans = 3 + 4
+
+ans = 7
+```
+
+Final output:
+
+```text
+7
+```
+
+## 11. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+We traverse the string once.
+
+At the end, we traverse the stack to calculate the answer.
+
+Both operations are linear, so total time complexity is O(N).
+
+**Space Complexity: O(N)**
+
+In the worst case, the stack can contain O(N) numbers.
+
+## 12. Important Concepts to Remember
+
+| Operator | What we do |
+|---|---|
+| `+` | Push positive number |
+| `-` | Push negative number |
+| `*` | Pop, multiply, push result |
+| `/` | Pop, divide, push result |
+
+- `num` builds multi-digit numbers.
+- `op` remembers the previous operator.
+- Spaces are ignored.
+- An extra artificial `+` processes the last number.
+- Java integer division truncates towards zero.
+- Finally, add everything in the stack.
+
+**The main trick:** Handle multiplication and division immediately, while storing addition and subtraction as positive and negative numbers. Then simply add the stack at the end.
