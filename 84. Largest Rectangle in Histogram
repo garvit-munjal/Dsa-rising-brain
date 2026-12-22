@@ -1,0 +1,274 @@
+# 84. Largest Rectangle in Histogram
+
+**Difficulty:** Hard  
+**Pattern:** Monotonic Stack  
+**Topic:** Array + Stack
+
+## 1. Understand the Question
+
+Given an array `heights`, where each element represents the height of a histogram bar, find the area of the largest rectangle that can be formed.
+
+Every bar has width 1.
+
+**Example:**
+
+```text
+Input: heights = [2,1,5,6,2,3]
+
+Output: 10
+```
+
+The largest rectangle uses the bars with heights 5 and 6.
+
+The rectangle has:
+
+```text
+Height = 5
+Width  = 2
+
+Area = 5 × 2 = 10
+```
+
+## 2. Understand the Main Concept
+
+The important formula is:
+
+```java
+Area = Height × Width;
+```
+
+The challenge is finding the maximum width for each bar while ensuring that the rectangle's height does not exceed that bar's height.
+
+For each bar, we need to find:
+
+- The nearest smaller bar on the left.
+- The nearest smaller bar on the right.
+
+These smaller bars determine the boundaries of the rectangle.
+
+For a bar at index `i`:
+
+```text
+Width = Right Smaller Index - Left Smaller Index - 1
+```
+
+If a smaller bar does not exist on one side, we use the boundary of the array.
+
+## 3. Why Do We Use a Stack?
+
+We use a stack to efficiently find the boundaries of rectangles.
+
+The stack stores **indices**, not heights.
+
+We traverse from left to right and maintain increasing bar heights in the stack.
+
+Whenever the current height is smaller than the height at the stack's top index, we can calculate the rectangle for that popped bar.
+
+## 4. Initialize Variables
+
+```java
+int n = heights.length;
+
+int maxArea = 0;
+
+Stack<Integer> stack = new Stack<>();
+```
+
+- `n` stores the number of bars.
+- `maxArea` stores the largest rectangle area.
+- `stack` stores the indices of bars.
+
+## 5. Why Do We Use i <= n?
+
+```java
+for (int i = 0; i <= n; i++) {
+
+    int h = (i == n) ? 0 : heights[i];
+}
+```
+
+Normally, we traverse from index 0 to n-1.
+
+Here, we go one extra step.
+
+When `i == n`, we temporarily consider the current height as zero.
+
+This is called a **sentinel**.
+
+Why?
+
+Because it forces the remaining bars in the stack to be processed, allowing us to calculate their rectangle areas.
+
+Without this extra iteration, some bars might never get popped.
+
+## 6. Pop When the Current Height Is Smaller
+
+```java
+while (!stack.isEmpty() && h < heights[stack.peek()]) {
+
+    int height = heights[stack.pop()];
+
+    int width = stack.isEmpty()
+                ? i
+                : i - stack.peek() - 1;
+
+    int area = height * width;
+
+    maxArea = Math.max(maxArea, area);
+}
+```
+
+This is the most important part.
+
+### Step 1: Get the height
+
+```java
+int height = heights[stack.pop()];
+```
+
+We pop an index and use it to get the height of that bar.
+
+### Step 2: Calculate width
+
+```java
+int width = stack.isEmpty()
+            ? i
+            : i - stack.peek() - 1;
+```
+
+There are two cases.
+
+**Case 1: Stack becomes empty**
+
+```text
+width = i
+```
+
+This means there is no smaller bar on the left.
+
+The rectangle can extend from index 0 to i-1.
+
+**Case 2: Stack is not empty**
+
+```text
+width = i - stack.peek() - 1
+```
+
+The new stack top represents the nearest smaller bar on the left.
+
+The current index `i` represents the right boundary.
+
+We subtract 1 because neither smaller boundary bar belongs to the rectangle.
+
+### Step 3: Calculate area
+
+```java
+int area = height * width;
+```
+
+### Step 4: Update maximum area
+
+```java
+maxArea = Math.max(maxArea, area);
+```
+
+Keep the largest area found so far.
+
+## 7. Push the Current Index
+
+```java
+stack.push(i);
+```
+
+After calculating the areas, push the current index onto the stack.
+
+It might become a boundary for a future rectangle.
+
+## 8. Complete Java Code
+
+```java
+import java.util.*;
+
+class Solution {
+
+    public int largestRectangleArea(int[] heights) {
+
+        int n = heights.length;
+
+        int maxArea = 0;
+
+        Stack<Integer> stack = new Stack<>();
+
+        for (int i = 0; i <= n; i++) {
+
+            int h = (i == n) ? 0 : heights[i];
+
+            while (!stack.isEmpty() &&
+                   h < heights[stack.peek()]) {
+
+                int height = heights[stack.pop()];
+
+                int width = stack.isEmpty()
+                            ? i
+                            : i - stack.peek() - 1;
+
+                int area = height * width;
+
+                maxArea = Math.max(maxArea, area);
+            }
+
+            stack.push(i);
+        }
+
+        return maxArea;
+    }
+}
+```
+
+## 9. Dry Run
+
+```text
+heights = [2,1,5,6,2,3]
+```
+
+| i | Current height | Action | Maximum area |
+|---:|---:|---|---:|
+| 0 | 2 | Push index 0 | 0 |
+| 1 | 1 | Pop 2, area = 2 | 2 |
+| 2 | 5 | Push index 2 | 2 |
+| 3 | 6 | Push index 3 | 2 |
+| 4 | 2 | Pop 6, area = 6 | 6 |
+| 4 | 2 | Pop 5, area = 10 | 10 |
+| 5 | 3 | Push index 5 | 10 |
+| 6 | 0 | Pop 3, area = 3 | 10 |
+| 6 | 0 | Pop 2, area = 8 | 10 |
+| 6 | 0 | Pop 1, area = 6 | 10 |
+
+Final answer:
+
+```text
+10
+```
+
+## 10. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+Every index is pushed once and popped at most once.
+
+Even though we have a while loop inside a for loop, total stack operations are linear.
+
+**Space Complexity: O(N)**
+
+In the worst case, the stack can contain all N indices.
+
+## 11. Important Concepts
+
+- Stack stores indices, not heights.
+- The current smaller height tells us when to calculate a rectangle.
+- The popped bar's height becomes the rectangle height.
+- The remaining stack top gives the left smaller boundary.
+- Current index gives the right smaller boundary.
+- The extra zero-height iteration helps process remaining bars.
+
+**Remember:** When a smaller bar arrives, pop the taller bar and calculate its maximum possible rectangle.
