@@ -1,0 +1,655 @@
+# 844. Backspace String Compare
+
+**Difficulty:** Easy  
+**Pattern:** Two Pointers  
+**Topic:** String
+
+## 1. Understand the Question
+
+You are given two strings `s` and `t`.
+
+You need to check whether both strings become equal after applying all backspace operations.
+
+In this question:
+
+```text
+'#' means backspace
+```
+
+Backspace removes the previous character.
+
+### Example 1
+
+```text
+Input:
+s = "ab#c"
+t = "ad#c"
+
+Output: true
+```
+
+Let's understand:
+
+For `s = "ab#c"`:
+
+- `a` → type a
+- `b` → type b
+- `#` → remove b
+- `c` → type c
+
+Final string:
+
+```text
+"ac"
+```
+
+For `t = "ad#c"`:
+
+- `a` → type a
+- `d` → type d
+- `#` → remove d
+- `c` → type c
+
+Final string:
+
+```text
+"ac"
+```
+
+Both strings become `"ac"`.
+
+Therefore, return `true`.
+
+### Example 2
+
+```text
+Input:
+s = "ab##"
+t = "c#d#"
+
+Output: true
+```
+
+Both strings become empty.
+
+```text
+s = ""
+t = ""
+```
+
+Therefore, return `true`.
+
+### Example 3
+
+```text
+Input:
+s = "a#c"
+t = "b"
+
+Output: false
+```
+
+After applying backspaces:
+
+```text
+s = "c"
+t = "b"
+```
+
+They are different, so return `false`.
+
+## 2. Approach — Two Pointers (Optimized)
+
+We can solve this problem using two pointers without creating new strings or using a stack.
+
+**Main idea:**
+
+Instead of processing the strings from left to right, we process them from right to left.
+
+Why?
+
+Because when we encounter `#`, it deletes the character immediately before it.
+
+By traversing backwards, we can skip deleted characters and directly find the characters that remain.
+
+We use four variables:
+
+```java
+int i = s.length() - 1;
+int j = t.length() - 1;
+
+int skipS = 0;
+int skipT = 0;
+```
+
+Understand each variable:
+
+- `i`: Points to the current character in string `s`.
+- `j`: Points to the current character in string `t`.
+- `skipS`: Counts how many characters must be skipped in string `s`.
+- `skipT`: Counts how many characters must be skipped in string `t`.
+
+Why start from the last index?
+
+Because we want to process the strings backwards.
+
+For example:
+
+```text
+s = "ab#c"
+
+Index:  0  1  2  3
+        a  b  #  c
+```
+
+Initially:
+
+```text
+i = 3
+```
+
+We start from `c` and move towards the beginning.
+
+## 3. Initialize Pointers and Skip Counters
+
+```java
+int i = s.length() - 1;
+int j = t.length() - 1;
+
+int skipS = 0;
+int skipT = 0;
+```
+
+Both pointers start at the last character.
+
+Both skip counters start at zero because initially, no characters need to be skipped.
+
+## 4. Traverse Both Strings
+
+```java
+while (i >= 0 || j >= 0) {
+```
+
+We continue as long as at least one string still has characters to process.
+
+Notice the `||` operator.
+
+It means OR.
+
+Even if one string finishes, we must still check the other string.
+
+## 5. Process String s
+
+```java
+while (i >= 0) {
+
+    if (s.charAt(i) == '#') {
+        skipS++;
+        i--;
+    }
+
+    else if (skipS > 0) {
+        skipS--;
+        i--;
+    }
+
+    else {
+        break;
+    }
+}
+```
+
+This is the most important part of the approach.
+
+We process the current character of `s` from right to left.
+
+There are three cases.
+
+### Case 1: Current character is #
+
+```java
+if (s.charAt(i) == '#') {
+    skipS++;
+    i--;
+}
+```
+
+If we encounter `#`, it means one previous character must be deleted.
+
+So we increase `skipS`.
+
+Example:
+
+```text
+s = "ab#c"
+```
+
+Starting from the right:
+
+```text
+c → #
+```
+
+When we reach `#`:
+
+```text
+skipS = 1
+```
+
+Now we move one position left.
+
+### Case 2: We have characters to skip
+
+```java
+else if (skipS > 0) {
+    skipS--;
+    i--;
+}
+```
+
+If `skipS` is greater than zero, it means the current character must be deleted.
+
+So we:
+
+1. Decrease `skipS`.
+2. Move the pointer left.
+
+Example:
+
+```text
+s = "ab#c"
+```
+
+We encountered `#`, so:
+
+```text
+skipS = 1
+```
+
+Now we reach `b`.
+
+Since `skipS > 0`, we skip `b`.
+
+```text
+skipS = 0
+```
+
+Now `b` is ignored because it was deleted by `#`.
+
+### Case 3: Current character is valid
+
+```java
+else {
+    break;
+}
+```
+
+If the current character is not `#` and there are no characters to skip, it is a valid character.
+
+We stop the inner loop.
+
+Why?
+
+Because we have found the next character that actually remains in the final string.
+
+We will compare it with the valid character from string `t`.
+
+## 6. Process String t
+
+We perform exactly the same logic for string `t`.
+
+```java
+while (j >= 0) {
+
+    if (t.charAt(j) == '#') {
+        skipT++;
+        j--;
+    }
+
+    else if (skipT > 0) {
+        skipT--;
+        j--;
+    }
+
+    else {
+        break;
+    }
+}
+```
+
+The only difference is that we use:
+
+- `j` instead of `i`.
+- `skipT` instead of `skipS`.
+- `t.charAt(j)` instead of `s.charAt(i)`.
+
+This finds the next valid character in string `t`.
+
+## 7. Compare Both Characters
+
+After processing both strings, we have reached the next characters that will actually remain.
+
+```java
+if (i >= 0 && j >= 0) {
+
+    if (s.charAt(i) != t.charAt(j)) {
+        return false;
+    }
+
+}
+```
+
+First, check whether both pointers are valid.
+
+If both are valid, compare their characters.
+
+If they are different, return `false` immediately.
+
+Why?
+
+Because the final strings cannot be equal if even one corresponding character is different.
+
+### What if one string finishes before the other?
+
+```java
+else {
+
+    if (i >= 0 || j >= 0) {
+        return false;
+    }
+
+}
+```
+
+If one string still has a valid character but the other string has finished, they cannot be equal.
+
+For example:
+
+```text
+s = "c"
+t = ""
+```
+
+One string has a character, while the other is empty.
+
+Therefore, return `false`.
+
+## 8. Move Both Pointers
+
+```java
+i--;
+j--;
+```
+
+If both valid characters are equal, we move both pointers one position left.
+
+Now we search for the next valid characters.
+
+We repeat this until both strings are completely processed.
+
+If no mismatch is found, return `true`.
+
+## 9. Complete Java Code
+
+```java
+class Solution {
+
+    public boolean backspaceCompare(String s, String t) {
+
+        int i = s.length() - 1;
+        int j = t.length() - 1;
+
+        int skipS = 0, skipT = 0;
+
+        while (i >= 0 || j >= 0) {
+
+            while (i >= 0) {
+
+                if (s.charAt(i) == '#') {
+                    skipS++;
+                    i--;
+                }
+
+                else if (skipS > 0) {
+                    skipS--;
+                    i--;
+                }
+
+                else {
+                    break;
+                }
+            }
+
+            while (j >= 0) {
+
+                if (t.charAt(j) == '#') {
+                    skipT++;
+                    j--;
+                }
+
+                else if (skipT > 0) {
+                    skipT--;
+                    j--;
+                }
+
+                else {
+                    break;
+                }
+            }
+
+            if (i >= 0 && j >= 0) {
+
+                if (s.charAt(i) != t.charAt(j)) {
+                    return false;
+                }
+
+            }
+
+            else {
+
+                if (i >= 0 || j >= 0) {
+                    return false;
+                }
+
+            }
+
+            i--;
+            j--;
+        }
+
+        return true;
+    }
+}
+```
+
+## 10. Complete Dry Run
+
+Let's take:
+
+```text
+s = "ab#c"
+t = "ad#c"
+```
+
+Initially:
+
+```text
+i = 3
+j = 3
+
+skipS = 0
+skipT = 0
+```
+
+### First iteration
+
+Both pointers point to `c`.
+
+```text
+s.charAt(3) = 'c'
+t.charAt(3) = 'c'
+```
+
+Neither character is `#`.
+
+Both skip counters are zero.
+
+So both inner loops stop.
+
+Compare:
+
+```text
+'c' == 'c'
+```
+
+They match.
+
+Move both pointers:
+
+```text
+i = 2
+j = 2
+```
+
+### Second iteration
+
+Now both pointers point to `#`.
+
+For string `s`:
+
+```text
+s.charAt(2) = '#'
+```
+
+Execute:
+
+```java
+skipS++;
+i--;
+```
+
+Now:
+
+```text
+skipS = 1
+i = 1
+```
+
+For string `t`:
+
+```text
+t.charAt(2) = '#'
+```
+
+Execute:
+
+```java
+skipT++;
+j--;
+```
+
+Now:
+
+```text
+skipT = 1
+j = 1
+```
+
+### Third iteration
+
+Now both pointers point to different characters:
+
+```text
+s = a b # c
+      ↑
+
+t = a d # c
+      ↑
+```
+
+For string `s`:
+
+```text
+s.charAt(1) = 'b'
+skipS = 1
+```
+
+Since `skipS > 0`, we skip `b`.
+
+```text
+skipS = 0
+i = 0
+```
+
+For string `t`:
+
+```text
+t.charAt(1) = 'd'
+skipT = 1
+```
+
+Since `skipT > 0`, we skip `d`.
+
+```text
+skipT = 0
+j = 0
+```
+
+Now both pointers point to `a`.
+
+```text
+s.charAt(0) = 'a'
+t.charAt(0) = 'a'
+```
+
+They match.
+
+Move both pointers:
+
+```text
+i = -1
+j = -1
+```
+
+Both strings are completely processed.
+
+No mismatch was found.
+
+**Final output: true**
+
+## 11. Complexity Analysis
+
+**Time Complexity: O(N + M)**
+
+- We traverse string `s` backwards.
+- We traverse string `t` backwards.
+- Every character is processed at most once.
+
+Where N is the length of `s` and M is the length of `t`.
+
+**Space Complexity: O(1)**
+
+We only use four integer variables.
+
+We do not create another string, array or stack.
+
+## 12. Important Concepts to Remember
+
+| Variable | Purpose |
+|---|---|
+| `i` | Pointer for string s |
+| `j` | Pointer for string t |
+| `skipS` | Characters to skip in s |
+| `skipT` | Characters to skip in t |
+
+**Main logic:**
+
+1. Start from the end of both strings.
+2. Whenever you see `#`, increase the skip counter.
+3. Whenever the skip counter is greater than zero, skip the current character and decrease the counter.
+4. Stop when you find a valid character.
+5. Compare valid characters from both strings.
+6. If they differ, return `false`.
+7. If all characters match and both strings finish together, return `true`.
+
+**Important interview point:** This solution uses O(1) auxiliary space, unlike the stack approach, which requires O(N + M) space.
