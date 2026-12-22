@@ -1,0 +1,444 @@
+# 1047. Remove All Adjacent Duplicates in String
+
+**Difficulty:** Easy  
+**Pattern:** Stack  
+**Topic:** String + StringBuilder
+
+## 1. Understand the Question
+
+You are given a string `s` consisting of lowercase English letters.
+
+You need to remove all **adjacent duplicate characters** repeatedly until no more duplicates are left.
+
+What does adjacent mean?
+
+Adjacent means two characters are next to each other.
+
+For example:
+
+```text
+"aa" → adjacent duplicates
+"bb" → adjacent duplicates
+"ab" → not duplicates
+```
+
+Whenever two adjacent characters are equal, remove both.
+
+### Example 1
+
+```text
+Input:  s = "abbaca"
+
+Output: "ca"
+```
+
+Let's understand:
+
+Initially:
+
+```text
+abbaca
+```
+
+We have two adjacent `b` characters:
+
+```text
+a bb aca
+```
+
+Remove both `b` characters:
+
+```text
+aaca
+```
+
+Now we have two adjacent `a` characters:
+
+```text
+aa ca
+```
+
+Remove both `a` characters:
+
+```text
+ca
+```
+
+Final answer:
+
+```text
+"ca"
+```
+
+### Example 2
+
+```text
+Input:  s = "azxxzy"
+
+Output: "ay"
+```
+
+Step 1: Remove adjacent `xx`.
+
+```text
+azxxzy → azzy
+```
+
+Step 2: Now `zz` becomes adjacent.
+
+```text
+azzy → ay
+```
+
+Final answer:
+
+```text
+"ay"
+```
+
+**Important:** Removing duplicates can create new adjacent duplicates. That's why we need to keep checking.
+
+## 2. Approach — StringBuilder as a Stack
+
+We can solve this problem using a `StringBuilder` that behaves like a stack.
+
+Why StringBuilder?
+
+Because it allows us to:
+
+- Add characters using `append()`.
+- Check the last character using `charAt()`.
+- Remove the last character using `deleteCharAt()`.
+
+**Main logic:**
+
+1. Create an empty StringBuilder.
+2. Traverse the input string character by character.
+3. Check the last character currently stored in StringBuilder.
+4. If it is equal to the current character, remove the last character.
+5. Otherwise, add the current character.
+6. After processing all characters, return the StringBuilder as a String.
+
+Think of StringBuilder as a stack:
+
+- `append(ch)` = push
+- `deleteCharAt(len - 1)` = pop
+- `charAt(len - 1)` = peek
+
+## 3. Initialize StringBuilder
+
+```java
+StringBuilder sb = new StringBuilder();
+```
+
+We create an empty StringBuilder.
+
+Initially:
+
+```text
+sb = ""
+```
+
+It will store the characters that remain after duplicate removal.
+
+## 4. Traverse the String
+
+```java
+for (char ch : s.toCharArray()) {
+```
+
+We use an enhanced for loop to traverse every character.
+
+For example:
+
+```text
+s = "abbaca"
+```
+
+The values of `ch` will be:
+
+```text
+'a'
+'b'
+'b'
+'a'
+'c'
+'a'
+```
+
+Notice that `ch` is a character, not a String.
+
+## 5. Get the Current Length
+
+```java
+int len = sb.length();
+```
+
+This gives us the current length of StringBuilder.
+
+We need this to check its last character.
+
+For example:
+
+```text
+sb = "ab"
+
+len = 2
+```
+
+The last character is at index:
+
+```java
+len - 1
+```
+
+Therefore:
+
+```java
+sb.charAt(len - 1)
+```
+
+Returns `'b'`.
+
+## 6. Check for Adjacent Duplicates
+
+```java
+if (len > 0 && sb.charAt(len - 1) == ch) {
+```
+
+This condition checks two things.
+
+**First condition:**
+
+```java
+len > 0
+```
+
+Checks whether StringBuilder contains at least one character.
+
+Why?
+
+Because we cannot access the last character of an empty StringBuilder.
+
+**Second condition:**
+
+```java
+sb.charAt(len - 1) == ch
+```
+
+Checks whether the last stored character is equal to the current character.
+
+If both conditions are true, we have adjacent duplicates.
+
+### Case 1: Characters are equal
+
+```java
+sb.deleteCharAt(len - 1);
+```
+
+Remove the last character from StringBuilder.
+
+Why only the last character?
+
+Because the current character `ch` has not been added yet.
+
+So removing the last stored character effectively removes both duplicates.
+
+Example:
+
+```text
+sb = "ab"
+ch = 'b'
+```
+
+Last character of sb:
+
+```text
+'b'
+```
+
+Current character:
+
+```text
+'b'
+```
+
+They are equal.
+
+Remove the last character:
+
+```text
+sb = "a"
+```
+
+The current `b` is also discarded because we never append it.
+
+### Case 2: Characters are different
+
+```java
+else {
+    sb.append(ch);
+}
+```
+
+If the last stored character is different from the current character, simply add the current character.
+
+Example:
+
+```text
+sb = "a"
+ch = 'b'
+```
+
+They are different.
+
+So:
+
+```java
+sb.append(ch);
+```
+
+Now:
+
+```text
+sb = "ab"
+```
+
+## 7. Return the Final String
+
+```java
+return sb.toString();
+```
+
+`StringBuilder` is not the same type as `String`.
+
+So we convert it into a String using `toString()`.
+
+For example:
+
+```java
+StringBuilder sb = new StringBuilder("ca");
+
+return sb.toString();
+```
+
+Returns:
+
+```text
+"ca"
+```
+
+## 8. Complete Java Code
+
+```java
+class Solution {
+
+    public String removeDuplicates(String s) {
+
+        StringBuilder sb = new StringBuilder();
+
+        for (char ch : s.toCharArray()) {
+
+            int len = sb.length();
+
+            if (len > 0 && sb.charAt(len - 1) == ch) {
+
+                sb.deleteCharAt(len - 1);
+
+            } else {
+
+                sb.append(ch);
+
+            }
+        }
+
+        return sb.toString();
+    }
+}
+```
+
+## 9. Complete Dry Run
+
+Let's take the most important example:
+
+```text
+s = "abbaca"
+```
+
+Initially:
+
+```text
+sb = ""
+```
+
+| Current character | Last character in sb | Action | sb |
+|---|---|---|---|
+| `a` | Empty | Append a | `"a"` |
+| `b` | a | Append b | `"ab"` |
+| `b` | b | Remove last b | `"a"` |
+| `a` | a | Remove last a | `""` |
+| `c` | Empty | Append c | `"c"` |
+| `a` | c | Append a | `"ca"` |
+
+Final result:
+
+```text
+"ca"
+```
+
+### Understand the important part
+
+Look at these three steps:
+
+```text
+sb = "a"
+ch = 'b' → append → "ab"
+
+sb = "ab"
+ch = 'b' → remove last b → "a"
+
+sb = "a"
+ch = 'a' → remove last a → ""
+```
+
+Notice something interesting:
+
+When we remove the last character, the character before it becomes the new last character.
+
+That's how new adjacent duplicates are automatically handled.
+
+We don't need to traverse the string again.
+
+## 10. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+- We traverse the input string once.
+- Each character is appended at most once.
+- Each appended character can be removed at most once.
+- Removing the last character using `deleteCharAt(len - 1)` takes O(1).
+
+Therefore, total time complexity is O(N).
+
+**Space Complexity: O(N)**
+
+In the worst case, there are no duplicates, so StringBuilder stores all N characters.
+
+## 11. Important Concepts to Remember
+
+| Method | Purpose |
+|---|---|
+| `sb.length()` | Returns current length |
+| `sb.charAt(len - 1)` | Gets last character |
+| `sb.append(ch)` | Adds character |
+| `sb.deleteCharAt(len - 1)` | Removes last character |
+| `sb.toString()` | Converts StringBuilder into String |
+
+**Main trick:**
+
+Treat StringBuilder like a stack.
+
+- If the current character matches the last stored character → remove the last character.
+- Otherwise → append the current character.
+
+**Remember:** This approach automatically handles newly formed adjacent duplicates because after removing the last character, the previous character becomes the new top of our stack.
