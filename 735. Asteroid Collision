@@ -1,0 +1,355 @@
+# 735. Asteroid Collision
+
+**Difficulty:** Medium  
+**Pattern:** Stack  
+**Topic:** Array + Stack
+
+## 1. Understand the Question
+
+We are given an array of asteroids moving in a straight line.
+
+- Positive number means moving right.
+- Negative number means moving left.
+- Absolute value represents the size of the asteroid.
+
+When two asteroids moving in opposite directions meet:
+
+- Smaller asteroid explodes.
+- If both have equal sizes, both explode.
+- If they move in the same direction, they never collide.
+
+Return the remaining asteroids after all collisions.
+
+## 2. Examples
+
+**Example 1:**
+
+```text
+Input:  [5, 10, -5]
+
+Output: [5, 10]
+```
+
+Explanation:
+
+- 10 and -5 collide.
+- 10 is larger, so -5 explodes.
+- 5 and 10 move in the same direction, so they never collide.
+
+**Example 2:**
+
+```text
+Input:  [8, -8]
+
+Output: []
+```
+
+Both have equal sizes, so both explode.
+
+**Example 3:**
+
+```text
+Input:  [10, 2, -5]
+
+Output: [10]
+```
+
+- 2 and -5 collide. 2 explodes.
+- 10 and -5 collide. -5 explodes.
+- 10 remains.
+
+## 3. Approach — Stack
+
+We use a stack to maintain the asteroids that have survived so far.
+
+Why a stack?
+
+Because the incoming asteroid can collide with the most recently encountered surviving asteroid.
+
+We only need to handle a collision when:
+
+```text
+Previous asteroid is moving right (+)
+Current asteroid is moving left (-)
+```
+
+For example:
+
+```text
+[5, 10, -5]
+
+10 → moving right
+-5 → moving left
+
+They can collide.
+```
+
+If both are moving in the same direction, there is no collision.
+
+## 4. Initialize Stack
+
+```java
+Stack<Integer> st = new Stack<>();
+```
+
+The stack stores surviving asteroids.
+
+## 5. Traverse Every Asteroid
+
+```java
+for (int a : asteroids) {
+```
+
+We process asteroids from left to right.
+
+## 6. Handle Smaller Asteroids
+
+```java
+while (!st.isEmpty() &&
+       a < 0 &&
+       st.peek() > 0 &&
+       st.peek() < -a) {
+
+    st.pop();
+}
+```
+
+This condition checks whether:
+
+1. Stack is not empty.
+2. Current asteroid moves left.
+3. Previous surviving asteroid moves right.
+4. Previous asteroid is smaller than the incoming asteroid.
+
+If all conditions are true, the previous asteroid explodes.
+
+Why `-a`?
+
+Because `a` is negative, and we need its positive size.
+
+For example:
+
+```text
+a = -5
+
+-a = 5
+```
+
+## 7. Check Whether a Collision Still Exists
+
+```java
+if (!st.isEmpty() && a < 0 && st.peek() > 0) {
+
+    if (st.peek() == -a) {
+        st.pop();
+    }
+
+} else {
+
+    st.push(a);
+}
+```
+
+After the while loop, there are three possibilities.
+
+**Case 1: Stack top is larger**
+
+```text
+Stack top = 10
+Current   = -5
+```
+
+The current asteroid explodes.
+
+Do not push it.
+
+**Case 2: Both are equal**
+
+```text
+Stack top = 5
+Current   = -5
+```
+
+Both explode.
+
+```java
+st.pop();
+```
+
+**Case 3: No collision**
+
+If the current asteroid is moving right, or the stack is empty, or the stack top is moving left, push the current asteroid.
+
+## 8. Convert Stack into Array
+
+```java
+int[] ans = new int[st.size()];
+
+for (int i = st.size() - 1; i >= 0; i--) {
+    ans[i] = st.pop();
+}
+
+return ans;
+```
+
+We create an array with the same size as the stack.
+
+We pop the stack into the array from right to left so that the original asteroid order is preserved.
+
+## 9. Complete Java Code
+
+```java
+import java.util.*;
+
+class Solution {
+
+    public int[] asteroidCollision(int[] asteroids) {
+
+        Stack<Integer> st = new Stack<>();
+
+        for (int a : asteroids) {
+
+            while (!st.isEmpty() &&
+                   a < 0 &&
+                   st.peek() > 0 &&
+                   st.peek() < -a) {
+
+                st.pop();
+            }
+
+            if (!st.isEmpty() && a < 0 && st.peek() > 0) {
+
+                if (st.peek() == -a) {
+                    st.pop();
+                }
+
+            } else {
+
+                st.push(a);
+            }
+        }
+
+        int[] ans = new int[st.size()];
+
+        for (int i = st.size() - 1; i >= 0; i--) {
+            ans[i] = st.pop();
+        }
+
+        return ans;
+    }
+}
+```
+
+## 10. Dry Run
+
+```text
+asteroids = [10, 2, -5]
+```
+
+Initially:
+
+```text
+Stack = []
+```
+
+### Step 1: Current asteroid = 10
+
+Stack is empty.
+
+No collision is possible.
+
+```text
+Push 10
+
+Stack = [10]
+```
+
+### Step 2: Current asteroid = 2
+
+Both 10 and 2 move right.
+
+They never collide.
+
+```text
+Push 2
+
+Stack = [10, 2]
+```
+
+### Step 3: Current asteroid = -5
+
+Now:
+
+```text
+Stack top = 2
+Current = -5
+```
+
+Both move in opposite directions.
+
+Compare their sizes:
+
+```text
+2 < 5
+```
+
+So 2 explodes.
+
+```text
+Stack = [10]
+```
+
+Check again.
+
+```text
+Stack top = 10
+Current = -5
+
+10 > 5
+```
+
+Now -5 explodes.
+
+10 survives.
+
+```text
+Stack = [10]
+```
+
+Final output:
+
+```text
+[10]
+```
+
+## 11. Collision Conditions to Remember
+
+| Stack top | Current asteroid | Result |
+|---:|---:|---|
+| +5 | +3 | No collision |
+| -5 | -3 | No collision |
+| +10 | -5 | -5 explodes |
+| +5 | -10 | +5 explodes |
+| +5 | -5 | Both explode |
+
+## 12. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+Each asteroid is pushed at most once and popped at most once.
+
+**Space Complexity: O(N)**
+
+In the worst case, all asteroids can survive and be stored in the stack.
+
+## 13. Important Concepts
+
+- Positive means moving right.
+- Negative means moving left.
+- Only positive stack top and negative current asteroid can collide.
+- Use a while loop because one incoming asteroid can destroy multiple previous asteroids.
+- Compare sizes using `st.peek()` and `-a`.
+- If the incoming asteroid loses, do not push it.
+- If both are equal, remove both.
+
+**Remember:** Only right-moving asteroids can collide with a newly arriving left-moving asteroid.
