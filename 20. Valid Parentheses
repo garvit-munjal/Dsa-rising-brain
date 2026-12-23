@@ -1,0 +1,250 @@
+# 20. Valid Parentheses
+
+**Difficulty:** Easy  
+**Pattern:** Stack  
+**Topic:** String
+
+## 1. Understand the Question
+
+You are given a string containing three types of brackets:
+
+- `()` – Parentheses
+- `{}` – Curly brackets
+- `[]` – Square brackets
+
+You need to check whether the brackets are valid.
+
+A string is valid if:
+
+1. Every opening bracket has the correct matching closing bracket.
+2. Brackets close in the correct order.
+3. Every closing bracket has a matching opening bracket.
+
+### Examples
+
+**Example 1:**
+
+```text
+Input:  "()"
+Output: true
+```
+
+**Example 2:**
+
+```text
+Input:  "()[]{}"
+Output: true
+```
+
+All brackets are correctly matched.
+
+**Example 3:**
+
+```text
+Input:  "(]"
+Output: false
+```
+
+Because `(` must be closed by `)`, not `]`.
+
+**Example 4:**
+
+```text
+Input:  "([)]"
+Output: false
+```
+
+Even though all bracket types are present, their closing order is incorrect.
+
+## 2. Approach — Stack + HashMap
+
+We use a Stack to store opening brackets.
+
+We also use a HashMap to store which opening bracket matches each closing bracket.
+
+### Step 1: Create a HashMap
+
+```java
+HashMap<Character, Character> map = new HashMap<>();
+
+map.put(')', '(');
+map.put('}', '{');
+map.put(']', '[');
+```
+
+For example:
+
+```text
+) → (
+} → {
+] → [
+```
+
+This means whenever we encounter `)`, we expect `(` at the top of the stack.
+
+### Step 2: Traverse the string
+
+```java
+for (char ch : s.toCharArray())
+```
+
+We process every character one by one.
+
+### Step 3: If it is an opening bracket
+
+```java
+if (!map.containsKey(ch)) {
+    stack.push(ch);
+}
+```
+
+The HashMap contains only closing brackets as keys.
+
+Therefore, if the current character is not a key, it is an opening bracket.
+
+Push it into the stack.
+
+### Step 4: If it is a closing bracket
+
+First check:
+
+```java
+if (stack.isEmpty()) {
+    return false;
+}
+```
+
+Why?
+
+Because a closing bracket cannot exist without a previously encountered opening bracket.
+
+Now compare the top of the stack with the expected opening bracket:
+
+```java
+if (stack.pop() != map.get(ch)) {
+    return false;
+}
+```
+
+- `stack.pop()` removes and returns the most recent opening bracket.
+- `map.get(ch)` gives the expected opening bracket.
+
+If they don't match, return false.
+
+### Step 5: Final check
+
+```java
+return stack.isEmpty();
+```
+
+If the stack is empty, all opening brackets were matched.
+
+Otherwise, some opening brackets are still unmatched.
+
+## 3. Complete Java Code
+
+```java
+class Solution {
+    public boolean isValid(String s) {
+
+        Stack<Character> stack = new Stack<>();
+
+        HashMap<Character, Character> map = new HashMap<>();
+
+        map.put(')', '(');
+        map.put('}', '{');
+        map.put(']', '[');
+
+        for (char ch : s.toCharArray()) {
+
+            if (!map.containsKey(ch)) {
+                stack.push(ch);
+            }
+            else {
+
+                if (stack.isEmpty()) {
+                    return false;
+                }
+
+                if (stack.pop() != map.get(ch)) {
+                    return false;
+                }
+            }
+        }
+
+        return stack.isEmpty();
+    }
+}
+```
+
+## 4. Detailed Dry Run
+
+Let's take:
+
+```text
+s = "({[]})"
+```
+
+Initially:
+
+```text
+Stack = []
+```
+
+| Character | Action | Stack |
+|---|---|---|
+| `(` | Opening bracket → Push | [(] |
+| `{` | Opening bracket → Push | [(, {] |
+| `[` | Opening bracket → Push | [(, {, [] |
+| `]` | Expected `[`, matches top → Pop | [(, {] |
+| `}` | Expected `{`, matches top → Pop | [(] |
+| `)` | Expected `(`, matches top → Pop | [] |
+
+At the end:
+
+```text
+Stack is empty
+```
+
+Output:
+
+```text
+true
+```
+
+### One More Example: `"([)]"`
+
+| Character | Action | Stack |
+|---|---|---|
+| `(` | Push | [(] |
+| `[` | Push | [(, [] |
+| `)` | Expected `(`, but top is `[` | Mismatch |
+
+The function immediately returns:
+
+```text
+false
+```
+
+This is why the stack is important: it ensures brackets close in the correct order.
+
+## 5. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+We traverse the string once. Each character is pushed or popped at most once.
+
+**Space Complexity: O(N)**
+
+In the worst case, all characters are opening brackets, so the stack can store N characters.
+
+## 6. Important Things to Remember
+
+- Stack stores opening brackets.
+- HashMap maps closing brackets to their matching opening brackets.
+- `containsKey()` checks whether a character is a closing bracket.
+- `push()` inserts an opening bracket.
+- `pop()` removes and returns the top element.
+- `peek()` would only check the top without removing it.
+- If the stack is empty before matching a closing bracket, return false.
+- At the end, the stack must be empty.
