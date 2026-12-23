@@ -1,0 +1,345 @@
+# Get Max from Stack
+
+**Difficulty:** Medium  
+**Pattern:** Stack Design  
+**Topic:** Stack
+
+## 1. Understand the Question
+
+We need to implement a special stack that supports:
+
+| Operation | Meaning |
+|---|---|
+| `push(x)` | Insert x into the stack |
+| `pop()` | Remove the top element |
+| `peek()` | Return the top element |
+| `getMax()` | Return the maximum element |
+| `isEmpty()` | Check whether the stack is empty |
+
+The important condition is:
+
+**getMax() must work in O(1) time.**
+
+Normally, finding the maximum would require traversing the complete stack, taking O(N) time.
+
+We use mathematical encoding to maintain the maximum in O(1).
+
+## 2. Approach — Mathematical Encoding
+
+We maintain:
+
+```java
+Stack<Long> st;
+long max;
+```
+
+- `st` stores stack values.
+- `max` stores the current maximum element.
+
+Whenever we insert a new maximum, we store an encoded value instead of the actual value.
+
+## 3. Push Operation
+
+There are three cases.
+
+### Case 1: Stack is empty
+
+```java
+if (st.isEmpty()) {
+    st.push((long) x);
+    max = x;
+}
+```
+
+The first element becomes the maximum.
+
+### Case 2: New element is greater than current maximum
+
+```java
+else if (x > max) {
+    st.push(2L * x - max);
+    max = x;
+}
+```
+
+Instead of storing `x`, we store:
+
+\[
+2x-\text{old maximum}
+\]
+
+Then update `max = x`.
+
+The encoded value will be greater than the new maximum. This helps us identify encoded values later.
+
+### Case 3: New element is smaller than or equal to maximum
+
+```java
+else {
+    st.push((long) x);
+}
+```
+
+Simply push the actual value.
+
+## 4. Complete Java Code
+
+```java
+import java.util.*;
+
+class SpecialStack {
+
+    Stack<Long> st;
+    long max;
+
+    public SpecialStack() {
+        st = new Stack<>();
+    }
+
+    public void push(int x) {
+
+        if (st.isEmpty()) {
+
+            st.push((long) x);
+            max = x;
+
+        } else if (x > max) {
+
+            st.push(2L * x - max);
+            max = x;
+
+        } else {
+
+            st.push((long) x);
+        }
+    }
+
+    public void pop() {
+
+        if (st.isEmpty()) return;
+
+        long top = st.pop();
+
+        if (top > max) {
+            max = 2 * max - top;
+        }
+    }
+
+    public int peek() {
+
+        if (st.isEmpty()) return -1;
+
+        long top = st.peek();
+
+        return (top > max) ? (int) max : (int) top;
+    }
+
+    public boolean isEmpty() {
+        return st.isEmpty();
+    }
+
+    public int getMax() {
+
+        if (st.isEmpty()) return -1;
+
+        return (int) max;
+    }
+}
+```
+
+## 5. Detailed Dry Run
+
+Let's perform these operations:
+
+```text
+push(5)
+push(10)
+push(8)
+getMax()
+pop()
+getMax()
+pop()
+getMax()
+```
+
+### Operation 1: push(5)
+
+Stack is empty.
+
+Store 5 directly and update maximum.
+
+```text
+Stack = [5]
+max = 5
+```
+
+### Operation 2: push(10)
+
+Check:
+
+```text
+10 > 5
+```
+
+Yes. A new maximum is inserted.
+
+Calculate encoded value:
+
+\[
+2(10)-5=15
+\]
+
+Store 15 instead of 10.
+
+Update maximum to 10.
+
+```text
+Stack = [5, 15]
+max = 10
+```
+
+**Important:** 15 is an encoded value. The actual element represented by it is 10.
+
+### Operation 3: push(8)
+
+Check:
+
+```text
+8 > 10?
+```
+
+No.
+
+Store 8 directly.
+
+```text
+Stack = [5, 15, 8]
+max = 10
+```
+
+### Operation 4: getMax()
+
+Return `max`.
+
+Answer = `10`.
+
+### Operation 5: pop()
+
+Remove the top element.
+
+```text
+top = 8
+```
+
+Check:
+
+```text
+top > max?
+8 > 10?
+```
+
+No.
+
+So maximum remains 10.
+
+```text
+Stack = [5, 15]
+max = 10
+```
+
+### Operation 6: getMax()
+
+Answer = `10`.
+
+### Operation 7: pop()
+
+Remove the top element.
+
+```text
+top = 15
+max = 10
+```
+
+Check:
+
+```text
+top > max?
+15 > 10?
+```
+
+Yes!
+
+This means 15 is an encoded value.
+
+We need to restore the previous maximum.
+
+```java
+max = 2 * max - top;
+```
+
+Calculate:
+
+\[
+max=2(10)-15=5
+\]
+
+Previous maximum was 5.
+
+Now:
+
+```text
+Stack = [5]
+max = 5
+```
+
+### Operation 8: getMax()
+
+Answer = `5`.
+
+## 6. Understanding peek()
+
+```java
+long top = st.peek();
+
+return (top > max) ? (int) max : (int) top;
+```
+
+There are two possibilities:
+
+- If `top > max`, the top is encoded, so return the actual maximum.
+- Otherwise, the top is a normal value, so return it directly.
+
+We use `peek()` because we only want to see the top element, not remove it.
+
+## 7. Why Do We Use Long?
+
+The encoding formula:
+
+\[
+2x-\text{old maximum}
+\]
+
+can exceed the integer range.
+
+Therefore, we use `long` to avoid integer overflow.
+
+## 8. Complexity Analysis
+
+| Operation | Time Complexity |
+|---|---|
+| `push()` | O(1) |
+| `pop()` | O(1) |
+| `peek()` | O(1) |
+| `getMax()` | O(1) |
+| `isEmpty()` | O(1) |
+
+**Space Complexity: O(N)**
+
+## 9. Important Things to Remember
+
+- This is the same concept as Get Min from Stack, but reversed.
+- For minimum, encode when `x < min`.
+- For maximum, encode when `x > max`.
+- For maximum, encoded value is greater than current maximum.
+- During pop, restore the old maximum using `2*max - top`.
+- Every operation takes O(1) time.
