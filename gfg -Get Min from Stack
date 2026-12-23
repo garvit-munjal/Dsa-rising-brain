@@ -1,0 +1,375 @@
+# Get Min from Stack
+
+**Difficulty:** Medium  
+**Pattern:** Stack Design  
+**Topic:** Stack
+
+## 1. Understand the Question
+
+You need to implement a special stack that supports five operations:
+
+| Operation | Meaning |
+|---|---|
+| `push(x)` | Insert x into the stack |
+| `pop()` | Remove the top element |
+| `peek()` | Return the top element |
+| `getMin()` | Return the minimum element |
+| `isEmpty()` | Check whether the stack is empty |
+
+The important condition is:
+
+**getMin() must work in O(1) time.**
+
+Normally, finding the minimum element would require traversing the stack, which takes O(N).
+
+We need a technique to get the minimum in constant time.
+
+## 2. Approach — Mathematical Encoding
+
+We use:
+
+```java
+Stack<Long> st;
+long min;
+```
+
+- `st` stores stack values.
+- `min` stores the current minimum element.
+
+The trick is that whenever we insert a new minimum, we store an encoded value instead of the actual value.
+
+### Step 1: push(x)
+
+There are three cases.
+
+**Case 1: Stack is empty**
+
+```java
+if (st.isEmpty()) {
+    st.push((long) x);
+    min = x;
+}
+```
+
+The first element becomes the minimum.
+
+**Case 2: New element is smaller than the current minimum**
+
+```java
+else if (x < min) {
+    st.push(2L * x - min);
+    min = x;
+}
+```
+
+This is the most important part.
+
+Instead of storing `x`, we store:
+
+\[
+\text{encoded value} = 2x - \text{old minimum}
+\]
+
+Then update `min = x`.
+
+Why?
+
+Because the encoded value will always be smaller than the new minimum.
+
+This helps us identify that the top element is encoded when we later perform `pop()` or `peek()`.
+
+**Case 3: New element is greater than or equal to minimum**
+
+```java
+else {
+    st.push((long) x);
+}
+```
+
+Simply push the actual value.
+
+## 3. Complete Java Code
+
+```java
+import java.util.*;
+
+class SpecialStack {
+
+    Stack<Long> st;
+    long min;
+
+    public SpecialStack() {
+        st = new Stack<>();
+    }
+
+    public void push(int x) {
+
+        if (st.isEmpty()) {
+
+            st.push((long) x);
+            min = x;
+
+        } else if (x < min) {
+
+            st.push(2L * x - min);
+            min = x;
+
+        } else {
+
+            st.push((long) x);
+        }
+    }
+
+    public void pop() {
+
+        if (st.isEmpty()) return;
+
+        long top = st.pop();
+
+        if (top < min) {
+            min = 2 * min - top;
+        }
+    }
+
+    public int peek() {
+
+        if (st.isEmpty()) return -1;
+
+        long top = st.peek();
+
+        return (top < min) ? (int) min : (int) top;
+    }
+
+    public boolean isEmpty() {
+        return st.isEmpty();
+    }
+
+    public int getMin() {
+
+        if (st.isEmpty()) return -1;
+
+        return (int) min;
+    }
+}
+```
+
+## 4. Detailed Dry Run
+
+Let's perform these operations:
+
+```text
+push(5)
+push(2)
+push(8)
+getMin()
+pop()
+getMin()
+pop()
+getMin()
+```
+
+### Operation 1: push(5)
+
+Stack is empty.
+
+Store 5 directly and update minimum.
+
+```text
+Stack = [5]
+min = 5
+```
+
+### Operation 2: push(2)
+
+Check:
+
+```text
+2 < 5
+```
+
+Yes. This is a new minimum.
+
+Instead of storing 2, calculate:
+
+\[
+2(2)-5 = -1
+\]
+
+Store `-1` and update minimum to 2.
+
+```text
+Stack = [5, -1]
+min = 2
+```
+
+**Important:** The actual value represented by `-1` is 2. It is an encoded value.
+
+### Operation 3: push(8)
+
+Check:
+
+```text
+8 < 2?
+```
+
+No.
+
+Store 8 directly.
+
+```text
+Stack = [5, -1, 8]
+min = 2
+```
+
+### Operation 4: getMin()
+
+```java
+return (int) min;
+```
+
+Answer = `2`.
+
+No stack traversal required.
+
+### Operation 5: pop()
+
+Remove the top element:
+
+```java
+long top = st.pop();
+```
+
+`top = 8`.
+
+Check:
+
+```java
+if (top < min)
+```
+
+Is `8 < 2`?
+
+No.
+
+So minimum remains 2.
+
+```text
+Stack = [5, -1]
+min = 2
+```
+
+### Operation 6: getMin()
+
+Answer = `2`.
+
+### Operation 7: pop()
+
+Remove the top element:
+
+```java
+long top = st.pop();
+```
+
+Now:
+
+```text
+top = -1
+min = 2
+```
+
+Check:
+
+```java
+if (top < min)
+```
+
+Is `-1 < 2`?
+
+Yes!
+
+This tells us that `-1` is an encoded value, not the actual stack element.
+
+We need to restore the previous minimum.
+
+```java
+min = 2 * min - top;
+```
+
+Calculate:
+
+\[
+min = 2(2)-(-1)=5
+\]
+
+So the previous minimum was 5.
+
+Now:
+
+```text
+Stack = [5]
+min = 5
+```
+
+### Operation 8: getMin()
+
+Answer = `5`.
+
+## 5. Understanding peek()
+
+This code is important:
+
+```java
+long top = st.peek();
+
+return (top < min) ? (int) min : (int) top;
+```
+
+Remember, an encoded value is always smaller than the current minimum.
+
+Therefore:
+
+- If `top < min`, return `min` because the actual top element is the current minimum.
+- Otherwise, return `top` because it is the actual stored value.
+
+We use `peek()`, not `pop()`, because we don't want to remove the element.
+
+## 6. Why Do We Use Long?
+
+```java
+Stack<Long> st;
+long min;
+```
+
+The encoded formula:
+
+\[
+2x-\text{old minimum}
+\]
+
+can go outside the integer range even when the original values are valid integers.
+
+Using `long` prevents integer overflow during these calculations.
+
+## 7. Complexity Analysis
+
+| Operation | Time Complexity |
+|---|---|
+| `push()` | O(1) |
+| `pop()` | O(1) |
+| `peek()` | O(1) |
+| `getMin()` | O(1) |
+| `isEmpty()` | O(1) |
+
+**Space Complexity: O(N)**
+
+We store at most N elements in the stack.
+
+## 8. Important Things to Remember
+
+- Maintain one variable `min` for the current minimum.
+- If a new value is smaller than `min`, store `2*x - oldMin`.
+- Update `min` to the new value.
+- If popped value is smaller than `min`, it is encoded.
+- Restore previous minimum using `2*min - top`.
+- `peek()` returns `min` if the top is encoded.
+- All operations take O(1) time.
