@@ -1,0 +1,178 @@
+# 1544. Make The String Great
+
+**Difficulty:** Easy  
+**Pattern:** Stack  
+**Topic:** String
+
+## 1. Understand the Question
+
+You are given a string containing uppercase and lowercase English letters.
+
+You need to remove two adjacent characters if they represent the **same letter but have different cases**.
+
+Examples:
+
+```text
+aA → Remove
+Bb → Remove
+aa → Keep
+AB → Keep
+```
+
+### Example 1
+
+```text
+Input:  "leEeetcode"
+Output: "leetcode"
+```
+
+The adjacent characters `eE` represent the same letter but have different cases, so we remove them.
+
+### Example 2
+
+```text
+Input:  "abBAcC"
+Output: ""
+```
+
+We repeatedly remove:
+
+```text
+abBAcC
+aAcC
+cC
+""
+```
+
+## 2. Approach — StringBuilder as a Stack
+
+We use StringBuilder to store characters.
+
+Traverse the original string character by character.
+
+For every character:
+
+1. Check whether StringBuilder is empty.
+2. If it is not empty, get the last character.
+3. Convert both characters to lowercase and compare them.
+4. Check that the original characters are different.
+5. If both conditions are true, remove the last character.
+6. Otherwise, append the current character.
+
+### Understanding the Main Condition
+
+```java
+Character.toLowerCase(sb.charAt(len - 1)) ==
+Character.toLowerCase(ch)
+```
+
+This checks whether both characters represent the same letter, ignoring uppercase/lowercase.
+
+For example:
+
+```text
+'A' → 'a'
+'a' → 'a'
+```
+
+Then:
+
+```java
+sb.charAt(len - 1) != ch
+```
+
+This ensures that the original characters are different.
+
+Together, these conditions identify pairs like `aA` and `Bb`.
+
+## 3. Complete Java Code
+
+```java
+class Solution {
+    public String makeGood(String s) {
+
+        StringBuilder sb = new StringBuilder();
+
+        for (char ch : s.toCharArray()) {
+
+            int len = sb.length();
+
+            if (len > 0 &&
+                Character.toLowerCase(sb.charAt(len - 1)) ==
+                Character.toLowerCase(ch) &&
+                sb.charAt(len - 1) != ch) {
+
+                sb.deleteCharAt(len - 1);
+            }
+            else {
+                sb.append(ch);
+            }
+        }
+
+        return sb.toString();
+    }
+}
+```
+
+## 4. Detailed Dry Run
+
+Input:
+
+```text
+s = "leEeetcode"
+```
+
+Initially:
+
+```text
+sb = ""
+```
+
+| Current character | Last character | Action | StringBuilder |
+|---|---|---|---|
+| l | None | Append | l |
+| e | l | Append | le |
+| E | e | Same letter, different case → Remove e | l |
+| e | l | Append | le |
+| e | e | Same case → Append | lee |
+| t | e | Append | leet |
+| c | t | Append | leetc |
+| o | c | Append | leetco |
+| d | o | Append | leetcod |
+| e | d | Append | leetcode |
+
+Final StringBuilder:
+
+```text
+leetcode
+```
+
+Return:
+
+```java
+return sb.toString();
+```
+
+Output:
+
+```text
+"leetcode"
+```
+
+## 5. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+We traverse the string once. Each character is appended or causes one deletion.
+
+**Space Complexity: O(N)**
+
+In the worst case, no characters are removed, so StringBuilder stores all N characters.
+
+## 6. Important Things to Remember
+
+- `Character.toLowerCase()` compares characters ignoring case.
+- `!=` checks that the original characters are different.
+- `deleteCharAt(len - 1)` removes the last character.
+- StringBuilder behaves like a stack.
+- Return `sb.toString()` because the question asks for a String, not its length.
