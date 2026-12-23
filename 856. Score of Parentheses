@@ -1,0 +1,202 @@
+# 856. Score of Parentheses
+
+**Difficulty:** Medium  
+**Pattern:** Stack  
+**Topic:** String
+
+## 1. Understand the Question
+
+You are given a balanced parentheses string. You need to calculate its score using these three rules:
+
+1. `()` has score **1**.
+2. `AB` has score **score(A) + score(B)**.
+3. `(A)` has score **2 × score(A)**.
+
+### Examples
+
+**Example 1:**
+
+```text
+Input:  "()"
+Output: 1
+```
+
+**Example 2:**
+
+```text
+Input:  "(())"
+Output: 2
+```
+
+Because the inner `()` has score 1, and wrapping it doubles the score.
+
+```text
+2 × 1 = 2
+```
+
+**Example 3:**
+
+```text
+Input:  "()()"
+Output: 2
+```
+
+Both pairs have score 1, so:
+
+```text
+1 + 1 = 2
+```
+
+## 2. Approach — Stack
+
+We use a `Stack<Integer>` because we need to store scores at different parentheses levels.
+
+Initially:
+
+```java
+stack.push(0);
+```
+
+We push zero to represent the outermost level.
+
+### Step 1: If the character is `(`
+
+```java
+stack.push(0);
+```
+
+We enter a new parentheses level, so push a new zero.
+
+### Step 2: If the character is `)`
+
+First, get the score inside the current parentheses:
+
+```java
+int val = stack.pop();
+```
+
+Now calculate the score:
+
+```java
+int score = Math.max(2 * val, 1);
+```
+
+Why `Math.max()`?
+
+- If `val = 0`, we have an empty pair `()`, so score is 1.
+- If `val = 1`, the score becomes 2.
+- If `val = 2`, the score becomes 4.
+
+Finally:
+
+```java
+stack.push(score + stack.pop());
+```
+
+We add the current score to the previous level's score.
+
+This handles adjacent groups such as `()()`.
+
+## 3. Complete Java Code
+
+```java
+class Solution {
+    public int scoreOfParentheses(String s) {
+
+        Stack<Integer> stack = new Stack<>();
+
+        stack.push(0);
+
+        for (char ch : s.toCharArray()) {
+
+            if (ch == '(') {
+                stack.push(0);
+            }
+            else {
+
+                int val = stack.pop();
+
+                int score = Math.max(2 * val, 1);
+
+                stack.push(score + stack.pop());
+            }
+        }
+
+        return stack.pop();
+    }
+}
+```
+
+## 4. Detailed Dry Run
+
+Let's take:
+
+```text
+s = "(())"
+```
+
+Initially:
+
+```text
+Stack = [0]
+```
+
+| Character | Operation | Stack |
+|---|---|---|
+| Initial | Push 0 | [0] |
+| `(` | Push 0 | [0, 0] |
+| `(` | Push 0 | [0, 0, 0] |
+| `)` | Pop 0, score = 1, add to previous 0 | [0, 1] |
+| `)` | Pop 1, score = 2, add to previous 0 | [2] |
+
+At the end:
+
+```java
+return stack.pop();
+```
+
+Answer:
+
+```text
+2
+```
+
+### One More Example: `()()`
+
+Initially:
+
+```text
+Stack = [0]
+```
+
+| Character | Operation | Stack |
+|---|---|---|
+| `(` | Push 0 | [0, 0] |
+| `)` | Pop 0, score 1, add to previous 0 | [1] |
+| `(` | Push 0 | [1, 0] |
+| `)` | Pop 0, score 1, add to previous 1 | [2] |
+
+Final answer:
+
+```text
+2
+```
+
+## 5. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+We traverse the string once, and each stack operation takes O(1) time.
+
+**Space Complexity: O(N)**
+
+In the worst case, nested parentheses can make the stack grow up to O(N).
+
+## 6. Important Things to Remember
+
+- `(` → Push 0.
+- `)` → Pop the inner score.
+- `Math.max(2 * val, 1)` handles both empty and nested parentheses.
+- `score + stack.pop()` adds the score to the previous level.
+- Nested parentheses mean multiplication by 2.
+- Adjacent parentheses groups mean addition.
