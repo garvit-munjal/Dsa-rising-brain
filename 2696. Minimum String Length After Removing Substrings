@@ -1,0 +1,207 @@
+# 2696. Minimum String Length After Removing Substrings
+
+**Difficulty:** Easy  
+**Pattern:** Stack  
+**Topic:** String
+
+## 1. Understand the Question
+
+You are given a string containing only uppercase English letters.
+
+You can repeatedly remove either of these adjacent pairs:
+
+- `AB`
+- `CD`
+
+Return the minimum possible length of the remaining string.
+
+### Example 1
+
+```text
+Input:  s = "ABFCACDB"
+Output: 2
+```
+
+Removal process:
+
+```text
+ABFCACDB
+FCACDB      Remove AB
+FCAB        Remove CD
+FC          Remove AB
+```
+
+Final string = `"FC"`
+
+Final length = `2`.
+
+### Example 2
+
+```text
+Input:  s = "ACBBD"
+Output: 5
+```
+
+There is no `AB` or `CD` pair, so nothing can be removed.
+
+## 2. Approach — StringBuilder as a Stack
+
+We use StringBuilder because it allows us to:
+
+- Add characters at the end.
+- Check the last character.
+- Remove the last character.
+
+We traverse the original string character by character.
+
+**Step 1: Get the current length**
+
+```java
+int len = sb.length();
+```
+
+**Step 2: Check whether StringBuilder is empty**
+
+```java
+if (len > 0)
+```
+
+If it is empty, we cannot check its last character.
+
+**Step 3: Get the last character**
+
+```java
+char last = sb.charAt(len - 1);
+```
+
+**Step 4: Check for removable pairs**
+
+```java
+if ((last == 'A' && ch == 'B') ||
+    (last == 'C' && ch == 'D'))
+```
+
+There are two possibilities:
+
+- Last character is `A` and current character is `B`.
+- Last character is `C` and current character is `D`.
+
+If either condition is true, remove the last character.
+
+```java
+sb.deleteCharAt(len - 1);
+continue;
+```
+
+`continue` skips the current loop iteration, so the current character is also not added.
+
+**Otherwise, append the current character:**
+
+```java
+sb.append(ch);
+```
+
+## 3. Complete Java Code
+
+```java
+class Solution {
+    public int minLength(String s) {
+
+        StringBuilder sb = new StringBuilder();
+
+        for (char ch : s.toCharArray()) {
+
+            int len = sb.length();
+
+            if (len > 0) {
+
+                char last = sb.charAt(len - 1);
+
+                if ((last == 'A' && ch == 'B') ||
+                    (last == 'C' && ch == 'D')) {
+
+                    sb.deleteCharAt(len - 1);
+                    continue;
+                }
+            }
+
+            sb.append(ch);
+        }
+
+        return sb.length();
+    }
+}
+```
+
+## 4. Detailed Dry Run
+
+Input:
+
+```text
+s = "ABFCACDB"
+```
+
+Initially:
+
+```text
+sb = ""
+```
+
+| Current character | Last character | Action | StringBuilder |
+|---|---|---|---|
+| A | None | Append A | A |
+| B | A | AB found, remove A and skip B | Empty |
+| F | None | Append F | F |
+| C | F | Append C | FC |
+| A | C | Append A | FCA |
+| C | A | Append C | FCAC |
+| D | C | CD found, remove C and skip D | FCA |
+| B | A | AB found, remove A and skip B | FC |
+
+Final StringBuilder:
+
+```text
+FC
+```
+
+Return:
+
+```java
+return sb.length(); // 2
+```
+
+## 5. Why Do We Use continue?
+
+Consider:
+
+```java
+if (pairFound) {
+    sb.deleteCharAt(len - 1);
+    continue;
+}
+```
+
+We remove the last character and skip the current character.
+
+Why skip it?
+
+Because both characters form the removable pair. We must remove both, not append the current one.
+
+## 6. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+We traverse the input string once. Each character is processed once.
+
+**Space Complexity: O(N)**
+
+In the worst case, no pairs are removed, and StringBuilder stores all N characters.
+
+## 7. Important Things to Remember
+
+- Only `AB` and `CD` can be removed.
+- StringBuilder behaves like a stack.
+- `charAt(len - 1)` gets the last character.
+- `deleteCharAt(len - 1)` removes the last character.
+- `continue` skips appending the current character.
+- Return `sb.length()`, not the original string length.
