@@ -1,0 +1,460 @@
+# 225. Implement Stack Using Queues
+
+**Difficulty:** Easy  
+**Pattern:** Queue  
+**Topic:** Stack
+
+## 1. Understand the Question
+
+You need to implement a **Stack using two Queues**.
+
+First, understand the difference:
+
+**Stack – LIFO (Last In, First Out)**
+
+The last element inserted is removed first.
+
+```text
+Push: 1, 2, 3
+
+Pop → 3
+```
+
+**Queue – FIFO (First In, First Out)**
+
+The first element inserted is removed first.
+
+```text
+Push: 1, 2, 3
+
+Pop → 1
+```
+
+Our task is to use two Queues to achieve Stack behaviour.
+
+### Functions to Implement
+
+| Function | What it does |
+|---|---|
+| `push(x)` | Inserts x at the top |
+| `pop()` | Removes and returns the top element |
+| `top()` | Returns the top element without removing it |
+| `empty()` | Checks whether the stack is empty |
+
+## 2. Approach — Two Queues (Push O(1), Pop O(N))
+
+We use two queues:
+
+```java
+Queue<Integer> q1 = new LinkedList<>();
+Queue<Integer> q2 = new LinkedList<>();
+```
+
+- `q1` is our main queue.
+- `q2` is our temporary/helper queue.
+
+The idea is to keep the newest element at the **front of q1** so that removing it behaves like Stack's `pop()`.
+
+### Step 1: push()
+
+```java
+public void push(int x) {
+    q1.offer(x);
+}
+```
+
+Simply insert the new element into q1.
+
+Remember: `offer()` inserts an element at the back of a queue.
+
+### Step 2: pop()
+
+```java
+public int pop() {
+
+    while (q1.size() > 1) {
+        q2.offer(q1.poll());
+    }
+
+    int val = q1.poll();
+
+    q1 = q2;
+    q2 = new LinkedList<>();
+
+    return val;
+}
+```
+
+This is the most important part.
+
+**Why do we use `while (q1.size() > 1)`?**
+
+Because we want to transfer all elements except the last one from q1 to q2.
+
+The last element is the most recently inserted element, which is the top of our simulated stack.
+
+Example:
+
+Initially:
+
+```text
+q1 = [1, 2, 3]
+q2 = []
+```
+
+Transfer elements while q1 has more than one element:
+
+```text
+Move 1:
+
+q1 = [2, 3]
+q2 = [1]
+
+Move 2:
+
+q1 = [3]
+q2 = [1, 2]
+```
+
+Now q1 has only one element.
+
+```java
+int val = q1.poll();
+```
+
+This removes and returns `3`.
+
+Now:
+
+```text
+q1 = []
+q2 = [1, 2]
+val = 3
+```
+
+Next:
+
+```java
+q1 = q2;
+```
+
+We make q1 point to the queue containing the remaining elements.
+
+```java
+q2 = new LinkedList<>();
+```
+
+We create a fresh empty helper queue.
+
+Final:
+
+```text
+q1 = [1, 2]
+q2 = []
+```
+
+Return `3`.
+
+This is exactly how Stack's pop operation works.
+
+### Step 3: top()
+
+```java
+public int top() {
+
+    while (q1.size() > 1) {
+        q2.offer(q1.poll());
+    }
+
+    int val = q1.peek();
+
+    q2.offer(val);
+
+    q1 = q2;
+    q2 = new LinkedList<>();
+
+    return val;
+}
+```
+
+The logic is almost the same as `pop()`.
+
+The difference is that we don't want to remove the top element permanently.
+
+So:
+
+```java
+int val = q1.peek();
+```
+
+Gets the last remaining element without removing it.
+
+Then:
+
+```java
+q2.offer(val);
+```
+
+Adds it back to the helper queue.
+
+Finally, we swap the queues.
+
+This ensures that `top()` returns the top element but does not remove it.
+
+### Step 4: empty()
+
+```java
+public boolean empty() {
+    return q1.isEmpty();
+}
+```
+
+We only need to check q1 because after every operation, q2 is emptied and q1 contains all remaining stack elements.
+
+## 3. Complete Java Code
+
+```java
+class MyStack {
+
+    Queue<Integer> q1 = new LinkedList<>();
+    Queue<Integer> q2 = new LinkedList<>();
+
+    public MyStack() {
+
+    }
+
+    public void push(int x) {
+        q1.offer(x);
+    }
+
+    public int pop() {
+
+        while (q1.size() > 1) {
+            q2.offer(q1.poll());
+        }
+
+        int val = q1.poll();
+
+        q1 = q2;
+        q2 = new LinkedList<>();
+
+        return val;
+    }
+
+    public int top() {
+
+        while (q1.size() > 1) {
+            q2.offer(q1.poll());
+        }
+
+        int val = q1.peek();
+
+        q2.offer(val);
+
+        q1 = q2;
+        q2 = new LinkedList<>();
+
+        return val;
+    }
+
+    public boolean empty() {
+        return q1.isEmpty();
+    }
+}
+```
+
+## 4. Detailed Dry Run
+
+Let's perform these operations:
+
+```text
+push(1)
+push(2)
+push(3)
+top()
+pop()
+pop()
+```
+
+Initially:
+
+```text
+q1 = []
+q2 = []
+```
+
+### Operation 1: push(1)
+
+```text
+q1 = [1]
+q2 = []
+```
+
+### Operation 2: push(2)
+
+```text
+q1 = [1, 2]
+q2 = []
+```
+
+### Operation 3: push(3)
+
+```text
+q1 = [1, 2, 3]
+q2 = []
+```
+
+Our simulated stack is:
+
+```text
+Bottom → 1, 2, 3 ← Top
+```
+
+### Operation 4: top()
+
+Transfer elements while q1 has more than one element.
+
+```text
+Move 1:
+
+q1 = [2, 3]
+q2 = [1]
+
+Move 2:
+
+q1 = [3]
+q2 = [1, 2]
+```
+
+Now:
+
+```java
+int val = q1.peek();
+```
+
+So `val = 3`.
+
+Add it back:
+
+```java
+q2.offer(val);
+```
+
+Now:
+
+```text
+q2 = [1, 2, 3]
+```
+
+Swap queues:
+
+```text
+q1 = [1, 2, 3]
+q2 = []
+```
+
+Return `3`.
+
+Notice that 3 is still present.
+
+### Operation 5: pop()
+
+Again, transfer all elements except the last one.
+
+```text
+q1 = [1, 2, 3]
+q2 = []
+
+After transfer:
+
+q1 = [3]
+q2 = [1, 2]
+```
+
+Remove the last element:
+
+```java
+int val = q1.poll();
+```
+
+So `val = 3`.
+
+Swap:
+
+```text
+q1 = [1, 2]
+q2 = []
+```
+
+Return `3`.
+
+### Operation 6: pop()
+
+Transfer:
+
+```text
+q1 = [1, 2]
+q2 = []
+
+After transfer:
+
+q1 = [2]
+q2 = [1]
+```
+
+Remove:
+
+```java
+int val = q1.poll();
+```
+
+So `val = 2`.
+
+Swap:
+
+```text
+q1 = [1]
+q2 = []
+```
+
+Return `2`.
+
+Final stack:
+
+```text
+[1]
+```
+
+## 5. Important Queue Methods
+
+| Method | Meaning |
+|---|---|
+| `offer(x)` | Inserts x at the back |
+| `poll()` | Removes and returns the front element |
+| `peek()` | Returns the front element without removing it |
+| `size()` | Returns the number of elements |
+| `isEmpty()` | Checks whether the queue is empty |
+
+## 6. Complexity Analysis
+
+| Operation | Time Complexity |
+|---|---|
+| `push()` | O(1) |
+| `pop()` | O(N) |
+| `top()` | O(N) |
+| `empty()` | O(1) |
+
+**Space Complexity: O(N)**
+
+The two queues together store at most N elements.
+
+## 7. Important Things to Remember
+
+- Stack follows LIFO.
+- Queue follows FIFO.
+- q1 is the main queue; q2 is the helper queue.
+- `push()` simply inserts into q1.
+- `pop()` transfers all elements except the last one, then removes the last.
+- `top()` does the same but adds the last element back.
+- After swapping, q2 is reset to an empty queue.
+- This is the approach where `push()` is O(1) and `pop()` is O(N).
