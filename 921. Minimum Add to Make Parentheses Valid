@@ -1,0 +1,174 @@
+# 921. Minimum Add to Make Parentheses Valid
+
+**Difficulty:** Medium  
+**Pattern:** Counting  
+**Topic:** String
+
+## 1. Understand the Question
+
+You are given a string containing only opening `(` and closing `)` brackets.
+
+You can insert brackets anywhere in the string. You need to return the **minimum number of brackets to insert** to make the string valid.
+
+### Examples
+
+**Example 1:**
+
+```text
+Input:  s = "())"
+Output: 1
+```
+
+There are two opening brackets and two closing brackets? Actually, the string has one opening bracket and two closing brackets.
+
+One closing bracket does not have a matching opening bracket, so we need to insert one `(`.
+
+**Example 2:**
+
+```text
+Input:  s = "((("
+Output: 3
+```
+
+There are three unmatched opening brackets, so we need three `)`.
+
+## 2. Approach — Two Counters
+
+We use two variables:
+
+```java
+int open = 0;
+int closing = 0;
+```
+
+- `open` stores the number of unmatched opening brackets.
+- `closing` stores the number of unmatched closing brackets.
+
+Traverse the string character by character.
+
+**Case 1: Current character is `(`**
+
+```java
+open++;
+```
+
+We found an opening bracket, so increase the counter.
+
+**Case 2: Current character is `)`**
+
+Check whether we already have an unmatched opening bracket.
+
+```java
+if (open > 0) {
+    open--;
+}
+```
+
+If yes, match it with the current closing bracket.
+
+Otherwise:
+
+```java
+else {
+    closing++;
+}
+```
+
+There is no opening bracket available to match it, so we need to insert one.
+
+At the end, return:
+
+```java
+return open + closing;
+```
+
+Why?
+
+- Every unmatched `(` needs one `)`.
+- Every unmatched `)` needs one `(`.
+
+## 3. Complete Java Code
+
+```java
+class Solution {
+    public int minAddToMakeValid(String s) {
+
+        int open = 0;
+        int closing = 0;
+
+        for (char ch : s.toCharArray()) {
+
+            if (ch == '(') {
+                open++;
+            }
+            else {
+                if (open > 0) {
+                    open--;
+                }
+                else {
+                    closing++;
+                }
+            }
+        }
+
+        return open + closing;
+    }
+}
+```
+
+## 4. Detailed Dry Run
+
+Let's take:
+
+```text
+s = "())("
+```
+
+Initially:
+
+```text
+open = 0
+closing = 0
+```
+
+| Character | What happens | open | closing |
+|---|---|---:|---:|
+| `(` | Opening bracket found, increment open | 1 | 0 |
+| `)` | Matches existing opening bracket, decrement open | 0 | 0 |
+| `)` | No opening bracket available, increment closing | 0 | 1 |
+| `(` | Opening bracket found, increment open | 1 | 1 |
+
+At the end:
+
+```text
+open = 1
+closing = 1
+```
+
+We need:
+- One `)` for the unmatched opening bracket.
+- One `(` for the unmatched closing bracket.
+
+Final answer:
+
+```text
+1 + 1 = 2
+```
+
+## 5. Complexity Analysis
+
+**Time Complexity: O(N)**
+
+We traverse the string only once.
+
+**Space Complexity: O(1)**
+
+We use only two counter variables. No extra data structure is required.
+
+## 6. Important Things to Remember
+
+- `open` counts unmatched opening brackets.
+- `closing` counts unmatched closing brackets.
+- A closing bracket can match an opening bracket only if `open > 0`.
+- Final answer = `open + closing`.
+- This problem can be solved without using an actual Stack.
