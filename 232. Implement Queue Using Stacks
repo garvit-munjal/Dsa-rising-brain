@@ -1,0 +1,351 @@
+# 232. Implement Queue Using Stacks
+
+**Difficulty:** Easy  
+**Pattern:** Stack  
+**Topic:** Queue
+
+## 1. Understand the Question
+
+You need to implement a **Queue using only two Stacks**.
+
+First understand the difference:
+
+**Stack – LIFO (Last In, First Out)**
+
+The last element inserted is removed first.
+
+Example:
+
+```text
+Push: 1, 2, 3
+
+Pop → 3
+```
+
+**Queue – FIFO (First In, First Out)**
+
+The first element inserted is removed first.
+
+Example:
+
+```text
+Push: 1, 2, 3
+
+Pop → 1
+```
+
+Our task is to use two stacks to achieve Queue behaviour.
+
+### Functions to Implement
+
+| Function | What it does |
+|---|---|
+| `push(x)` | Inserts x at the back |
+| `pop()` | Removes and returns the front element |
+| `peek()` | Returns the front element without removing it |
+| `empty()` | Checks whether the queue is empty |
+
+## 2. Approach — Two Stacks
+
+We create two stacks:
+
+```java
+Stack<Integer> st1 = new Stack<>();
+Stack<Integer> st2 = new Stack<>();
+```
+
+**Stack 1 (`st1`):** Stores newly inserted elements.
+
+**Stack 2 (`st2`):** Helps us access elements in Queue order.
+
+### Step 1: push()
+
+```java
+public void push(int x) {
+    st1.push(x);
+}
+```
+
+Simply insert the new element into `st1`.
+
+### Step 2: pop()
+
+```java
+public int pop() {
+
+    if (st2.isEmpty()) {
+
+        while (!st1.isEmpty()) {
+            st2.push(st1.pop());
+        }
+    }
+
+    return st2.pop();
+}
+```
+
+This is the most important part.
+
+First, check whether `st2` is empty.
+
+- If it is not empty, directly remove from `st2`.
+- If it is empty, transfer all elements from `st1` to `st2`.
+
+Why transfer?
+
+Because transferring reverses the order of elements.
+
+Example:
+
+Initially:
+
+```text
+st1 = [1, 2, 3]
+```
+
+Transfer elements one by one:
+
+```text
+st1.pop() = 3 → st2.push(3)
+st1.pop() = 2 → st2.push(2)
+st1.pop() = 1 → st2.push(1)
+```
+
+Now:
+
+```text
+st1 = []
+st2 = [3, 2, 1]
+```
+
+The top of `st2` is now `1`, which is the first element inserted into the queue.
+
+So:
+
+```java
+return st2.pop();
+```
+
+Returns `1`.
+
+### Step 3: peek()
+
+```java
+public int peek() {
+
+    if (st2.isEmpty()) {
+
+        while (!st1.isEmpty()) {
+            st2.push(st1.pop());
+        }
+    }
+
+    return st2.peek();
+}
+```
+
+The logic is exactly the same as `pop()`.
+
+The only difference:
+
+- `pop()` removes the front element.
+- `peek()` only returns the front element without removing it.
+
+### Step 4: empty()
+
+```java
+public boolean empty() {
+    return st1.isEmpty() && st2.isEmpty();
+}
+```
+
+The queue is empty only when BOTH stacks are empty.
+
+## 3. Complete Java Code
+
+```java
+class MyQueue {
+
+    Stack<Integer> st1 = new Stack<>();
+    Stack<Integer> st2 = new Stack<>();
+
+    public void push(int x) {
+        st1.push(x);
+    }
+
+    public int pop() {
+
+        if (st2.isEmpty()) {
+
+            while (!st1.isEmpty()) {
+                st2.push(st1.pop());
+            }
+        }
+
+        return st2.pop();
+    }
+
+    public int peek() {
+
+        if (st2.isEmpty()) {
+
+            while (!st1.isEmpty()) {
+                st2.push(st1.pop());
+            }
+        }
+
+        return st2.peek();
+    }
+
+    public boolean empty() {
+        return st1.isEmpty() && st2.isEmpty();
+    }
+}
+```
+
+## 4. Detailed Dry Run
+
+Let's perform these operations:
+
+```text
+push(1)
+push(2)
+push(3)
+peek()
+pop()
+pop()
+```
+
+**Initially:**
+
+```text
+st1 = []
+st2 = []
+```
+
+### Operation 1: push(1)
+
+Push 1 into st1.
+
+```text
+st1 = [1]
+st2 = []
+```
+
+### Operation 2: push(2)
+
+```text
+st1 = [1, 2]
+st2 = []
+```
+
+### Operation 3: push(3)
+
+```text
+st1 = [1, 2, 3]
+st2 = []
+```
+
+### Operation 4: peek()
+
+`st2` is empty, so transfer all elements.
+
+```text
+st1 = []
+st2 = [3, 2, 1]
+```
+
+Now:
+
+```java
+return st2.peek();
+```
+
+Returns `1`.
+
+Notice that `1` is still present because peek does not remove it.
+
+### Operation 5: pop()
+
+`st2` is not empty, so no transfer is needed.
+
+```java
+return st2.pop();
+```
+
+Returns `1`.
+
+Now:
+
+```text
+st1 = []
+st2 = [3, 2]
+```
+
+### Operation 6: pop()
+
+Again, `st2` is not empty.
+
+Returns `2`.
+
+Final state:
+
+```text
+st1 = []
+st2 = [3]
+```
+
+The queue now contains only `3`.
+
+## 5. Why Do We Transfer Only When st2 Is Empty?
+
+This is very important.
+
+Suppose:
+
+```text
+st1 = [4, 5]
+st2 = [3, 2]
+```
+
+The queue order is:
+
+```text
+2 → 3 → 4 → 5
+```
+
+We must remove `2` first, then `3`.
+
+If we transfer `st1` into `st2` immediately, the order of the existing queue elements could get mixed up.
+
+Therefore, we transfer only when `st2` becomes empty.
+
+## 6. Complexity Analysis
+
+| Operation | Time Complexity |
+|---|---|
+| `push()` | O(1) |
+| `pop()` | O(1) amortized |
+| `peek()` | O(1) amortized |
+| `empty()` | O(1) |
+
+**Why is pop/peek amortized O(1)?**
+
+A single transfer can take O(N) time, but each element is transferred from `st1` to `st2` at most once.
+
+Across multiple operations, the total work is linear, so the average cost per operation is O(1).
+
+**Space Complexity: O(N)**
+
+Both stacks together store at most N elements.
+
+## 7. Important Things to Remember
+
+- Stack follows LIFO.
+- Queue follows FIFO.
+- `st1` stores incoming elements.
+- `st2` provides outgoing elements in queue order.
+- Transfer elements only when `st2` is empty.
+- `pop()` removes the front element.
+- `peek()` returns the front without removing it.
+- Both stacks must be empty for the queue to be empty.
