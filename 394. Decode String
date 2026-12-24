@@ -1,0 +1,719 @@
+ 
+# 394. Decode String
+
+**Difficulty:** Medium  
+**Pattern:** Stack + StringBuilder  
+**Topic:** String, Stack
+
+## 1. Understand the Question
+
+We are given an encoded string and need to return its decoded version.
+
+The encoding format is:
+
+```text
+k[string]
+```
+
+It means that whatever is inside the square brackets must be repeated `k` times.
+
+### Example 1
+
+```text
+Input:  3[a]
+Output: aaa
+```
+
+Why?
+
+- `3` means repeat 3 times.
+- `a` is the string inside the brackets.
+
+Therefore:
+
+```text
+a + a + a = aaa
+```
+
+### Example 2
+
+```text
+Input:  2[abc]
+Output: abcabc
+```
+
+We repeat `abc` twice.
+
+### Example 3: Nested brackets
+
+```text
+Input:  3[a2[c]]
+Output: accaccacc
+```
+
+Let's understand this:
+
+First, decode the innermost part:
+
+```text
+2[c] = cc
+```
+
+Now the expression becomes:
+
+```text
+3[a + cc]
+```
+
+So:
+
+```text
+3[acc] = accaccacc
+```
+
+**Important:** Brackets can be nested, which means one encoded string can exist inside another encoded string.
+
+That's why a stack is useful.
+
+## 2. Java Code
+
+```java
+import java.util.*;
+
+class Solution {
+    public String decodeString(String s) {
+
+        Stack<Character> stack = new Stack<>();
+
+        for (char ch : s.toCharArray()) {
+
+            if (ch != ']') {
+                stack.push(ch);
+            }
+
+            else {
+
+                StringBuilder str = new StringBuilder();
+
+                while (stack.peek() != '[') {
+                    str.insert(0, stack.pop());
+                }
+
+                stack.pop();
+
+                StringBuilder num = new StringBuilder();
+
+                while (!stack.isEmpty() &&
+                       Character.isDigit(stack.peek())) {
+
+                    num.insert(0, stack.pop());
+                }
+
+                int repeat = Integer.parseInt(num.toString());
+
+                StringBuilder repeated = new StringBuilder();
+
+                for (int i = 0; i < repeat; i++) {
+                    repeated.append(str);
+                }
+
+                for (char c : repeated.toString().toCharArray()) {
+                    stack.push(c);
+                }
+            }
+        }
+
+        StringBuilder result = new StringBuilder();
+
+        while (!stack.isEmpty()) {
+            result.insert(0, stack.pop());
+        }
+
+        return result.toString();
+    }
+}
+```
+
+## 3. Understand the Variables
+
+Before understanding the code, let's understand what each variable does.
+
+| Variable | Purpose |
+|---|---|
+| `stack` | Temporarily stores characters |
+| `ch` | Current character being read |
+| `str` | Stores the string inside the brackets |
+| `num` | Stores the repetition number |
+| `repeat` | Integer value of the repetition number |
+| `repeated` | Stores the decoded, repeated string |
+| `result` | Stores the final decoded answer |
+
+We use `Stack<Character>` because we want to store individual characters.
+
+For example, if we push `a`, `b`, and `c`, the stack looks like:
+
+```text
+Top -> c
+       b
+       a
+```
+
+Remember: Stack follows LIFO (Last In, First Out).
+
+## 4. Understand the Code Step by Step
+
+### Part A: Create a stack
+
+```java
+Stack<Character> stack = new Stack<>();
+```
+
+We create an empty stack to store characters from the input string.
+
+### Part B: Read the string character by character
+
+```java
+for (char ch : s.toCharArray())
+```
+
+This means:
+
+Take each character from the input string, one at a time.
+
+For example:
+
+```text
+s = "3[a]"
+```
+
+The loop reads:
+
+```text
+'3'
+'['
+'a'
+']'
+```
+
+### Part C: Push everything except closing bracket
+
+```java
+if (ch != ']') {
+    stack.push(ch);
+}
+```
+
+If the current character is not `]`, simply push it into the stack.
+
+For example:
+
+```text
+Input: 3[a
+```
+
+Stack will contain:
+
+```text
+Top -> a
+       [
+       3
+```
+
+Why don't we process these characters immediately?
+
+Because we need to wait until we encounter `]`. Only then do we know that the encoded string inside the brackets is complete.
+
+### Part D: When we encounter `]`
+
+```java
+else {
+    StringBuilder str = new StringBuilder();
+
+    while (stack.peek() != '[') {
+        str.insert(0, stack.pop());
+    }
+}
+```
+
+This is the most important part.
+
+When we encounter `]`, we know that a complete encoded section has ended.
+
+Now we need to extract the string inside the brackets.
+
+Suppose our stack is:
+
+```text
+Top -> c
+       b
+       a
+       [
+       3
+```
+
+We want to extract `abc`.
+
+The loop:
+
+```java
+while (stack.peek() != '[')
+```
+
+means:
+
+Keep removing characters from the stack until the top character is `[`.
+
+Inside the loop:
+
+```java
+str.insert(0, stack.pop());
+```
+
+Let's understand this carefully.
+
+1. `stack.pop()` removes the top character.
+2. `str.insert(0, ...)` inserts that character at the beginning of the StringBuilder.
+
+Why insert at index 0?
+
+Because a stack reverses the order in which we remove characters.
+
+Example:
+
+| Operation | Removed character | str |
+|---|---|---|
+| First | c | c |
+| Second | b | bc |
+| Third | a | abc |
+
+If we simply used `append()`, the answer would become `cba`.
+
+Using `insert(0, ...)` gives us the correct original order: `abc`.
+
+### Part E: Remove the opening bracket
+
+```java
+stack.pop();
+```
+
+After extracting the string, the top of the stack is now `[`.
+
+We remove it because we no longer need that opening bracket.
+
+### Part F: Extract the repetition number
+
+```java
+StringBuilder num = new StringBuilder();
+
+while (!stack.isEmpty() &&
+       Character.isDigit(stack.peek())) {
+
+    num.insert(0, stack.pop());
+}
+```
+
+Now we need to find how many times the extracted string should repeat.
+
+For example:
+
+```text
+3[abc]
+```
+
+After removing `abc` and `[`, the top of the stack is `3`.
+
+This loop checks:
+
+```java
+Character.isDigit(stack.peek())
+```
+
+It asks: Is the top character a digit?
+
+If yes, remove it and insert it at the beginning of `num`.
+
+Why do we need `!stack.isEmpty()`?
+
+Because we must make sure the stack is not empty before checking its top element.
+
+We use `insert(0, ...)` here too, so multiple-digit numbers are collected in the correct order.
+
+For example, `12[ab]` should give us `12`, not `21`.
+
+### Part G: Convert the number into an integer
+
+```java
+int repeat = Integer.parseInt(num.toString());
+```
+
+`num` is a StringBuilder.
+
+We convert it into a String using:
+
+```java
+num.toString()
+```
+
+Then convert that String into an integer using:
+
+```java
+Integer.parseInt()
+```
+
+For example:
+
+```text
+num = "3"
+repeat = 3
+```
+
+### Part H: Repeat the extracted string
+
+```java
+StringBuilder repeated = new StringBuilder();
+
+for (int i = 0; i < repeat; i++) {
+    repeated.append(str);
+}
+```
+
+Suppose:
+
+```text
+str = "abc"
+repeat = 3
+```
+
+The loop runs three times.
+
+| Iteration | repeated |
+|---|---|
+| Initially | empty |
+| i = 0 | abc |
+| i = 1 | abcabc |
+| i = 2 | abcabcabc |
+
+Now `repeated` contains the decoded string.
+
+### Part I: Push the decoded string back into the stack
+
+```java
+for (char c : repeated.toString().toCharArray()) {
+    stack.push(c);
+}
+```
+
+We take every character of the decoded string and push it back into the stack.
+
+For example:
+
+```text
+repeated = "abcabc"
+```
+
+We push:
+
+```text
+a
+b
+c
+a
+b
+c
+```
+
+Why do we push it back?
+
+Because there might be another set of brackets outside the current brackets.
+
+For example:
+
+```text
+2[3[a]]
+```
+
+First, we decode `3[a]` into `aaa`.
+
+Then we push `aaa` back into the stack.
+
+The outer `2[...]` can now use that decoded string and repeat it twice.
+
+This is how nested brackets are handled.
+
+### Part J: Build the final answer
+
+```java
+StringBuilder result = new StringBuilder();
+
+while (!stack.isEmpty()) {
+    result.insert(0, stack.pop());
+}
+
+return result.toString();
+```
+
+After the entire input has been processed, the stack contains the decoded characters.
+
+We remove them one by one.
+
+Again, we use:
+
+```java
+result.insert(0, stack.pop());
+```
+
+because popping reverses the character order.
+
+Finally, we return the decoded string.
+
+## 5. Complete Dry Run: 3[a2[c]]
+
+Let's take the nested example because it covers the important parts of the question.
+
+```text
+Input: 3[a2[c]]
+Expected output: accaccacc
+```
+
+We will process each character one by one.
+
+### Step 1: Read '3'
+
+`3` is not a closing bracket, so push it.
+
+```text
+Stack: [3]
+```
+
+### Step 2: Read '['
+
+Push it.
+
+```text
+Stack: [3, []
+```
+
+### Step 3: Read 'a'
+
+Push it.
+
+```text
+Stack: [3, [, a]
+```
+
+### Step 4: Read '2'
+
+Push it.
+
+```text
+Stack: [3, [, a, 2]
+```
+
+### Step 5: Read '['
+
+Push it.
+
+```text
+Stack: [3, [, a, 2, []
+```
+
+### Step 6: Read 'c'
+
+Push it.
+
+```text
+Stack: [3, [, a, 2, [, c]
+```
+
+### Step 7: Read ']'
+
+Now we enter the `else` block.
+
+First, extract the string inside the nearest opening bracket.
+
+```java
+while (stack.peek() != '[') {
+    str.insert(0, stack.pop());
+}
+```
+
+We remove `c`.
+
+```text
+str = "c"
+```
+
+Now the top of the stack is `[`.
+
+Remove it:
+
+```java
+stack.pop();
+```
+
+Stack is now:
+
+```text
+[3, [, a, 2]
+```
+
+Next, extract the number:
+
+```java
+while (!stack.isEmpty() && Character.isDigit(stack.peek()))
+```
+
+The top is `2`, so we remove it.
+
+```text
+num = "2"
+```
+
+Now convert it:
+
+```java
+repeat = 2
+```
+
+Next, repeat the string:
+
+```java
+for (int i = 0; i < repeat; i++) {
+    repeated.append(str);
+}
+```
+
+The result becomes:
+
+```text
+repeated = "cc"
+```
+
+Now push both characters back into the stack.
+
+```text
+Stack: [3, [, a, c, c]
+```
+
+**Notice what happened:** We decoded `2[c]` into `cc`.
+
+### Step 8: Read the next ']'
+
+Now we have:
+
+```text
+Stack: [3, [, a, c, c]
+```
+
+We encounter another closing bracket.
+
+Extract the string until `[`:
+
+- Pop `c`, insert at beginning → `c`
+- Pop `c`, insert at beginning → `cc`
+- Pop `a`, insert at beginning → `acc`
+
+Now:
+
+```text
+str = "acc"
+```
+
+Remove `[`.
+
+Stack:
+
+```text
+[3]
+```
+
+Extract the repetition number:
+
+```text
+num = "3"
+repeat = 3
+```
+
+Repeat `acc` three times:
+
+| Iteration | repeated |
+|---|---|
+| 1 | acc |
+| 2 | accacc |
+| 3 | accaccacc |
+
+Now push all these characters into the stack.
+
+```text
+Stack contains: accaccacc
+```
+
+### Step 9: Finish the loop
+
+There are no more input characters.
+
+Now we build the final result:
+
+```java
+while (!stack.isEmpty()) {
+    result.insert(0, stack.pop());
+}
+```
+
+We remove all characters and insert them at the beginning to maintain their correct order.
+
+Final answer:
+
+```text
+accaccacc
+```
+
+## 6. Why Does This Approach Work?
+
+The most important idea is that we always decode the innermost brackets first.
+
+For example:
+
+```text
+3[a2[c]]
+```
+
+First:
+
+```text
+2[c] = cc
+```
+
+Then:
+
+```text
+3[acc] = accaccacc
+```
+
+After decoding one bracket section, we push its decoded characters back into the stack.
+
+That allows the outer bracket section to use the already decoded string.
+
+## 7. Time and Space Complexity
+
+Let:
+
+- N = length of the encoded input.
+- M = length of the decoded output.
+
+**Time Complexity:** O(N + M) for this implementation, because we scan the input, build repeated strings, and push/pop the decoded characters. The `insert(0, ...)` operations can also shift existing characters, so this implementation may take more time than an optimized approach.
+
+**Space Complexity:** O(N + M) for the stack and intermediate/final strings.
+
+## 8. Important Things to Remember
+
+- `stack.push(ch)` stores characters.
+- `stack.peek()` checks the top without removing it.
+- `stack.pop()` removes and returns the top.
+- `ch != ']'` means push the character.
+- When `]` appears, decode the completed bracket section.
+- `str.insert(0, stack.pop())` maintains the correct character order.
+- `Character.isDigit()` checks whether a character is a digit.
+- `Integer.parseInt()` converts the repetition number into an integer.
+- Push the decoded string back into the stack to handle outer/nested brackets.
+- Decode the innermost brackets first.
