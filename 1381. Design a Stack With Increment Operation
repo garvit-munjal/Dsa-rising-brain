@@ -1,0 +1,337 @@
+ 
+# 1381. Design a Stack With Increment Operation
+
+**Difficulty:** Medium  
+**Pattern:** Stack + Lazy Propagation  
+**Topic:** Arrays, Stack Design
+
+## 1. Understand the Question
+
+We need to design a stack that supports four operations:
+
+1. `CustomStack(maxSize)` – Create a stack with a maximum capacity.
+2. `push(x)` – Add `x` to the top, only if the stack is not full.
+3. `pop()` – Remove and return the top element. Return `-1` if empty.
+4. `increment(k, val)` – Add `val` to the bottom `k` elements.
+
+**Important:** If the stack contains fewer than `k` elements, increment all existing elements.
+
+### Example
+
+Suppose the stack is:
+
+`[1, 2, 3]`
+
+Here, `3` is the top.
+
+`increment(2, 100)` means increment the bottom two elements:
+
+- 1 becomes 101
+- 2 becomes 102
+- 3 remains 3
+
+New stack:
+
+`[101, 102, 3]`
+
+## 2. Java Code
+
+```java
+class CustomStack {
+
+    int[] stack;
+    int[] inc;
+
+    int index;
+    int maxSize;
+
+    public CustomStack(int maxSize) {
+
+        this.maxSize = maxSize;
+
+        stack = new int[maxSize];
+        inc = new int[maxSize];
+
+        index = -1;
+    }
+
+    public void push(int x) {
+
+        if (index == maxSize - 1) {
+            return;
+        }
+
+        index++;
+        stack[index] = x;
+    }
+
+    public int pop() {
+
+        if (index == -1) {
+            return -1;
+        }
+
+        int result = stack[index] + inc[index];
+
+        if (index > 0) {
+            inc[index - 1] += inc[index];
+        }
+
+        inc[index] = 0;
+
+        index--;
+
+        return result;
+    }
+
+    public void increment(int k, int val) {
+
+        int idx = Math.min(k - 1, index);
+
+        if (idx >= 0) {
+            inc[idx] += val;
+        }
+    }
+}
+```
+
+## 3. Understand the Variables
+
+- `stack[]`: Stores the actual elements pushed into the stack.
+- `inc[]`: Stores pending increments for elements.
+- `index`: Points to the current top of the stack.
+- `maxSize`: Maximum capacity of the stack.
+
+Initially, `index = -1`, which means the stack is empty.
+
+## 4. Understand the Approach
+
+The important idea is that we do not immediately increment every element.
+
+Instead, we store the increment in the `inc[]` array and apply it when elements are popped.
+
+### A. push(x)
+
+```java
+if (index == maxSize - 1) {
+    return;
+}
+
+index++;
+stack[index] = x;
+```
+
+- If the stack is full, do nothing.
+- Otherwise, increase the index and insert the element.
+
+### B. increment(k, val)
+
+```java
+int idx = Math.min(k - 1, index);
+
+if (idx >= 0) {
+    inc[idx] += val;
+}
+```
+
+This is the most important part.
+
+Suppose:
+
+`stack = [1, 2, 3]`
+
+And we call:
+
+`increment(2, 100)`
+
+We need to increment the bottom two elements.
+
+Instead of updating both elements, we do:
+
+`inc[1] += 100`
+
+Now:
+
+| Array | Index 0 | Index 1 | Index 2 |
+|---|---:|---:|---:|
+| stack | 1 | 2 | 3 |
+| inc | 0 | 100 | 0 |
+
+The increment is stored at index 1.
+
+Why index 1?
+
+Because index 1 is the highest index among the bottom two elements. When we pop the top element, the increment will be passed down to the next element.
+
+### C. pop()
+
+```java
+int result = stack[index] + inc[index];
+
+if (index > 0) {
+    inc[index - 1] += inc[index];
+}
+
+inc[index] = 0;
+
+index--;
+
+return result;
+```
+
+There are four important steps:
+
+1. Add the pending increment to the top element.
+2. Pass that increment to the element below.
+3. Clear the increment at the current index.
+4. Decrease the index and return the result.
+
+## 5. Dry Run
+
+Let's take:
+
+```text
+CustomStack(3)
+
+push(1)
+push(2)
+push(3)
+increment(2, 100)
+pop()
+pop()
+pop()
+```
+
+**Step 1: Push 1, 2, 3**
+
+| Index | 0 | 1 | 2 |
+|---|---:|---:|---:|
+| stack | 1 | 2 | 3 |
+| inc | 0 | 0 | 0 |
+
+Current stack: `[1, 2, 3]`
+
+**Step 2: increment(2, 100)**
+
+Calculate:
+
+```java
+idx = Math.min(2 - 1, 2);
+idx = 1;
+```
+
+Now:
+
+```java
+inc[1] += 100;
+```
+
+| Index | 0 | 1 | 2 |
+|---|---:|---:|---:|
+| stack | 1 | 2 | 3 |
+| inc | 0 | 100 | 0 |
+
+Notice that we haven't changed the actual stack array.
+
+**Step 3: First pop()**
+
+Current top is index 2.
+
+```java
+result = stack[2] + inc[2];
+result = 3 + 0;
+result = 3;
+```
+
+Pass its increment to the element below:
+
+```java
+inc[1] += inc[2];
+```
+
+So `inc[1]` remains 100.
+
+Returned value: `3`
+
+**Step 4: Second pop()**
+
+Current top is index 1.
+
+```java
+result = stack[1] + inc[1];
+result = 2 + 100;
+result = 102;
+```
+
+Pass the increment to the element below:
+
+```java
+inc[0] += inc[1];
+```
+
+Now `inc[0] = 100`.
+
+Returned value: `102`
+
+**Step 5: Third pop()**
+
+Current top is index 0.
+
+```java
+result = stack[0] + inc[0];
+result = 1 + 100;
+result = 101;
+```
+
+Returned value: `101`
+
+Final pop results:
+
+```text
+3, 102, 101
+```
+
+The stack has correctly applied the increment to its bottom two elements.
+
+## 6. Why Do We Pass the Increment Down?
+
+Imagine the stack:
+
+```text
+Bottom       Top
+  1           3
+  2
+  3
+```
+
+If we increment the bottom two elements, we store the increment at index 1.
+
+When the top element is popped, its pending increment (if any) is passed to index 1.
+
+When index 1 is popped, its pending increment is passed to index 0.
+
+This is how we apply increments to the correct elements without updating all of them immediately.
+
+## 7. Time and Space Complexity
+
+| Operation | Time Complexity |
+|---|---|
+| Constructor | O(N) |
+| push() | O(1) |
+| pop() | O(1) |
+| increment() | O(1) |
+
+**Space Complexity:** O(N)
+
+We use two arrays of size `maxSize`.
+
+## 8. Important Things to Remember
+
+- `index = -1` means the stack is empty.
+- `index = maxSize - 1` means the stack is full.
+- `stack[]` stores the original values.
+- `inc[]` stores pending increments.
+- `Math.min(k - 1, index)` handles cases where fewer than `k` elements exist.
+- Increment is stored lazily, not applied to every element immediately.
+- During pop, the pending increment is passed to the element below.
+- All three stack operations take O(1) time.
