@@ -1,0 +1,391 @@
+
+# 142. Linked List Cycle II
+
+**Difficulty:** Medium  
+**Pattern:** Slow and Fast Pointers (Floyd's Cycle Detection)  
+**Topic:** Linked List
+
+## 1. Understand the Question
+
+In the previous problem, **Linked List Cycle**, we only had to check whether a cycle exists.
+
+In this problem, we need to find the **exact node where the cycle begins**.
+
+Consider:
+
+```text
+3 → 2 → 0 → -4
+    ↑         ↓
+    ← ← ← ← ←
+```
+
+Here, the last node `-4` points back to node `2`.
+
+So:
+- A cycle exists.
+- The cycle begins at node `2`.
+
+Our task is to return node `2`.
+
+If there is no cycle, return `null`.
+
+**Important:** We need to return the actual node, not just its value.
+
+## 2. Java Code
+
+This is the same approach as in your screenshot.
+
+```java
+public class Solution {
+    public ListNode detectCycle(ListNode head) {
+
+        ListNode slow = head;
+        ListNode fast = head;
+
+        while (fast != null && fast.next != null) {
+
+            slow = slow.next;
+            fast = fast.next.next;
+
+            if (slow == fast) {
+
+                ListNode newNode = head;
+
+                while (slow != newNode) {
+                    slow = slow.next;
+                    newNode = newNode.next;
+                }
+
+                return newNode;
+            }
+        }
+
+        return null;
+    }
+}
+```
+
+## 3. Understand the First Part
+
+```java
+ListNode slow = head;
+ListNode fast = head;
+```
+
+We create two pointers.
+
+- `slow` moves one node at a time.
+- `fast` moves two nodes at a time.
+
+This is exactly what we did in Problem 141.
+
+```java
+while (fast != null && fast.next != null) {
+
+    slow = slow.next;
+    fast = fast.next.next;
+```
+
+We move both pointers.
+
+Now check:
+
+```java
+if (slow == fast)
+```
+
+If both pointers meet, we know that a cycle exists.
+
+But remember:
+
+**Meeting inside the cycle does not necessarily mean they have met at the starting point of the cycle.**
+
+For example, they might meet at node `0`, even though the cycle starts at node `2`.
+
+We need another step to find the actual starting node.
+
+## 4. The Most Important Part
+
+Look at these lines:
+
+```java
+ListNode newNode = head;
+
+while (slow != newNode) {
+    slow = slow.next;
+    newNode = newNode.next;
+}
+
+return newNode;
+```
+
+Let's understand this slowly.
+
+After detecting the cycle:
+
+1. Keep `slow` at the meeting point.
+2. Create another pointer called `newNode`.
+3. Start `newNode` from the original head.
+4. Move both pointers one step at a time.
+5. When they meet, that node is the cycle's starting point.
+
+Why does this work?
+
+There is a mathematical reason behind it, which we will understand after the dry run.
+
+## 5. Complete Dry Run
+
+Let's use the example from the question.
+
+```text
+3 → 2 → 0 → -4
+    ↑         ↓
+    ← ← ← ← ←
+```
+
+The cycle starts at node `2`.
+
+Initially:
+
+```text
+slow = 3
+fast = 3
+```
+
+### Part A: Find the meeting point
+
+**Iteration 1**
+
+Move slow one step:
+
+```text
+slow = 2
+```
+
+Move fast two steps:
+
+```text
+fast = 0
+```
+
+They are not equal.
+
+**Iteration 2**
+
+Move slow one step:
+
+```text
+slow = 0
+```
+
+Move fast two steps:
+
+```text
+fast = 2
+```
+
+They are not equal.
+
+**Iteration 3**
+
+Move slow one step:
+
+```text
+slow = -4
+```
+
+Move fast two steps:
+
+```text
+fast = -4
+```
+
+Both pointers meet at `-4`.
+
+So:
+
+```java
+if (slow == fast)
+```
+
+is true.
+
+<text weight="semibold" color="success">Cycle detected!</text>
+
+But the cycle starts at `2`, not `-4`.
+
+### Part B: Find the cycle starting point
+
+Now execute:
+
+```java
+ListNode newNode = head;
+```
+
+Remember:
+- `slow` is at `-4`.
+- `newNode` is at `3`.
+
+Current state:
+
+```text
+slow    = -4
+newNode = 3
+```
+
+Now:
+
+```java
+while (slow != newNode)
+```
+
+Both pointers move one step at a time.
+
+| Step | slow | newNode |
+|---|---:|---:|
+| Initially | -4 | 3 |
+| 1 | 2 | 2 |
+
+Let's understand that movement.
+
+**Slow moves:**
+
+```text
+-4 → 2
+```
+
+Because `-4.next` points to node `2`.
+
+**newNode moves:**
+
+```text
+3 → 2
+```
+
+Because node `3.next` points to node `2`.
+
+Now:
+
+```java
+slow == newNode
+```
+
+Both pointers are at node `2`.
+
+The while loop stops.
+
+Finally:
+
+```java
+return newNode;
+```
+
+Output:
+
+```text
+Node 2
+```
+
+This is exactly where the cycle begins.
+
+## 6. Why Does This Work?
+
+Let's understand the mathematical idea.
+
+Consider three distances:
+
+- `L` = distance from head to the cycle's starting node.
+- `C` = length of the cycle.
+- `D` = distance from the cycle's starting node to the meeting point, moving around the cycle.
+
+When slow and fast meet:
+
+- Slow has travelled `L + D`.
+- Fast has travelled twice that distance.
+
+Fast may also have completed one or more extra rounds inside the cycle.
+
+Therefore:
+
+\[
+2(L+D)=L+D+kC
+\]
+
+Here, `k` represents the number of extra cycle rounds fast has completed.
+
+Simplifying:
+
+\[
+L+D=kC
+\]
+
+Therefore:
+
+\[
+L=kC-D
+\]
+
+This tells us that if we start one pointer at the head and keep the other at the meeting point, then move both one step at a time, they will meet at the cycle's starting node.
+
+That's why the second part works.
+
+You don't need to memorize the mathematical derivation immediately. Understand the pointer movement first.
+
+## 7. What If There Is No Cycle?
+
+Consider:
+
+```text
+1 → 2 → 3 → 4 → null
+```
+
+Fast moves two steps at a time.
+
+Eventually, either:
+
+```java
+fast == null
+```
+
+or:
+
+```java
+fast.next == null
+```
+
+The while loop stops.
+
+We never enter the `if (slow == fast)` block.
+
+The method reaches:
+
+```java
+return null;
+```
+
+So no cycle means we return `null`.
+
+## 8. Time and Space Complexity
+
+**Time Complexity: O(N)**
+
+- First part detects the cycle.
+- Second part finds the starting node.
+- Both together take linear time.
+
+**Space Complexity: O(1)**
+
+We only use a few pointers. No extra data structure is created.
+
+## 9. Important Things to Remember
+
+- First, detect whether a cycle exists using slow and fast pointers.
+- Slow moves one step.
+- Fast moves two steps.
+- When they meet, a cycle exists.
+- Create another pointer at `head`.
+- Move both pointers one step at a time.
+- Their next meeting point is the cycle's starting node.
+- If fast reaches null, return null.
+- Time complexity: O(N).
+- Space complexity: O(1).
