@@ -1,0 +1,584 @@
+
+# 316. Remove Duplicate Letters
+
+**Difficulty:** Medium  
+**Pattern:** Monotonic Stack + Greedy  
+**Topic:** String, Stack, Arrays
+
+## 1. Understand the Question
+
+We are given a string `s`.
+
+We need to:
+1. Remove duplicate characters.
+2. Make sure every character appears exactly once.
+3. Among all possible answers, return the lexicographically smallest string.
+
+**Important:** We cannot rearrange characters. Their original relative order must be maintained.
+
+### What does lexicographically smallest mean?
+
+It means dictionary order.
+
+For example:
+
+```text
+abc < acb
+```
+
+Because we compare from left to right:
+- First character: a = a
+- Second character: b comes before c.
+
+Therefore, `abc` is smaller.
+
+### Example
+
+```text
+Input:  "bcabc"
+Output: "abc"
+```
+
+The characters are:
+
+```text
+b, c, a, b, c
+```
+
+We need to keep one `a`, one `b`, and one `c`.
+
+We can remove the first `b` and first `c`, giving:
+
+```text
+abc
+```
+
+This is the lexicographically smallest valid answer.
+
+## 2. Java Code
+
+This is the same approach as in your screenshot.
+
+```java
+class Solution {
+    public String removeDuplicateLetters(String s) {
+
+        int[] lastIndex = new int[26];
+        boolean[] visited = new boolean[26];
+
+        for (int i = 0; i < s.length(); i++) {
+            lastIndex[s.charAt(i) - 'a'] = i;
+        }
+
+        StringBuilder stack = new StringBuilder();
+
+        for (int i = 0; i < s.length(); i++) {
+
+            char ch = s.charAt(i);
+
+            if (visited[ch - 'a']) {
+                continue;
+            }
+
+            while (!stack.isEmpty() &&
+                   stack.charAt(stack.length() - 1) > ch &&
+                   lastIndex[stack.charAt(stack.length() - 1) - 'a'] > i) {
+
+                visited[stack.charAt(stack.length() - 1) - 'a'] = false;
+
+                stack.deleteCharAt(stack.length() - 1);
+            }
+
+            stack.append(ch);
+            visited[ch - 'a'] = true;
+        }
+
+        return stack.toString();
+    }
+}
+```
+
+## 3. Understand the Variables
+
+| Variable | Purpose |
+|---|---|
+| `lastIndex[]` | Stores the last occurrence of every character |
+| `visited[]` | Tells whether a character is already in our stack |
+| `stack` | Stores the characters of our answer |
+| `ch` | Current character |
+| `i` | Current index of the input string |
+
+### Why do we need lastIndex?
+
+Suppose the input is:
+
+```text
+s = "bcabc"
+```
+
+The last occurrences are:
+
+| Character | Last index |
+|---|---:|
+| a | 2 |
+| b | 3 |
+| c | 4 |
+
+We need this information because sometimes we want to remove a character from our current answer.
+
+But we can remove it only if that character appears again later.
+
+For example, if we remove `b` at index 0, we can still use the `b` at index 3.
+
+### Why do we need visited?
+
+Suppose we have already included `b` in our answer.
+
+If another `b` appears, we don't need to include it again.
+
+`visited[b - 'a']` tells us whether `b` is already present.
+
+## 4. Understand the Code Step by Step
+
+### Part A: Create the arrays
+
+```java
+int[] lastIndex = new int[26];
+boolean[] visited = new boolean[26];
+```
+
+There are 26 lowercase English letters.
+
+- `lastIndex` stores the last position of each letter.
+- `visited` tracks whether each letter is already included.
+
+Initially, all values in `lastIndex` are 0 and all values in `visited` are false.
+
+### Part B: Find the last occurrence of each character
+
+```java
+for (int i = 0; i < s.length(); i++) {
+    lastIndex[s.charAt(i) - 'a'] = i;
+}
+```
+
+Let's understand:
+
+```java
+s.charAt(i) - 'a'
+```
+
+This converts a lowercase character into an array index.
+
+For example:
+
+| Character | Array index |
+|---|---:|
+| a | 0 |
+| b | 1 |
+| c | 2 |
+| d | 3 |
+
+Suppose:
+
+```text
+s = "bcabc"
+```
+
+We traverse the string:
+
+| i | Character | Update |
+|---|---|---|
+| 0 | b | lastIndex[b] = 0 |
+| 1 | c | lastIndex[c] = 1 |
+| 2 | a | lastIndex[a] = 2 |
+| 3 | b | lastIndex[b] = 3 |
+| 4 | c | lastIndex[c] = 4 |
+
+Notice that when a character appears again, its last index gets updated.
+
+Final values:
+
+```text
+lastIndex[a] = 2
+lastIndex[b] = 3
+lastIndex[c] = 4
+```
+
+### Part C: Create the StringBuilder
+
+```java
+StringBuilder stack = new StringBuilder();
+```
+
+This will work like a stack.
+
+- `append()` adds a character at the end.
+- `charAt(length - 1)` checks the top character.
+- `deleteCharAt(length - 1)` removes the top character.
+
+### Part D: Traverse the string again
+
+```java
+for (int i = 0; i < s.length(); i++) {
+    char ch = s.charAt(i);
+```
+
+We now process every character and decide whether to include it.
+
+### Part E: Check if the character is already visited
+
+```java
+if (visited[ch - 'a']) {
+    continue;
+}
+```
+
+If the character is already in our answer, skip it.
+
+Example:
+
+If `b` is already present and another `b` appears, we skip the second one.
+
+Why?
+
+Because every character must appear exactly once.
+
+### Part F: The most important while loop
+
+```java
+while (!stack.isEmpty() &&
+       stack.charAt(stack.length() - 1) > ch &&
+       lastIndex[stack.charAt(stack.length() - 1) - 'a'] > i) {
+```
+
+This loop checks three conditions.
+
+**Condition 1:**
+
+```java
+!stack.isEmpty()
+```
+
+The stack must not be empty.
+
+**Condition 2:**
+
+```java
+stack.charAt(stack.length() - 1) > ch
+```
+
+The last character in our answer must be greater than the current character.
+
+Why?
+
+Because we want the lexicographically smallest answer.
+
+Example:
+
+```text
+stack = "b"
+ch = 'a'
+```
+
+Since `b > a`, keeping `b` before `a` would give us a bigger answer.
+
+So we consider removing `b`.
+
+**Condition 3:**
+
+```java
+lastIndex[stack.charAt(stack.length() - 1) - 'a'] > i
+```
+
+This checks whether the character at the top of the stack appears again later.
+
+Why is this necessary?
+
+Suppose we remove `b` from the stack.
+
+We must make sure another `b` exists later so that we can include it again.
+
+If there is no future `b`, removing it would mean losing that character completely.
+
+Therefore, we remove a character only if it appears again later.
+
+### Part G: Mark the removed character as not visited
+
+```java
+visited[stack.charAt(stack.length() - 1) - 'a'] = false;
+```
+
+Suppose we remove `b`.
+
+We must set:
+
+```java
+visited[b - 'a'] = false;
+```
+
+Why?
+
+Because we have removed `b` from our answer.
+
+If another `b` appears later, we should be allowed to include it again.
+
+### Part H: Remove the character
+
+```java
+stack.deleteCharAt(stack.length() - 1);
+```
+
+This removes the last character from our StringBuilder.
+
+We repeat this while the while-loop conditions remain true.
+
+### Part I: Add the current character
+
+```java
+stack.append(ch);
+visited[ch - 'a'] = true;
+```
+
+After removing any unnecessary characters:
+
+- Add the current character.
+- Mark it as visited.
+
+### Part J: Return the answer
+
+```java
+return stack.toString();
+```
+
+Convert the StringBuilder into a String and return it.
+
+## 5. Complete Dry Run
+
+Let's use:
+
+```text
+s = "bcabc"
+```
+
+### Step 1: Calculate lastIndex
+
+| Character | Last occurrence |
+|---|---:|
+| a | 2 |
+| b | 3 |
+| c | 4 |
+
+Now start with an empty stack.
+
+```text
+stack = ""
+```
+
+### Step 2: i = 0, ch = 'b'
+
+Is `b` already visited?
+
+No.
+
+Is the stack empty?
+
+Yes.
+
+So we directly append `b`.
+
+```text
+stack = "b"
+visited[b] = true
+```
+
+### Step 3: i = 1, ch = 'c'
+
+Is `c` already visited?
+
+No.
+
+Check the while loop:
+
+```text
+Top = b
+Current = c
+
+Is b > c?
+No.
+```
+
+So append `c`.
+
+```text
+stack = "bc"
+```
+
+### Step 4: i = 2, ch = 'a'
+
+Is `a` already visited?
+
+No.
+
+Now check the while loop.
+
+**First comparison:**
+
+```text
+Top = c
+Current = a
+
+Is c > a?
+Yes.
+```
+
+Now check whether `c` appears again later.
+
+```text
+lastIndex[c] = 4
+i = 2
+
+Is 4 > 2?
+Yes.
+```
+
+Both conditions are true.
+
+So remove `c`.
+
+Before removing, mark it as not visited.
+
+```text
+visited[c] = false
+stack = "b"
+```
+
+**Second comparison:**
+
+```text
+Top = b
+Current = a
+
+Is b > a?
+Yes.
+```
+
+Check whether `b` appears again later.
+
+```text
+lastIndex[b] = 3
+i = 2
+
+Is 3 > 2?
+Yes.
+```
+
+Both conditions are true again.
+
+Remove `b`.
+
+```text
+visited[b] = false
+stack = ""
+```
+
+Now the stack is empty, so the while loop stops.
+
+Append `a`.
+
+```text
+stack = "a"
+visited[a] = true
+```
+
+### Step 5: i = 3, ch = 'b'
+
+Is `b` already visited?
+
+No, because we removed it earlier.
+
+The stack is:
+
+```text
+"a"
+```
+
+Compare:
+
+```text
+a > b?
+No.
+```
+
+Append `b`.
+
+```text
+stack = "ab"
+```
+
+### Step 6: i = 4, ch = 'c'
+
+Is `c` already visited?
+
+No, because we removed it earlier.
+
+Compare:
+
+```text
+b > c?
+No.
+```
+
+Append `c`.
+
+```text
+stack = "abc"
+```
+
+We have reached the end of the string.
+
+Final answer:
+
+```text
+"abc"
+```
+
+## 6. Dry Run Summary
+
+| i | Current character | Action | Stack |
+|---:|---|---|---|
+| 0 | b | Append b | b |
+| 1 | c | Append c | bc |
+| 2 | a | Remove c, remove b, append a | a |
+| 3 | b | Append b | ab |
+| 4 | c | Append c | abc |
+
+## 7. Time and Space Complexity
+
+Let N be the length of the string.
+
+**Time Complexity: O(N)**
+
+- First loop calculates last occurrences: O(N).
+- Second loop processes characters: O(N).
+- Every character is pushed once and can be removed at most once.
+
+Therefore, total time is O(N).
+
+**Space Complexity: O(N)**
+
+- StringBuilder can store up to N characters.
+- `lastIndex` and `visited` each have a fixed size of 26.
+
+Therefore, auxiliary space is O(N).
+
+## 8. Important Things to Remember
+
+- Every character must appear exactly once.
+- The answer must be lexicographically smallest.
+- `lastIndex[]` tells us whether a character appears again later.
+- `visited[]` prevents duplicate characters.
+- Remove the top character if it is greater than the current character and appears again later.
+- Mark removed characters as `false` in visited.
+- Append the current character and mark it as visited.
+- This is a greedy + monotonic stack approach.
