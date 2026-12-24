@@ -1,0 +1,338 @@
+
+# 876. Middle of the Linked List
+
+**Difficulty:** Easy  
+**Pattern:** Slow and Fast Pointers  
+**Topic:** Linked List
+
+## 1. Understand the Question
+
+We are given the head of a singly linked list.
+
+We need to return the **middle node** of the linked list.
+
+There are two cases:
+
+**Case 1: Odd number of nodes**
+
+```text
+1 → 2 → 3 → 4 → 5
+```
+
+There is only one middle node: `3`.
+
+Output:
+
+```text
+3 → 4 → 5
+```
+
+**Case 2: Even number of nodes**
+
+```text
+1 → 2 → 3 → 4 → 5 → 6
+```
+
+There are two middle nodes: `3` and `4`.
+
+The question specifically asks us to return the **second middle node**, which is `4`.
+
+Output:
+
+```text
+4 → 5 → 6
+```
+
+**Important:** We return the middle node itself, not just its value. That is why the output shows the remaining linked list starting from the middle.
+
+## 2. Java Code
+
+This is the same approach as in your screenshot.
+
+```java
+class Solution {
+    public ListNode middleNode(ListNode head) {
+
+        ListNode slow = head;
+        ListNode fast = head;
+
+        while (fast != null && fast.next != null) {
+
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+
+        return slow;
+    }
+}
+```
+
+## 3. Understand the Two Pointers
+
+We use two pointers:
+
+```java
+ListNode slow = head;
+ListNode fast = head;
+```
+
+Both start from the first node.
+
+But they move at different speeds.
+
+- `slow` moves one node at a time.
+- `fast` moves two nodes at a time.
+
+Think of two people walking on the same road:
+
+- Person 1 takes one step.
+- Person 2 takes two steps.
+
+The second person will reach the end first.
+
+When `fast` reaches the end, `slow` will be at the middle.
+
+That's the entire logic!
+
+## 4. Understand the While Condition
+
+```java
+while (fast != null && fast.next != null)
+```
+
+We check two things:
+
+1. `fast != null`: Fast pointer must point to an existing node.
+2. `fast.next != null`: The next node must also exist.
+
+Why do we need both?
+
+Because inside the loop we execute:
+
+```java
+fast = fast.next.next;
+```
+
+If `fast` or `fast.next` is null, accessing the next node could cause a NullPointerException.
+
+## 5. Understand the Two Updates
+
+```java
+slow = slow.next;
+fast = fast.next.next;
+```
+
+First, slow moves one step.
+
+Then fast moves two steps.
+
+Both movements happen in every iteration.
+
+## 6. Complete Dry Run — Odd Number of Nodes
+
+Input:
+
+```text
+1 → 2 → 3 → 4 → 5
+```
+
+Initially:
+
+```text
+slow = 1
+fast = 1
+```
+
+Visual:
+
+```text
+slow
+ ↓
+ 1 → 2 → 3 → 4 → 5
+ ↑
+fast
+```
+
+### Iteration 1
+
+Check:
+
+```java
+fast != null && fast.next != null
+```
+
+Fast is at node 1, and node 2 exists. Condition is true.
+
+Move slow one step:
+
+```java
+slow = slow.next;
+```
+
+Now slow is at `2`.
+
+Move fast two steps:
+
+```java
+fast = fast.next.next;
+```
+
+Now fast is at `3`.
+
+State:
+
+```text
+1 → 2 → 3 → 4 → 5
+     ↑   ↑
+    slow fast
+```
+
+### Iteration 2
+
+Fast is at node 3, and node 4 exists.
+
+Condition is true.
+
+Move slow one step:
+
+```text
+slow = 3
+```
+
+Move fast two steps:
+
+```text
+fast = 5
+```
+
+State:
+
+```text
+1 → 2 → 3 → 4 → 5
+         ↑       ↑
+        slow    fast
+```
+
+### Iteration 3
+
+Fast is at node 5.
+
+Check:
+
+```java
+fast != null && fast.next != null
+```
+
+- `fast != null` is true.
+- `fast.next != null` is false because node 5 is the last node.
+
+The loop stops.
+
+Now:
+
+```text
+slow = 3
+fast = 5
+```
+
+Finally:
+
+```java
+return slow;
+```
+
+Output:
+
+```text
+3 → 4 → 5
+```
+
+Node 3 is the middle.
+
+## 7. Complete Dry Run — Even Number of Nodes
+
+Input:
+
+```text
+1 → 2 → 3 → 4 → 5 → 6
+```
+
+Initially:
+
+```text
+slow = 1
+fast = 1
+```
+
+| Iteration | Slow pointer | Fast pointer |
+|---|---:|---:|
+| Initially | 1 | 1 |
+| 1 | 2 | 3 |
+| 2 | 3 | 5 |
+| 3 | 4 | null |
+
+Let's understand the last iteration.
+
+When fast is at node 5:
+
+- `fast != null` is true.
+- `fast.next != null` is true because node 6 exists.
+
+So the loop runs:
+
+```java
+slow = slow.next;       // slow becomes 4
+fast = fast.next.next;  // fast becomes null
+```
+
+Now the next while-condition check fails because `fast == null`.
+
+The loop stops.
+
+Finally:
+
+```java
+return slow;
+```
+
+Output:
+
+```text
+4 → 5 → 6
+```
+
+Notice that we returned the second middle node, exactly as the question requires.
+
+## 8. Why Does Slow Reach the Middle?
+
+Imagine a linked list containing 6 nodes.
+
+- Slow moves 1 step in each iteration.
+- Fast moves 2 steps in each iteration.
+
+When fast has travelled 6 nodes, slow has travelled approximately 3 nodes.
+
+Therefore, slow reaches the middle.
+
+For an even-length list, slow moves to the second middle node because both pointers start at the head and the loop allows fast to move two steps while the next node exists.
+
+## 9. Time and Space Complexity
+
+**Time Complexity: O(N)**
+
+Fast moves two nodes at a time, so we traverse approximately half the list. This is still O(N).
+
+**Space Complexity: O(1)**
+
+We only use two pointers, `slow` and `fast`.
+
+## 10. Important Things to Remember
+
+- Both pointers start at `head`.
+- Slow moves one step.
+- Fast moves two steps.
+- The loop condition is `fast != null && fast.next != null`.
+- When fast reaches the end, slow is at the middle.
+- For an even number of nodes, this approach returns the second middle.
+- Time complexity: O(N).
+- Space complexity: O(1).
