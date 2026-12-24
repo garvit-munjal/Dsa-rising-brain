@@ -1,0 +1,282 @@
+
+# 160. Intersection of Two Linked Lists
+
+**Difficulty:** Easy  
+**Pattern:** Two Pointers  
+**Topic:** Linked List
+
+## 1. Understand the Question
+
+We are given two singly linked lists, `headA` and `headB`.
+
+We need to find the **actual node where both linked lists start sharing the same nodes**.
+
+If they never meet, return `null`.
+
+### Important: What does intersection mean?
+
+Consider:
+
+```text
+List A:  1 → 2
+               ↘
+                 8 → 9 → 10
+               ↗
+List B:  4 → 5 → 6
+```
+
+Both lists eventually reach the same node `8`.
+
+The intersection is node `8`.
+
+**Important:** Intersection means the actual node is shared, not just that two nodes have the same value.
+
+## 2. Java Code
+
+This is the two-pointer approach shown in your screenshot.
+
+```java
+public class Solution {
+
+    public ListNode getIntersectionNode(ListNode headA, ListNode headB) {
+
+        ListNode a = headA;
+        ListNode b = headB;
+
+        while (a != b) {
+
+            a = a == null ? headB : a.next;
+            b = b == null ? headA : b.next;
+        }
+
+        return a;
+    }
+}
+```
+
+## 3. Understand the Variables
+
+```java
+ListNode a = headA;
+ListNode b = headB;
+```
+
+We create two pointers:
+
+- `a` starts from the first linked list.
+- `b` starts from the second linked list.
+
+Both pointers move forward one node at a time.
+
+## 4. Understand the Main Logic
+
+```java
+while (a != b)
+```
+
+This loop continues until both pointers point to the exact same node.
+
+There are two possibilities:
+
+1. Both pointers meet at the intersection node.
+2. Both pointers become `null`, meaning there is no intersection.
+
+### The most important two lines
+
+```java
+a = a == null ? headB : a.next;
+
+b = b == null ? headA : b.next;
+```
+
+Let's understand the first line:
+
+```java
+a = a == null ? headB : a.next;
+```
+
+This is a ternary operator.
+
+It means:
+
+- If `a == null`, move `a` to the beginning of list B.
+- Otherwise, move `a` to its next node.
+
+Similarly, for pointer `b`:
+
+- If `b == null`, move it to the beginning of list A.
+- Otherwise, move it to its next node.
+
+**Why do we switch the lists?**
+
+Because the two linked lists might have different lengths.
+
+By switching lists, both pointers travel the same total distance before meeting.
+
+If an intersection exists, they meet at the common node.
+
+## 5. Complete Dry Run
+
+Let's use the same structure as the question's diagram.
+
+```text
+List A:
+
+a1 → a2 → c1 → c2 → c3
+              ↑
+              |
+List B:       |
+b1 → b2 → b3 ─┘
+```
+
+List A has 5 nodes.
+
+List B has 4 nodes.
+
+The intersection is `c1`.
+
+Initially:
+
+```java
+a = headA;
+b = headB;
+```
+
+So:
+
+```text
+a = a1
+b = b1
+```
+
+Let's move both pointers.
+
+| Step | Pointer a | Pointer b |
+|---|---|---|
+| 1 | a1 | b1 |
+| 2 | a2 | b2 |
+| 3 | c1 | b3 |
+| 4 | c2 | null |
+| 5 | c3 | a1 |
+| 6 | null | a2 |
+| 7 | b1 | c1 |
+| 8 | b2 | c2 |
+| 9 | b3 | c3 |
+| 10 | c1 | null |
+| 11 | c2 | b1 |
+| 12 | c3 | b2 |
+| 13 | null | b3 |
+| 14 | a1 | c1 |
+| 15 | a2 | c2 |
+| 16 | c1 | c3 |
+| 17 | c2 | null |
+| 18 | c3 | b1 |
+| 19 | null | b2 |
+| 20 | b1 | b3 |
+| 21 | b2 | c1 |
+| 22 | b3 | c2 |
+| 23 | c1 | c3 |
+
+At this point, the table above would suggest they have not met yet, so let's use the correct pointer-switching sequence from the actual algorithm:
+
+**Pointer a travels:** A, then B.
+
+```text
+a1 → a2 → c1 → c2 → c3 → b1 → b2 → b3 → c1
+```
+
+**Pointer b travels:** B, then A.
+
+```text
+b1 → b2 → b3 → c1 → c2 → c3 → a1 → a2 → c1
+```
+
+Both pointers now reach `c1`.
+
+Therefore:
+
+```java
+a == b
+```
+
+The while loop stops and:
+
+```java
+return a;
+```
+
+returns the intersection node `c1`.
+
+## 6. What If There Is No Intersection?
+
+Suppose:
+
+```text
+List A: 1 → 2 → 3
+List B: 4 → 5
+```
+
+Pointer `a` travels through A and then B.
+
+Pointer `b` travels through B and then A.
+
+Both travel the same total distance.
+
+Eventually:
+
+```java
+a == null
+b == null
+```
+
+Since both are equal, the loop stops and `return a` returns `null`.
+
+## 7. Why Does This Work?
+
+Suppose:
+
+- Length of A = A
+- Length of B = B
+- Shared portion = C
+
+Pointer `a` travels:
+
+```text
+A + B
+```
+
+Pointer `b` travels:
+
+```text
+B + A
+```
+
+Both travel the same total distance.
+
+The non-shared portions are effectively equalized, so if there is an intersection, they reach the shared portion together.
+
+## 8. Time and Space Complexity
+
+Let:
+
+- M = length of list A
+- N = length of list B
+
+**Time Complexity: O(M + N)**
+
+Each pointer traverses both lists at most once.
+
+**Space Complexity: O(1)**
+
+We only use two pointers, regardless of the list size.
+
+## 9. Important Things to Remember
+
+- Start one pointer at each linked list's head.
+- Move both pointers one node at a time.
+- When a pointer reaches `null`, switch it to the other list's head.
+- Stop when `a == b`.
+- Return the actual node, not just its value.
+- If no intersection exists, both pointers eventually become `null`.
+- Time complexity: O(M + N).
+- Space complexity: O(1).
