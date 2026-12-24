@@ -1,0 +1,484 @@
+
+# 1249. Minimum Remove to Make Valid Parentheses
+
+**Difficulty:** Medium  
+**Pattern:** Greedy + Two Passes  
+**Topic:** String, StringBuilder, Parentheses
+
+## 1. Understand the Question
+
+We are given a string containing:
+- Opening brackets `(`
+- Closing brackets `)`
+- Lowercase English letters
+
+We need to remove the **minimum number of parentheses** so that the remaining parentheses form a valid expression.
+
+We must keep all lowercase letters.
+
+### What does valid parentheses mean?
+
+A valid parentheses string follows two rules:
+
+1. Every opening bracket must have a matching closing bracket.
+2. A closing bracket must never appear before its matching opening bracket.
+
+Examples:
+
+| String | Valid? | Reason |
+|---|---|---|
+| `()` | Yes | Correct pair |
+| `(())` | Yes | Correctly nested |
+| `(()` | No | One opening bracket is unmatched |
+| `())` | No | One closing bracket is unmatched |
+| `)(` | No | Closing bracket comes first |
+
+### Example 1
+
+```text
+Input:  "lee(t(c)o)de)"
+Output: "lee(t(c)o)de"
+```
+
+There is one extra closing bracket at the end.
+
+We remove it.
+
+### Example 2
+
+```text
+Input:  "a)b(c)d"
+Output: "ab(c)d"
+```
+
+The first `)` has no matching opening bracket before it.
+
+We remove that closing bracket.
+
+## 2. Java Code
+
+This is the same two-pass approach as in your screenshot.
+
+```java
+class Solution {
+    public String minRemoveToMakeValid(String s) {
+
+        StringBuilder first = new StringBuilder();
+        int open = 0;
+
+        for (char ch : s.toCharArray()) {
+
+            if (ch == '(') {
+                open++;
+                first.append(ch);
+            }
+            else if (ch == ')') {
+
+                if (open > 0) {
+                    open--;
+                    first.append(ch);
+                }
+
+            }
+            else {
+                first.append(ch);
+            }
+        }
+
+        StringBuilder ans = new StringBuilder();
+        int close = 0;
+
+        for (int i = first.length() - 1; i >= 0; i--) {
+
+            char ch = first.charAt(i);
+
+            if (ch == ')') {
+                close++;
+                ans.append(ch);
+            }
+            else if (ch == '(') {
+
+                if (close > 0) {
+                    close--;
+                    ans.append(ch);
+                }
+
+            }
+            else {
+                ans.append(ch);
+            }
+        }
+
+        return ans.reverse().toString();
+    }
+}
+```
+
+## 3. Understand the Approach
+
+We solve the problem in two passes.
+
+**First pass: Left to right**
+
+Remove extra closing brackets `)`.
+
+**Second pass: Right to left**
+
+Remove extra opening brackets `(`.
+
+Why do we need two passes?
+
+Because:
+- While moving left to right, we can identify closing brackets that don't have an opening bracket before them.
+- But we cannot know whether an opening bracket will eventually get a closing bracket until we reach the end.
+
+Let's understand both passes.
+
+## 4. First Pass: Remove Extra Closing Brackets
+
+```java
+StringBuilder first = new StringBuilder();
+int open = 0;
+```
+
+- `first` stores the characters that survive the first pass.
+- `open` counts how many unmatched opening brackets we currently have.
+
+Now:
+
+```java
+for (char ch : s.toCharArray())
+```
+
+We read every character from left to right.
+
+### Case 1: Current character is '('
+
+```java
+if (ch == '(') {
+    open++;
+    first.append(ch);
+}
+```
+
+Whenever we find an opening bracket:
+
+1. Increase `open`.
+2. Add the bracket to `first`.
+
+Why increase `open`?
+
+Because we have found one opening bracket that may need a closing bracket later.
+
+### Case 2: Current character is ')'
+
+```java
+else if (ch == ')') {
+
+    if (open > 0) {
+        open--;
+        first.append(ch);
+    }
+}
+```
+
+We check whether there is an unmatched opening bracket available.
+
+If `open > 0`:
+- A matching opening bracket exists.
+- Decrease `open`.
+- Keep the closing bracket.
+
+If `open == 0`:
+- There is no opening bracket available.
+- This closing bracket is invalid.
+- We simply don't append it.
+
+**Important:** We don't need an `else` block here. Not appending the character automatically removes it.
+
+### Case 3: Current character is a letter
+
+```java
+else {
+    first.append(ch);
+}
+```
+
+Letters are always kept.
+
+We don't need to change `open` for letters.
+
+## 5. Second Pass: Remove Extra Opening Brackets
+
+After the first pass, all extra closing brackets have been removed.
+
+But some opening brackets may still be unmatched.
+
+For example:
+
+```text
+Input: "lee(t(c)o)de("
+```
+
+After the first pass:
+
+```text
+first = "lee(t(c)o)de("
+```
+
+The final `(` has no closing bracket.
+
+We now process the string from right to left.
+
+```java
+StringBuilder ans = new StringBuilder();
+int close = 0;
+```
+
+- `ans` stores the characters that survive the second pass.
+- `close` counts unmatched closing brackets while traversing backward.
+
+### Why do we traverse backwards?
+
+Because when moving from right to left, we can identify opening brackets that don't have a closing bracket after them.
+
+### The loop
+
+```java
+for (int i = first.length() - 1; i >= 0; i--)
+```
+
+This starts from the last character and moves towards the first character.
+
+### Case 1: Current character is ')'
+
+```java
+if (ch == ')') {
+    close++;
+    ans.append(ch);
+}
+```
+
+We found a closing bracket.
+
+Increase `close` and keep it.
+
+### Case 2: Current character is '('
+
+```java
+else if (ch == '(') {
+
+    if (close > 0) {
+        close--;
+        ans.append(ch);
+    }
+}
+```
+
+We check whether a closing bracket is available to match this opening bracket.
+
+If `close > 0`:
+- A matching closing bracket exists to its right.
+- Decrease `close`.
+- Keep the opening bracket.
+
+If `close == 0`:
+- There is no closing bracket available.
+- This opening bracket is invalid.
+- Don't append it.
+
+### Case 3: Current character is a letter
+
+```java
+else {
+    ans.append(ch);
+}
+```
+
+Keep all letters.
+
+## 6. Why Do We Reverse the Answer?
+
+```java
+return ans.reverse().toString();
+```
+
+In the second pass, we are traversing from right to left.
+
+Therefore, characters are appended into `ans` in reverse order.
+
+For example:
+
+Original:
+
+```text
+abc
+```
+
+Backward traversal appends:
+
+```text
+cba
+```
+
+So we reverse it to get:
+
+```text
+abc
+```
+
+`reverse()` modifies the existing StringBuilder and returns it.
+
+`toString()` converts it into a String.
+
+## 7. Complete Dry Run
+
+Let's take:
+
+```text
+s = "a)b(c)d"
+```
+
+Expected answer:
+
+```text
+"ab(c)d"
+```
+
+### Pass 1: Left to right
+
+Initially:
+
+```text
+first = ""
+open = 0
+```
+
+We process each character.
+
+| Character | What happens | open | first |
+|---|---|---:|---|
+| a | Keep letter | 0 | a |
+| ) | No opening bracket available, remove it | 0 | a |
+| b | Keep letter | 0 | ab |
+| ( | Increase open, keep it | 1 | ab( |
+| c | Keep letter | 1 | ab(c |
+| ) | Matching opening exists, decrease open | 0 | ab(c) |
+| d | Keep letter | 0 | ab(c)d |
+
+After the first pass:
+
+```text
+first = "ab(c)d"
+open = 0
+```
+
+No extra closing brackets remain.
+
+### Pass 2: Right to left
+
+Now:
+
+```text
+ans = ""
+close = 0
+```
+
+We traverse `first` backwards.
+
+| Character | What happens | close | ans |
+|---|---|---:|---|
+| d | Keep letter | 0 | d |
+| ) | Increase close, keep it | 1 | d) |
+| c | Keep letter | 1 | d)c |
+| ( | Matching closing exists, decrease close | 0 | d)c( |
+| b | Keep letter | 0 | d)c(b |
+| a | Keep letter | 0 | d)c(ba |
+
+Now:
+
+```text
+ans = "d)c(ba"
+```
+
+This is reversed.
+
+Finally:
+
+```java
+ans.reverse().toString();
+```
+
+Result:
+
+```text
+"ab(c)d"
+```
+
+## 8. One More Important Example
+
+Consider:
+
+```text
+s = "lee(t(c)o)de("
+```
+
+During the first pass, every closing bracket has an opening bracket available.
+
+So:
+
+```text
+first = "lee(t(c)o)de("
+```
+
+Now move backwards.
+
+The last character is `(`.
+
+At this point:
+
+```text
+close = 0
+```
+
+There is no closing bracket to match it.
+
+So we skip that opening bracket.
+
+All other characters are kept.
+
+After reversing:
+
+```text
+"lee(t(c)o)de"
+```
+
+The extra opening bracket is removed.
+
+## 9. Time and Space Complexity
+
+Let N be the length of the input string.
+
+| Operation | Complexity |
+|---|---|
+| First traversal | O(N) |
+| Second traversal | O(N) |
+| Reverse answer | O(N) |
+
+**Total Time Complexity: O(N)**
+
+**Space Complexity: O(N)**
+
+We use two StringBuilders, each of which can store up to N characters.
+
+## 10. Important Things to Remember
+
+- First pass is left to right.
+- First pass removes unmatched closing brackets `)`.
+- `open` counts unmatched opening brackets.
+- Second pass is right to left.
+- Second pass removes unmatched opening brackets `(`.
+- `close` counts unmatched closing brackets.
+- All letters are kept.
+- We reverse the final answer because the second pass reads backwards.
+- This is a two-pass greedy solution; we don't need an actual Stack.
