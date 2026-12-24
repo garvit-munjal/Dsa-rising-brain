@@ -1,0 +1,561 @@
+
+# 402. Remove K Digits
+
+**Difficulty:** Medium  
+**Pattern:** Monotonic Stack + Greedy  
+**Topic:** String, Stack, StringBuilder
+
+## 1. Understand the Question
+
+We are given:
+- A number in the form of a String called `num`.
+- An integer `k`, which tells us how many digits we must remove.
+
+Our task is to remove exactly `k` digits so that the remaining number is as small as possible.
+
+### Example
+
+```text
+Input:
+num = "1432219"
+k = 3
+
+Output:
+"1219"
+```
+
+We must remove 3 digits.
+
+The best digits to remove are:
+
+```text
+4, 3, 2
+```
+
+Remaining number:
+
+```text
+1219
+```
+
+Why? Because 1219 is the smallest possible number we can form by removing exactly 3 digits.
+
+**Important:** We cannot rearrange the remaining digits. Their original order must be maintained.
+
+## 2. Java Code
+
+This is the same approach as in your screenshot.
+
+```java
+class Solution {
+    public String removeKdigits(String num, int k) {
+
+        StringBuilder sb = new StringBuilder();
+
+        for (char ch : num.toCharArray()) {
+
+            while (k > 0 && sb.length() > 0 &&
+                   sb.charAt(sb.length() - 1) > ch) {
+
+                sb.deleteCharAt(sb.length() - 1);
+                k--;
+            }
+
+            sb.append(ch);
+        }
+
+        sb.setLength(sb.length() - k);
+
+        int start = 0;
+
+        while (start < sb.length() && sb.charAt(start) == '0') {
+            start++;
+        }
+
+        String ans = sb.substring(start);
+
+        return ans.isEmpty() ? "0" : ans;
+    }
+}
+```
+
+## 3. Understand the Approach
+
+Before understanding the code, understand one simple rule:
+
+**If the previous digit is greater than the current digit, remove the previous digit.**
+
+Why?
+
+Because we want the smallest possible number.
+
+For example:
+
+```text
+num = "143"
+```
+
+Compare:
+
+- Previous digit = 4
+- Current digit = 3
+
+If we remove 4, we get:
+
+```text
+13
+```
+
+If we keep 4, the number starts with 14, which is larger.
+
+Therefore, removing a bigger digit when a smaller digit comes after it helps us minimize the number.
+
+We use a `StringBuilder` to maintain the digits that we are keeping.
+
+## 4. Understand Each Part of the Code
+
+### Part A: Create StringBuilder
+
+```java
+StringBuilder sb = new StringBuilder();
+```
+
+We create an empty StringBuilder.
+
+Think of it as a container where we will store the digits that we decide to keep.
+
+Initially:
+
+```text
+sb = ""
+```
+
+### Part B: Traverse the input
+
+```java
+for (char ch : num.toCharArray())
+```
+
+This loop reads each digit of the input one by one.
+
+For example:
+
+```text
+num = "1432219"
+```
+
+The loop reads:
+
+```text
+1 → 4 → 3 → 2 → 2 → 1 → 9
+```
+
+### Part C: The most important while loop
+
+```java
+while (k > 0 && sb.length() > 0 &&
+       sb.charAt(sb.length() - 1) > ch) {
+
+    sb.deleteCharAt(sb.length() - 1);
+    k--;
+}
+```
+
+Let's understand each condition.
+
+**Condition 1:**
+
+```java
+k > 0
+```
+
+We must still have digits left to remove.
+
+**Condition 2:**
+
+```java
+sb.length() > 0
+```
+
+Our StringBuilder must not be empty.
+
+We cannot access its last character if it is empty.
+
+**Condition 3:**
+
+```java
+sb.charAt(sb.length() - 1) > ch
+```
+
+This checks whether the last digit already stored in `sb` is greater than the current digit.
+
+For example:
+
+```text
+sb = "14"
+ch = '3'
+```
+
+The last digit in `sb` is 4.
+
+Since:
+
+```text
+4 > 3
+```
+
+We remove 4.
+
+```java
+sb.deleteCharAt(sb.length() - 1);
+k--;
+```
+
+- `deleteCharAt()` removes the last character.
+- `k--` means one removal has been used.
+
+**Why do we use a while loop instead of an if statement?**
+
+Because sometimes we need to remove multiple previous digits.
+
+For example:
+
+```text
+sb = "543"
+ch = '2'
+```
+
+We need to remove:
+
+- 3 because 3 > 2.
+- 4 because 4 > 2.
+- 5 because 5 > 2.
+
+The while loop keeps removing digits until the condition becomes false or `k` becomes zero.
+
+### Part D: Add the current digit
+
+```java
+sb.append(ch);
+```
+
+After removing any unwanted previous digits, we add the current digit.
+
+For example:
+
+```text
+sb = "14"
+ch = '3'
+```
+
+After removing 4:
+
+```text
+sb = "1"
+```
+
+Then append 3:
+
+```text
+sb = "13"
+```
+
+### Part E: Remove remaining digits from the end
+
+```java
+sb.setLength(sb.length() - k);
+```
+
+What if we finish traversing the input but `k` is still greater than zero?
+
+For example:
+
+```text
+num = "12345"
+k = 2
+```
+
+No digit is greater than the digit after it, so the while loop never removes anything.
+
+But we still need to remove exactly 2 digits.
+
+The best choice is to remove the last two digits:
+
+```text
+12345 → 123
+```
+
+`setLength()` shortens the StringBuilder to the required length.
+
+If `sb.length()` is 5 and `k` is 2:
+
+```java
+sb.setLength(5 - 2);
+```
+
+The new length is 3.
+
+So `sb` becomes:
+
+```text
+123
+```
+
+### Part F: Remove leading zeroes
+
+```java
+int start = 0;
+
+while (start < sb.length() && sb.charAt(start) == '0') {
+    start++;
+}
+```
+
+The final answer must not contain leading zeroes.
+
+Example:
+
+```text
+num = "10200"
+k = 1
+```
+
+After removing the digit 1, we get:
+
+```text
+0200
+```
+
+But the answer should be:
+
+```text
+200
+```
+
+This loop moves `start` forward while the current character is zero.
+
+### Part G: Get the final answer
+
+```java
+String ans = sb.substring(start);
+```
+
+`substring(start)` returns the string starting from the given index until the end.
+
+Finally:
+
+```java
+return ans.isEmpty() ? "0" : ans;
+```
+
+This is a ternary operator.
+
+It means:
+
+- If the answer is empty, return `"0"`.
+- Otherwise, return the answer.
+
+For example, if all digits are removed, we return `"0"` instead of an empty string.
+
+## 5. Complete Dry Run
+
+Let's take the main example:
+
+```text
+num = "1432219"
+k = 3
+```
+
+Initially:
+
+```text
+sb = ""
+k = 3
+```
+
+We will process every digit.
+
+### Step 1: Current digit = 1
+
+`sb` is empty, so we cannot remove anything.
+
+Append 1.
+
+```text
+sb = "1"
+k = 3
+```
+
+### Step 2: Current digit = 4
+
+Compare the last digit in `sb` with the current digit:
+
+```text
+1 > 4?
+```
+
+No.
+
+Append 4.
+
+```text
+sb = "14"
+k = 3
+```
+
+### Step 3: Current digit = 3
+
+Compare:
+
+```text
+4 > 3?
+```
+
+Yes!
+
+Remove 4.
+
+```text
+sb = "1"
+k = 2
+```
+
+Now append 3.
+
+```text
+sb = "13"
+k = 2
+```
+
+### Step 4: Current digit = 2
+
+Compare:
+
+```text
+3 > 2?
+```
+
+Yes!
+
+Remove 3.
+
+```text
+sb = "1"
+k = 1
+```
+
+Append 2.
+
+```text
+sb = "12"
+k = 1
+```
+
+### Step 5: Current digit = 2
+
+Compare:
+
+```text
+2 > 2?
+```
+
+No.
+
+Why? Because the condition uses `>` and not `>=`.
+
+Append 2.
+
+```text
+sb = "122"
+k = 1
+```
+
+### Step 6: Current digit = 1
+
+Compare:
+
+```text
+2 > 1?
+```
+
+Yes!
+
+Remove the last 2.
+
+```text
+sb = "12"
+k = 0
+```
+
+Append 1.
+
+```text
+sb = "121"
+k = 0
+```
+
+### Step 7: Current digit = 9
+
+Now `k = 0`.
+
+The while loop cannot execute because we have already removed 3 digits.
+
+Append 9.
+
+```text
+sb = "1219"
+k = 0
+```
+
+### Final processing
+
+```java
+sb.setLength(sb.length() - k);
+```
+
+Since k is 0, nothing changes.
+
+There are no leading zeroes.
+
+Final answer:
+
+```text
+"1219"
+```
+
+## 6. Dry Run Summary
+
+| Current digit | Action | sb | k |
+|---|---|---|---:|
+| 1 | Append | 1 | 3 |
+| 4 | Append | 14 | 3 |
+| 3 | Remove 4, append 3 | 13 | 2 |
+| 2 | Remove 3, append 2 | 12 | 1 |
+| 2 | Append | 122 | 1 |
+| 1 | Remove 2, append 1 | 121 | 0 |
+| 9 | Append | 1219 | 0 |
+
+## 7. Time and Space Complexity
+
+Let N be the length of the input string.
+
+**Time Complexity: O(N)**
+
+Although we have a nested `while` loop inside a `for` loop, each digit is appended once and can be removed at most once.
+
+Therefore, the total number of append and delete operations is linear.
+
+**Space Complexity: O(N)**
+
+The StringBuilder can store at most N characters.
+
+## 8. Important Things to Remember
+
+- We want to create the smallest number after removing exactly k digits.
+- If the previous digit is greater than the current digit, remove the previous digit.
+- Use `while`, because multiple previous digits may need removal.
+- Decrease `k` every time a digit is removed.
+- If `k` remains after traversal, remove digits from the end.
+- Remove leading zeroes.
+- If nothing remains, return `"0"`.
+- This is a greedy + monotonic stack approach.
