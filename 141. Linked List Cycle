@@ -1,0 +1,380 @@
+
+# 141. Linked List Cycle
+
+**Difficulty:** Easy  
+**Pattern:** Slow and Fast Pointers (Floyd's Cycle Detection)  
+**Topic:** Linked List
+
+## 1. Understand the Question
+
+We are given the head of a linked list.
+
+We need to check whether the linked list contains a **cycle**.
+
+What does a cycle mean?
+
+Normally, a linked list looks like this:
+
+```text
+1 → 2 → 3 → 4 → null
+```
+
+The last node points to `null`, so the linked list ends.
+
+But sometimes, the last node points back to an earlier node.
+
+For example:
+
+```text
+1 → 2 → 3 → 4
+        ↑     ↓
+        ← ← ←
+```
+
+Here, node 4 points back to node 2.
+
+Now, if we keep following the `next` pointers:
+
+```text
+1 → 2 → 3 → 4 → 2 → 3 → 4 → 2 ...
+```
+
+We will never reach `null`.
+
+This is called a **cycle**.
+
+Our task is simple:
+
+- If a cycle exists, return `true`.
+- If no cycle exists, return `false`.
+
+## 2. Java Code
+
+This is the same code as in your screenshot.
+
+```java
+public class Solution {
+    public boolean hasCycle(ListNode head) {
+
+        ListNode slow = head;
+        ListNode fast = head;
+
+        while (fast != null && fast.next != null) {
+
+            slow = slow.next;
+            fast = fast.next.next;
+
+            if (slow == fast) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+```
+
+## 3. Understand the Variables
+
+We use two pointers:
+
+```java
+ListNode slow = head;
+ListNode fast = head;
+```
+
+Both pointers start at the first node.
+
+- `slow` moves one node at a time.
+- `fast` moves two nodes at a time.
+
+Think of two people running on a circular track.
+
+- One person runs slowly.
+- The other person runs twice as fast.
+
+If the track is circular, the faster person will eventually catch up with the slower person.
+
+Similarly, if a linked list has a cycle, the fast pointer will eventually meet the slow pointer.
+
+## 4. Understand the While Condition
+
+```java
+while (fast != null && fast.next != null)
+```
+
+We check two conditions:
+
+1. `fast != null`
+2. `fast.next != null`
+
+Why?
+
+Because we are going to execute:
+
+```java
+fast = fast.next.next;
+```
+
+We must ensure that fast and its next node exist before accessing the next-next node.
+
+If there is no cycle, fast will eventually reach `null` or a node whose `next` is `null`.
+
+Then the loop stops.
+
+## 5. Understand the Pointer Movement
+
+```java
+slow = slow.next;
+fast = fast.next.next;
+```
+
+- Slow moves one step.
+- Fast moves two steps.
+
+After moving both pointers, we check:
+
+```java
+if (slow == fast) {
+    return true;
+}
+```
+
+What does this mean?
+
+If both pointers refer to the same node, we have detected a cycle.
+
+**Important:** We compare node references, not node values.
+
+For example, two different nodes may both contain value `5`. That does not mean the pointers have met.
+
+## 6. Complete Dry Run — Cycle Exists
+
+Consider this linked list:
+
+```text
+1 → 2 → 3 → 4 → 5
+        ↑       ↓
+        ← ← ← ←
+```
+
+Node 5 points back to node 3.
+
+Initially:
+
+```text
+slow = 1
+fast = 1
+```
+
+### Iteration 1
+
+Condition:
+
+```java
+fast != null && fast.next != null
+```
+
+True.
+
+Move slow one step:
+
+```java
+slow = slow.next;
+```
+
+Now:
+
+```text
+slow = 2
+```
+
+Move fast two steps:
+
+```java
+fast = fast.next.next;
+```
+
+Now:
+
+```text
+fast = 3
+```
+
+Check:
+
+```java
+slow == fast
+```
+
+`2 == 3` is false.
+
+Continue.
+
+### Iteration 2
+
+Initially for this iteration:
+
+```text
+slow = 2
+fast = 3
+```
+
+Move slow one step:
+
+```text
+slow = 3
+```
+
+Move fast two steps:
+
+```text
+fast = 5
+```
+
+Check:
+
+```text
+slow == fast
+```
+
+`3 == 5` is false.
+
+Continue.
+
+### Iteration 3
+
+Move slow one step:
+
+```text
+slow = 4
+```
+
+Move fast two steps:
+
+```text
+fast = 4
+```
+
+Why did fast reach 4?
+
+Remember, node 5 points back to node 3.
+
+So fast travels:
+
+```text
+3 → 4 → 5
+```
+
+Then:
+
+```text
+5 → 3 → 4
+```
+
+Now both pointers are at node 4.
+
+Check:
+
+```java
+if (slow == fast)
+```
+
+This condition is true.
+
+Therefore:
+
+```java
+return true;
+```
+
+<text weight="semibold" color="success">Cycle detected!</text>
+
+## 7. Dry Run Table
+
+| Iteration | Slow | Fast | Same node? |
+|---|---:|---:|---|
+| Initially | 1 | 1 | Not checked yet |
+| 1 | 2 | 3 | No |
+| 2 | 3 | 5 | No |
+| 3 | 4 | 4 | Yes |
+
+The function returns `true` in iteration 3.
+
+## 8. Dry Run — No Cycle Exists
+
+Consider:
+
+```text
+1 → 2 → 3 → 4 → 5 → null
+```
+
+Initially:
+
+```text
+slow = 1
+fast = 1
+```
+
+| Iteration | Slow | Fast |
+|---|---:|---|
+| Initially | 1 | 1 |
+| 1 | 2 | 3 |
+| 2 | 3 | 5 |
+
+Now fast is at node 5.
+
+Check the while condition:
+
+```java
+fast != null && fast.next != null
+```
+
+- `fast != null` is true.
+- `fast.next != null` is false because node 5 points to `null`.
+
+The loop stops.
+
+We never found `slow == fast` after moving them.
+
+So the code reaches:
+
+```java
+return false;
+```
+
+<text weight="semibold" color="success">No cycle exists!</text>
+
+## 9. Why Does Fast Eventually Meet Slow?
+
+When there is a cycle, both pointers keep moving inside the same circular portion.
+
+Fast moves two steps while slow moves one step.
+
+That means fast gains one node on slow in every iteration.
+
+Eventually, fast catches slow.
+
+This is why comparing their node references helps us detect a cycle without using extra memory.
+
+## 10. Time and Space Complexity
+
+**Time Complexity: O(N)**
+
+In the worst case, the pointers traverse the linked list and its cycle until they meet or fast reaches the end.
+
+**Space Complexity: O(1)**
+
+We only use two pointers. We don't create a HashSet or another data structure.
+
+## 11. Important Things to Remember
+
+- A cycle means some node points back to an earlier node.
+- `slow` moves one step.
+- `fast` moves two steps.
+- If `slow == fast`, return `true`.
+- If fast reaches `null`, return `false`.
+- Always check `fast != null && fast.next != null` before moving fast two steps.
+- Compare node references, not values.
+- Time complexity: O(N).
+- Space complexity: O(1).
