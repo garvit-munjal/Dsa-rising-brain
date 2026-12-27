@@ -1,0 +1,773 @@
+
+# 25. Reverse Nodes in k-Group
+
+**Difficulty:** Hard  
+**Pattern:** Linked List + Pointer Manipulation  
+**Topic:** Linked List
+
+## 1. Understand the Question
+
+You are given a linked list and an integer `k`.
+
+You need to reverse the nodes in groups of `k`.
+
+For example:
+
+```text
+Input:  1 → 2 → 3 → 4 → 5
+k = 2
+
+Output: 2 → 1 → 4 → 3 → 5
+```
+
+How does it work?
+
+- First group: `1, 2` → reverse it → `2, 1`
+- Second group: `3, 4` → reverse it → `4, 3`
+- Last group: `5` → only one node, so leave it unchanged.
+
+Another example:
+
+```text
+Input:  1 → 2 → 3 → 4 → 5
+k = 3
+
+Output: 3 → 2 → 1 → 4 → 5
+```
+
+Here:
+- First group: `1, 2, 3` → reverse → `3, 2, 1`
+- Remaining nodes: `4, 5` → only two nodes, so leave them unchanged.
+
+**Important:** If the remaining group has fewer than `k` nodes, do not reverse it.
+
+Also, we must change the actual node connections, not just the values.
+
+---
+
+## 2. Java Code
+
+This is the approach shown in your screenshot.
+
+```java
+class Solution {
+    public ListNode reverseKGroup(ListNode head, int k) {
+
+        if (head == null || k == 1)
+            return head;
+
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+
+        ListNode prevGroup = dummy;
+
+        while (true) {
+
+            ListNode kth = prevGroup;
+
+            for (int i = 0; i < k && kth != null; i++)
+                kth = kth.next;
+
+            if (kth == null)
+                break;
+
+            ListNode groupNext = kth.next;
+
+            ListNode prev = groupNext;
+            ListNode curr = prevGroup.next;
+
+            while (curr != groupNext) {
+
+                ListNode next = curr.next;
+
+                curr.next = prev;
+                prev = curr;
+                curr = next;
+            }
+
+            ListNode temp = prevGroup.next;
+            prevGroup.next = kth;
+            prevGroup = temp;
+        }
+
+        return dummy.next;
+    }
+}
+```
+
+---
+
+## 3. Understand the Variables
+
+Before understanding the code, understand what each variable does.
+
+| Variable | Meaning |
+|---|---|
+| `dummy` | Extra node placed before the original head |
+| `prevGroup` | Node immediately before the group being reversed |
+| `kth` | Last node of the current group |
+| `groupNext` | First node after the current group |
+| `prev` | Previous node during reversal |
+| `curr` | Current node being reversed |
+| `next` | Temporarily saves the next node |
+| `temp` | Saves the original first node of the group |
+
+The most important variables are `prevGroup`, `kth`, `groupNext`, `prev` and `curr`.
+
+---
+
+## 4. Initial Setup
+
+```java
+if (head == null || k == 1)
+    return head;
+```
+
+Two situations where we don't need to do anything:
+
+- If the linked list is empty.
+- If `k = 1`, because reversing groups of one node changes nothing.
+
+Now:
+
+```java
+ListNode dummy = new ListNode(0);
+dummy.next = head;
+
+ListNode prevGroup = dummy;
+```
+
+Suppose:
+
+```text
+1 → 2 → 3 → 4 → 5
+k = 2
+```
+
+After creating dummy:
+
+```text
+dummy → 1 → 2 → 3 → 4 → 5
+  ↑
+prevGroup
+```
+
+`prevGroup` initially points to dummy because dummy is before the first group.
+
+---
+
+## 5. Find the End of the Current Group
+
+```java
+ListNode kth = prevGroup;
+
+for (int i = 0; i < k && kth != null; i++)
+    kth = kth.next;
+```
+
+What are we doing here?
+
+We are finding the kth node from `prevGroup`.
+
+For our example:
+
+```text
+dummy → 1 → 2 → 3 → 4 → 5
+```
+
+Initially:
+
+```text
+kth = dummy
+```
+
+Since `k = 2`, the loop moves `kth` two times:
+
+- First movement: dummy → 1
+- Second movement: 1 → 2
+
+Now:
+
+```text
+kth = 2
+```
+
+So node 2 is the last node of our first group.
+
+Our group is:
+
+```text
+1 → 2
+```
+
+### Why check kth == null?
+
+```java
+if (kth == null)
+    break;
+```
+
+Suppose the remaining list is:
+
+```text
+4 → 5
+```
+
+But `k = 3`.
+
+We cannot find the third node because only two nodes remain.
+
+Therefore, `kth` becomes null, and we break out of the loop.
+
+This ensures that incomplete groups are not reversed.
+
+---
+
+## 6. Find the Node After the Group
+
+```java
+ListNode groupNext = kth.next;
+```
+
+Our current list:
+
+```text
+dummy → 1 → 2 → 3 → 4 → 5
+              ↑
+             kth
+```
+
+`kth` is node 2.
+
+Therefore:
+
+```java
+groupNext = kth.next;
+```
+
+means:
+
+```text
+groupNext = 3
+```
+
+So:
+
+- Current group: `1 → 2`
+- Next group starts at: `3`
+
+We save this because while reversing the current group, we must not lose the connection to the remaining list.
+
+---
+
+## 7. Prepare for Reversal
+
+```java
+ListNode prev = groupNext;
+ListNode curr = prevGroup.next;
+```
+
+Let's understand both.
+
+### First:
+
+```java
+ListNode prev = groupNext;
+```
+
+So:
+
+```text
+prev = 3
+```
+
+Why does `prev` start at node 3 instead of null?
+
+Because after reversing nodes 1 and 2, node 1 must point to node 3.
+
+Starting `prev` at node 3 makes that connection possible automatically.
+
+### Second:
+
+```java
+ListNode curr = prevGroup.next;
+```
+
+`prevGroup` is dummy.
+
+Its next node is 1.
+
+Therefore:
+
+```text
+curr = 1
+```
+
+Now:
+
+```text
+prev = 3
+curr = 1
+```
+
+We are ready to reverse the group.
+
+---
+
+## 8. Reverse the Current Group
+
+This is the most important part.
+
+```java
+while (curr != groupNext) {
+
+    ListNode next = curr.next;
+
+    curr.next = prev;
+    prev = curr;
+    curr = next;
+}
+```
+
+Let's understand every line.
+
+Our current situation:
+
+```text
+1 → 2 → 3 → 4 → 5
+
+prev = 3
+curr = 1
+groupNext = 3
+```
+
+### Iteration 1
+
+**Step 1: Save the next node**
+
+```java
+ListNode next = curr.next;
+```
+
+`curr` is node 1.
+
+Therefore:
+
+```text
+next = 2
+```
+
+Why save it?
+
+Because we are going to change the link of node 1. We don't want to lose access to node 2.
+
+**Step 2: Reverse the connection**
+
+```java
+curr.next = prev;
+```
+
+This means:
+
+```text
+1.next = 3
+```
+
+Now node 1 points to node 3.
+
+**Step 3: Move prev**
+
+```java
+prev = curr;
+```
+
+Now:
+
+```text
+prev = 1
+```
+
+**Step 4: Move curr**
+
+```java
+curr = next;
+```
+
+Now:
+
+```text
+curr = 2
+```
+
+After iteration 1:
+
+```text
+2 → 3 → 4 → 5
+
+prev = 1
+curr = 2
+```
+
+### Iteration 2
+
+**Step 1: Save the next node**
+
+```java
+ListNode next = curr.next;
+```
+
+`curr` is node 2.
+
+So:
+
+```text
+next = 3
+```
+
+**Step 2: Reverse the connection**
+
+```java
+curr.next = prev;
+```
+
+This means:
+
+```text
+2.next = 1
+```
+
+Now node 2 points to node 1.
+
+**Step 3: Move prev**
+
+```java
+prev = curr;
+```
+
+Now:
+
+```text
+prev = 2
+```
+
+**Step 4: Move curr**
+
+```java
+curr = next;
+```
+
+Now:
+
+```text
+curr = 3
+```
+
+The reversal is complete:
+
+```text
+2 → 1 → 3 → 4 → 5
+```
+
+The loop stops because:
+
+```java
+curr == groupNext
+```
+
+Both are pointing to node 3.
+
+**Important:** The loop reverses only the current group because it stops when `curr` reaches `groupNext`.
+
+---
+
+## 9. Connect the Reversed Group Back to the List
+
+After reversal, we have:
+
+```text
+2 → 1 → 3 → 4 → 5
+```
+
+But we still need to connect the previous part of the list to the reversed group.
+
+The code:
+
+```java
+ListNode temp = prevGroup.next;
+prevGroup.next = kth;
+prevGroup = temp;
+```
+
+Let's understand these three lines.
+
+### Step 1: Save the original first node
+
+```java
+ListNode temp = prevGroup.next;
+```
+
+Before reversal, `prevGroup.next` was node 1.
+
+So:
+
+```text
+temp = 1
+```
+
+Why save node 1?
+
+Because after reversal, node 1 becomes the last node of this group.
+
+We will use it as `prevGroup` for the next group.
+
+### Step 2: Connect the previous group to the new first node
+
+```java
+prevGroup.next = kth;
+```
+
+`kth` is node 2.
+
+So dummy now points to node 2.
+
+```text
+dummy → 2 → 1 → 3 → 4 → 5
+```
+
+### Step 3: Move prevGroup forward
+
+```java
+prevGroup = temp;
+```
+
+`temp` is node 1.
+
+So now:
+
+```text
+prevGroup = 1
+```
+
+Why?
+
+Because node 1 is now the last node of the reversed group and is immediately before the next group.
+
+We are ready to process the next group.
+
+---
+
+## 10. Complete Dry Run: k = 2
+
+Input:
+
+```text
+1 → 2 → 3 → 4 → 5
+k = 2
+```
+
+### Initial state
+
+```text
+dummy → 1 → 2 → 3 → 4 → 5
+prevGroup = dummy
+```
+
+### First group: 1 and 2
+
+Find kth:
+
+```text
+kth = 2
+groupNext = 3
+```
+
+Prepare:
+
+```text
+prev = 3
+curr = 1
+```
+
+Reverse:
+
+| Iteration | curr | next | Link changed | prev after | curr after |
+|---|---:|---:|---|---:|---:|
+| 1 | 1 | 2 | 1 → 3 | 1 | 2 |
+| 2 | 2 | 3 | 2 → 1 | 2 | 3 |
+
+Now the group is reversed:
+
+```text
+2 → 1 → 3 → 4 → 5
+```
+
+Reconnect:
+
+```text
+prevGroup.next = 2
+prevGroup = 1
+```
+
+### Second group: 3 and 4
+
+Current list:
+
+```text
+dummy → 2 → 1 → 3 → 4 → 5
+                  ↑
+               prevGroup
+```
+
+Find kth:
+
+```text
+kth = 4
+groupNext = 5
+```
+
+Prepare:
+
+```text
+prev = 5
+curr = 3
+```
+
+Reverse:
+
+| Iteration | curr | next | Link changed | prev after | curr after |
+|---|---:|---:|---|---:|---:|
+| 1 | 3 | 4 | 3 → 5 | 3 | 4 |
+| 2 | 4 | 5 | 4 → 3 | 4 | 5 |
+
+Now:
+
+```text
+2 → 1 → 4 → 3 → 5
+```
+
+Reconnect:
+
+```text
+prevGroup.next = 4
+prevGroup = 3
+```
+
+### Third group: remaining node 5
+
+Now:
+
+```text
+prevGroup = 3
+```
+
+We try to find two nodes:
+
+- First movement: `kth` reaches node 4.
+- Second movement: `kth` reaches node 3? 
+
+Actually, starting from `prevGroup = 3`:
+- First movement: node 3 → node 5
+- Second movement: node 5 → null
+
+So `kth` becomes null.
+
+The condition:
+
+```java
+if (kth == null)
+    break;
+```
+
+stops the loop.
+
+Node 5 remains unchanged.
+
+### Final answer
+
+```text
+2 → 1 → 4 → 3 → 5
+```
+
+---
+
+## 11. What Does k = 3 Do?
+
+Input:
+
+```text
+1 → 2 → 3 → 4 → 5
+k = 3
+```
+
+First group contains:
+
+```text
+1 → 2 → 3
+```
+
+After reversing:
+
+```text
+3 → 2 → 1 → 4 → 5
+```
+
+Remaining nodes:
+
+```text
+4 → 5
+```
+
+Only two nodes remain, but `k = 3`.
+
+So they are not reversed.
+
+Output:
+
+```text
+[3,2,1,4,5]
+```
+
+---
+
+## 12. Time and Space Complexity
+
+**Time Complexity: O(N)**
+
+Each node is visited a constant number of times:
+- Finding the kth node.
+- Reversing the group.
+- Connecting the group back.
+
+Therefore, total time is O(N).
+
+**Space Complexity: O(1)**
+
+We only use pointers such as `prev`, `curr`, `next`, `kth` and `groupNext`.
+
+We do not create another linked list or use an extra array.
+
+---
+
+## 13. Important Things to Remember
+
+1. `prevGroup` points to the node before the current group.
+2. `kth` finds the last node of the group.
+3. `groupNext` saves the node after the group.
+4. `prev` starts at `groupNext`, not null.
+5. `curr` starts at the first node of the group.
+6. Save `next` before changing `curr.next`.
+7. Reverse until `curr == groupNext`.
+8. `temp` saves the original first node because it becomes the last node after reversal.
+9. If fewer than `k` nodes remain, stop without reversing them.
+10. Return `dummy.next` because the head can change.
+
+**The core reversal pattern to remember:**
+
+```java
+ListNode next = curr.next;
+curr.next = prev;
+prev = curr;
+curr = next;
+```
+
+This is the same pointer-reversal technique used in Reverse Linked List. The difference here is that we apply it to one group at a time.
