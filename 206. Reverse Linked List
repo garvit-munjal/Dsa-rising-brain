@@ -1,0 +1,477 @@
+
+# 206. Reverse Linked List
+
+**Difficulty:** Easy  
+**Pattern:** Three Pointers  
+**Topic:** Linked List
+
+## 1. Understand the Question
+
+We are given a singly linked list.
+
+We need to reverse the direction of all links and return the new head.
+
+For example:
+
+```text
+Input:  1 → 2 → 3 → 4 → 5
+
+Output: 5 → 4 → 3 → 2 → 1
+```
+
+Normally, each node points to the next node.
+
+After reversing, each node should point to the previous node.
+
+**Our task is to change the links, not create a new linked list.**
+
+## 2. Java Code
+
+This is the same iterative approach as in your screenshot.
+
+```java
+class Solution {
+    public ListNode reverseList(ListNode head) {
+
+        ListNode prev = null;
+        ListNode curr = head;
+
+        while (curr != null) {
+
+            ListNode next = curr.next;
+
+            curr.next = prev;
+
+            prev = curr;
+            curr = next;
+        }
+
+        return prev;
+    }
+}
+```
+
+## 3. Understand the Three Pointers
+
+We use three pointers:
+
+| Pointer | Purpose |
+|---|---|
+| `prev` | Stores the previous node |
+| `curr` | Points to the node we are currently processing |
+| `next` | Temporarily saves the next node |
+
+Initially:
+
+```java
+ListNode prev = null;
+ListNode curr = head;
+```
+
+For this list:
+
+```text
+1 → 2 → 3 → 4 → 5 → null
+```
+
+Initially:
+
+```text
+prev = null
+curr = 1
+```
+
+Why is `prev = null`?
+
+Because node 1 will become the last node after reversing.
+
+The last node must point to `null`.
+
+## 4. Understand the Four Important Statements
+
+These four statements are the heart of this problem.
+
+### Step 1: Save the next node
+
+```java
+ListNode next = curr.next;
+```
+
+Suppose:
+
+```text
+1 → 2 → 3 → 4 → 5
+↑
+curr
+```
+
+We save node 2 in `next`.
+
+```text
+next = 2
+```
+
+Why?
+
+Because we are about to change the link of node 1.
+
+If we change that link without saving node 2, we could lose access to the remaining list.
+
+### Step 2: Reverse the current link
+
+```java
+curr.next = prev;
+```
+
+Initially:
+
+```text
+prev = null
+curr = 1
+```
+
+So this statement means:
+
+```java
+1.next = null;
+```
+
+Originally, node 1 pointed to node 2.
+
+Now node 1 points to `null`.
+
+The link has been reversed.
+
+### Step 3: Move prev forward
+
+```java
+prev = curr;
+```
+
+Now `prev` points to node 1.
+
+Why?
+
+Because node 1 is now the previous node for the next iteration.
+
+### Step 4: Move curr forward
+
+```java
+curr = next;
+```
+
+Now `curr` moves to node 2.
+
+We saved node 2 earlier, so we can safely move forward even though we changed node 1's link.
+
+## 5. Complete Dry Run
+
+Let's take:
+
+```text
+1 → 2 → 3 → 4 → 5 → null
+```
+
+Initially:
+
+```text
+prev = null
+curr = 1
+```
+
+### Iteration 1
+
+**Save next:**
+
+```java
+next = curr.next;
+```
+
+So:
+
+```text
+next = 2
+```
+
+**Reverse the link:**
+
+```java
+curr.next = prev;
+```
+
+Node 1 now points to null.
+
+```text
+1 → null
+
+2 → 3 → 4 → 5
+```
+
+**Move prev:**
+
+```java
+prev = curr;
+```
+
+Now:
+
+```text
+prev = 1
+```
+
+**Move curr:**
+
+```java
+curr = next;
+```
+
+Now:
+
+```text
+curr = 2
+```
+
+State:
+
+```text
+prev       curr
+ ↓           ↓
+1 → null    2 → 3 → 4 → 5
+```
+
+### Iteration 2
+
+Initially:
+
+```text
+prev = 1
+curr = 2
+```
+
+**Save next:**
+
+```java
+next = curr.next;
+```
+
+So:
+
+```text
+next = 3
+```
+
+**Reverse the link:**
+
+```java
+curr.next = prev;
+```
+
+Node 2 now points to node 1.
+
+```text
+2 → 1 → null
+
+3 → 4 → 5
+```
+
+**Move prev:**
+
+```java
+prev = curr;
+```
+
+Now:
+
+```text
+prev = 2
+```
+
+**Move curr:**
+
+```java
+curr = next;
+```
+
+Now:
+
+```text
+curr = 3
+```
+
+### Iteration 3
+
+Initially:
+
+```text
+prev = 2
+curr = 3
+```
+
+Save next:
+
+```text
+next = 4
+```
+
+Reverse the link:
+
+```text
+3 → 2 → 1 → null
+```
+
+Move pointers:
+
+```text
+prev = 3
+curr = 4
+```
+
+### Iteration 4
+
+Initially:
+
+```text
+prev = 3
+curr = 4
+```
+
+Save next:
+
+```text
+next = 5
+```
+
+Reverse the link:
+
+```text
+4 → 3 → 2 → 1 → null
+```
+
+Move pointers:
+
+```text
+prev = 4
+curr = 5
+```
+
+### Iteration 5
+
+Initially:
+
+```text
+prev = 4
+curr = 5
+```
+
+Save next:
+
+```text
+next = null
+```
+
+Reverse the link:
+
+```java
+curr.next = prev;
+```
+
+Node 5 now points to node 4.
+
+```text
+5 → 4 → 3 → 2 → 1 → null
+```
+
+Move pointers:
+
+```java
+prev = curr;  // prev = 5
+curr = next;  // curr = null
+```
+
+## 6. Why Does the Loop Stop?
+
+Our condition is:
+
+```java
+while (curr != null)
+```
+
+After processing node 5:
+
+```text
+curr = null
+```
+
+So the loop stops.
+
+At this point:
+
+```text
+prev = 5
+curr = null
+```
+
+The complete reversed linked list is:
+
+```text
+5 → 4 → 3 → 2 → 1 → null
+```
+
+Finally:
+
+```java
+return prev;
+```
+
+Why return `prev` and not `head`?
+
+Because the original head was node 1. After reversing, node 1 is the last node.
+
+Node 5 is now the first node, so `prev` is the new head.
+
+## 7. Dry Run Summary
+
+| Iteration | prev after iteration | curr after iteration |
+|---|---:|---:|
+| Initially | null | 1 |
+| 1 | 1 | 2 |
+| 2 | 2 | 3 |
+| 3 | 3 | 4 |
+| 4 | 4 | 5 |
+| 5 | 5 | null |
+
+Final result:
+
+```text
+5 → 4 → 3 → 2 → 1
+```
+
+## 8. Time and Space Complexity
+
+**Time Complexity: O(N)**
+
+We visit every node exactly once.
+
+**Space Complexity: O(1)**
+
+We only use three pointers. We don't create another linked list or an array.
+
+## 9. Important Things to Remember
+
+Remember this exact order:
+
+```java
+ListNode next = curr.next;  // Save next node
+curr.next = prev;           // Reverse link
+prev = curr;                // Move prev
+curr = next;                // Move curr
+```
+
+- `prev` starts at null.
+- `curr` starts at head.
+- Always save `next` before reversing the link.
+- `curr.next = prev` is the actual reversing operation.
+- When curr becomes null, the entire list is reversed.
+- Return `prev`, because it is the new head.
+- Time: O(N).
+- Space: O(1).
