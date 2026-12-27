@@ -1,0 +1,498 @@
+
+# 24. Swap Nodes in Pairs
+
+**Difficulty:** Medium  
+**Pattern:** Linked List Pointer Manipulation  
+**Topic:** Linked List
+
+## 1. Understand the Question
+
+You are given a linked list. You need to swap every two adjacent nodes.
+
+In simple words:
+- Take the first two nodes and swap them.
+- Take the next two nodes and swap them.
+- Continue until no pair is left.
+
+Example:
+
+```text
+Input:  1 → 2 → 3 → 4
+
+Output: 2 → 1 → 4 → 3
+```
+
+Another example:
+
+```text
+Input:  1 → 2 → 3 → 4 → 5
+
+Output: 2 → 1 → 4 → 3 → 5
+```
+
+Notice that node 5 remains at the end because it does not have a partner.
+
+**Important:** We must swap the actual nodes, not just their values.
+
+## 2. Java Code
+
+This is the same approach as in your screenshot.
+
+```java
+class Solution {
+    public ListNode swapPairs(ListNode head) {
+
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+
+        ListNode prev = dummy;
+
+        while (prev.next != null && prev.next.next != null) {
+
+            ListNode first = prev.next;
+            ListNode second = first.next;
+
+            first.next = second.next;
+            second.next = first;
+            prev.next = second;
+
+            prev = first;
+        }
+
+        return dummy.next;
+    }
+}
+```
+
+## 3. Understand the Variables
+
+We use four important references:
+
+| Variable | Meaning |
+|---|---|
+| `dummy` | A temporary node placed before the actual head |
+| `prev` | Node immediately before the pair we want to swap |
+| `first` | First node of the current pair |
+| `second` | Second node of the current pair |
+
+Let's understand why we need each one.
+
+### What is dummy?
+
+```java
+ListNode dummy = new ListNode(0);
+dummy.next = head;
+```
+
+Suppose the original list is:
+
+```text
+1 → 2 → 3 → 4
+```
+
+We create one extra node with value 0:
+
+```text
+dummy → 1 → 2 → 3 → 4
+```
+
+Why?
+
+Because the first node also needs to be swapped.
+
+Without a dummy node, changing the head would require special handling.
+
+With a dummy node, we can use the same swapping logic for every pair.
+
+### What is prev?
+
+```java
+ListNode prev = dummy;
+```
+
+Initially, `prev` points to the dummy node.
+
+It always points to the node just before the pair we are currently swapping.
+
+## 4. Understand the While Condition
+
+```java
+while (prev.next != null && prev.next.next != null)
+```
+
+We need two nodes to perform a swap.
+
+- `prev.next` checks whether the first node exists.
+- `prev.next.next` checks whether the second node exists.
+
+If either is null, there is no complete pair left to swap.
+
+For example:
+
+```text
+1 → 2 → 3
+```
+
+After swapping 1 and 2:
+
+```text
+2 → 1 → 3
+```
+
+Now only node 3 remains.
+
+There is no second node to pair with it, so the loop stops.
+
+## 5. Understand the Three Link Changes
+
+These are the most important lines:
+
+```java
+ListNode first = prev.next;
+ListNode second = first.next;
+
+first.next = second.next;
+second.next = first;
+prev.next = second;
+```
+
+Let's understand them using:
+
+```text
+dummy → 1 → 2 → 3 → 4
+         ↑   ↑
+       first second
+```
+
+### Step 1: Store the two nodes
+
+```java
+ListNode first = prev.next;
+ListNode second = first.next;
+```
+
+So:
+
+```text
+first = 1
+second = 2
+```
+
+### Step 2: Connect first to the remaining list
+
+```java
+first.next = second.next;
+```
+
+`second.next` is node 3.
+
+Therefore, this statement means:
+
+```java
+first.next = node3;
+```
+
+Now the links look like:
+
+```text
+dummy → 1 → 3 → 4
+
+2 → 3
+```
+
+Node 2 is temporarily disconnected from the main chain, but we still have the `second` reference pointing to it.
+
+### Step 3: Make second point to first
+
+```java
+second.next = first;
+```
+
+Now:
+
+```text
+2 → 1 → 3 → 4
+```
+
+The direction between nodes 1 and 2 has been reversed.
+
+### Step 4: Connect prev to second
+
+```java
+prev.next = second;
+```
+
+Remember, `prev` is the dummy node.
+
+This connects the dummy node to node 2.
+
+Final result of this swap:
+
+```text
+dummy → 2 → 1 → 3 → 4
+```
+
+Our first pair is now swapped!
+
+## 6. Why Do We Write prev = first?
+
+```java
+prev = first;
+```
+
+This is very important.
+
+After swapping:
+
+```text
+dummy → 2 → 1 → 3 → 4
+                 ↑
+```
+
+Node 1 is now immediately before the next pair (3, 4).
+
+Therefore, `prev` must move to node 1.
+
+Now:
+
+```text
+prev = 1
+first = 3
+second = 4
+```
+
+The next iteration can swap nodes 3 and 4.
+
+## 7. Complete Dry Run
+
+Let's take the full example:
+
+```text
+Input: 1 → 2 → 3 → 4
+```
+
+### Initial setup
+
+```java
+ListNode dummy = new ListNode(0);
+dummy.next = head;
+
+ListNode prev = dummy;
+```
+
+The list becomes:
+
+```text
+dummy → 1 → 2 → 3 → 4
+  ↑
+ prev
+```
+
+### Iteration 1
+
+Check the condition:
+
+```java
+prev.next != null && prev.next.next != null
+```
+
+Both nodes exist, so enter the loop.
+
+Store the pair:
+
+```java
+first = prev.next;       // 1
+second = first.next;     // 2
+```
+
+Now perform the three link changes.
+
+**First:**
+
+```java
+first.next = second.next;
+```
+
+Node 1 points to node 3.
+
+**Second:**
+
+```java
+second.next = first;
+```
+
+Node 2 points to node 1.
+
+**Third:**
+
+```java
+prev.next = second;
+```
+
+Dummy points to node 2.
+
+Our list is now:
+
+```text
+dummy → 2 → 1 → 3 → 4
+```
+
+Move `prev`:
+
+```java
+prev = first;
+```
+
+Now `prev` points to node 1.
+
+### Iteration 2
+
+Current list:
+
+```text
+dummy → 2 → 1 → 3 → 4
+                  ↑
+                 prev
+```
+
+Store the next pair:
+
+```java
+first = prev.next;       // 3
+second = first.next;     // 4
+```
+
+Perform the three link changes.
+
+**First:**
+
+```java
+first.next = second.next;
+```
+
+Node 3 points to null.
+
+**Second:**
+
+```java
+second.next = first;
+```
+
+Node 4 points to node 3.
+
+**Third:**
+
+```java
+prev.next = second;
+```
+
+Node 1 points to node 4.
+
+Now:
+
+```text
+dummy → 2 → 1 → 4 → 3
+```
+
+Move `prev`:
+
+```java
+prev = first;
+```
+
+Now `prev` points to node 3.
+
+### Check the loop again
+
+```java
+prev.next != null && prev.next.next != null
+```
+
+But `prev.next` is null.
+
+The loop stops.
+
+Final list:
+
+```text
+2 → 1 → 4 → 3
+```
+
+Return:
+
+```java
+return dummy.next;
+```
+
+Why `dummy.next`?
+
+Because dummy is not part of the actual answer. Its `next` points to the new head, node 2.
+
+**Output: `[2,1,4,3]`**
+
+## 8. What If the List Has an Odd Number of Nodes?
+
+Input:
+
+```text
+1 → 2 → 3
+```
+
+First iteration swaps 1 and 2:
+
+```text
+2 → 1 → 3
+```
+
+Now `prev` points to node 1.
+
+Check the condition:
+
+```java
+prev.next != null && prev.next.next != null
+```
+
+`prev.next` is node 3, but `prev.next.next` is null.
+
+So the loop stops.
+
+Node 3 remains unchanged.
+
+Output:
+
+```text
+[2,1,3]
+```
+
+## 9. Time and Space Complexity
+
+**Time Complexity: O(N)**
+
+We visit each pair once. Every pair requires a constant number of pointer changes.
+
+**Space Complexity: O(1)**
+
+We only create a few references and one dummy node. We do not create another linked list.
+
+## 10. Important Things to Remember
+
+1. `dummy` helps us handle swapping the first pair easily.
+2. `prev` points to the node before the current pair.
+3. `first` is the first node; `second` is the second node.
+4. First connect `first` to the remaining list.
+5. Then connect `second` to `first`.
+6. Finally connect `prev` to `second`.
+7. Move `prev = first` to prepare for the next pair.
+8. Return `dummy.next`, not `head`.
+
+**Remember the swapping order:**
+
+```java
+first.next = second.next;
+second.next = first;
+prev.next = second;
+
+prev = first;
+```
+
+This order is important because we must preserve the connection to the remaining nodes while changing the links.
