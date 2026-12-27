@@ -1,0 +1,460 @@
+
+# 234. Palindrome Linked List
+
+**Difficulty:** Easy  
+**Pattern:** Fast & Slow Pointers + Reverse Linked List  
+**Topic:** Linked List
+
+## 1. Understand the Question
+
+We are given a linked list. We need to check whether it reads the same from left to right and right to left.
+
+Such a sequence is called a **palindrome**.
+
+Examples:
+
+```text
+1 → 2 → 2 → 1     Output: true
+
+1 → 2             Output: false
+
+1 → 2 → 3 → 2 → 1 Output: true
+```
+
+Think of a word like `MADAM`.
+
+Reading it forward or backward gives the same word.
+
+We need to do the same check with linked list values.
+
+## 2. Approach
+
+We will solve this in three steps:
+
+1. Find the middle of the linked list using slow and fast pointers.
+2. Reverse the second half of the linked list.
+3. Compare the first half with the reversed second half.
+
+Let's understand each step.
+
+## 3. Complete Java Code
+
+```java
+class Solution {
+    public boolean isPalindrome(ListNode head) {
+
+        ListNode slow = head;
+        ListNode fast = head;
+
+        // Step 1: Find the middle
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+
+        // Step 2: Reverse the second half
+        ListNode prev = null;
+
+        while (slow != null) {
+            ListNode next = slow.next;
+
+            slow.next = prev;
+
+            prev = slow;
+            slow = next;
+        }
+
+        // Step 3: Compare both halves
+        while (prev != null) {
+
+            if (head.val != prev.val) {
+                return false;
+            }
+
+            head = head.next;
+            prev = prev.next;
+        }
+
+        return true;
+    }
+}
+```
+
+## 4. Step 1: Find the Middle
+
+```java
+ListNode slow = head;
+ListNode fast = head;
+
+while (fast != null && fast.next != null) {
+    slow = slow.next;
+    fast = fast.next.next;
+}
+```
+
+We use two pointers:
+
+- `slow` moves one node at a time.
+- `fast` moves two nodes at a time.
+
+Because fast moves twice as quickly, when fast reaches the end, slow will be around the middle.
+
+Example:
+
+```text
+1 → 2 → 2 → 1
+```
+
+Initially:
+
+```text
+slow = 1
+fast = 1
+```
+
+After the first iteration:
+
+```text
+slow = 2 (first 2)
+fast = 2 (last 2)
+```
+
+After the second iteration:
+
+```text
+slow = 2 (second 2)
+fast = null
+```
+
+The loop stops.
+
+So `slow` points to the beginning of the second half.
+
+## 5. Step 2: Reverse the Second Half
+
+Now we have:
+
+```text
+First half:  1 → 2
+
+Second half: 2 → 1
+             ↑
+            slow
+```
+
+We use the same reversing technique from problem 206.
+
+```java
+ListNode prev = null;
+
+while (slow != null) {
+    ListNode next = slow.next;
+
+    slow.next = prev;
+
+    prev = slow;
+    slow = next;
+}
+```
+
+After reversing:
+
+```text
+Original second half:
+
+2 → 1 → null
+
+Reversed second half:
+
+1 → 2 → null
+```
+
+Now `prev` points to the head of the reversed second half.
+
+Important: `slow` becomes `null` after reversing. `prev` points to the reversed list.
+
+## 6. Step 3: Compare Both Halves
+
+```java
+while (prev != null) {
+
+    if (head.val != prev.val) {
+        return false;
+    }
+
+    head = head.next;
+    prev = prev.next;
+}
+```
+
+We compare the values one by one.
+
+- `head` starts from the beginning of the original list.
+- `prev` starts from the beginning of the reversed second half.
+
+If any two values are different, the list is not a palindrome.
+
+If all values match, return `true`.
+
+## 7. Complete Dry Run
+
+Let's take:
+
+```text
+Input: 1 → 2 → 2 → 1
+```
+
+### Step 1: Find the middle
+
+Initially:
+
+```text
+slow = 1
+fast = 1
+```
+
+First iteration:
+
+```text
+slow = 2 (first 2)
+fast = 2 (last 2)
+```
+
+Second iteration:
+
+```text
+slow = 2 (last 2)
+fast = null
+```
+
+Loop stops.
+
+Now:
+
+```text
+1 → 2 → 2 → 1
+         ↑
+        slow
+```
+
+### Step 2: Reverse the second half
+
+We start with:
+
+```text
+prev = null
+slow = second 2
+```
+
+**Iteration 1**
+
+Save the next node:
+
+```java
+next = slow.next;
+```
+
+So `next` points to node 1.
+
+Reverse the link:
+
+```java
+slow.next = prev;
+```
+
+The second 2 now points to null.
+
+Move pointers:
+
+```java
+prev = slow;
+slow = next;
+```
+
+Now:
+
+```text
+prev = second 2
+slow = 1
+```
+
+**Iteration 2**
+
+Save next:
+
+```text
+next = null
+```
+
+Reverse link:
+
+```text
+1 → second 2 → null
+```
+
+Move pointers:
+
+```text
+prev = 1
+slow = null
+```
+
+The loop stops.
+
+Now the reversed second half is:
+
+```text
+1 → 2 → null
+```
+
+And `prev` points to its first node.
+
+### Step 3: Compare both halves
+
+We now have:
+
+```text
+Original first half:  1 → 2
+
+Reversed second half: 1 → 2
+```
+
+Initially:
+
+```text
+head = 1
+prev = 1
+```
+
+**First comparison**
+
+```java
+if (head.val != prev.val)
+```
+
+Compare:
+
+```text
+1 == 1
+```
+
+They match.
+
+Move both pointers:
+
+```java
+head = head.next;
+prev = prev.next;
+```
+
+Now:
+
+```text
+head = 2
+prev = 2
+```
+
+**Second comparison**
+
+Compare:
+
+```text
+2 == 2
+```
+
+They match.
+
+Move both pointers:
+
+```text
+head = null
+prev = null
+```
+
+Now the comparison loop stops because `prev == null`.
+
+Finally:
+
+```java
+return true;
+```
+
+<text color="success" weight="semibold">Output: true</text>
+
+## 8. What Happens If It Is Not a Palindrome?
+
+Take:
+
+```text
+Input: 1 → 2
+```
+
+After finding the middle:
+
+```text
+slow = 2
+```
+
+Reverse the second half:
+
+```text
+Reversed second half: 2
+```
+
+Compare:
+
+```text
+head.val = 1
+prev.val = 2
+```
+
+They are different.
+
+So:
+
+```java
+return false;
+```
+
+Output:
+
+```text
+false
+```
+
+## 9. Time and Space Complexity
+
+**Time Complexity: O(N)**
+
+- Finding the middle takes O(N).
+- Reversing the second half takes O(N).
+- Comparing both halves takes O(N).
+
+All three operations together are O(N).
+
+**Space Complexity: O(1)**
+
+We only use pointers. We do not create another array or linked list.
+
+## 10. Important Things to Remember
+
+1. `slow` moves one step; `fast` moves two steps.
+2. When fast reaches the end, slow reaches the middle.
+3. Reverse the second half using `prev`, `curr` (here `slow`), and `next`.
+4. Compare the original first half with the reversed second half.
+5. If even one pair doesn't match, return false.
+6. If all pairs match, return true.
+
+**Remember the pattern:**
+
+```text
+Find middle
+     ↓
+Reverse second half
+     ↓
+Compare both halves
+     ↓
+Return true or false
+```
+
+This problem combines two techniques you have already studied: finding the middle of a linked list (876) and reversing a linked list (206).
