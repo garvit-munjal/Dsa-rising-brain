@@ -1,0 +1,265 @@
+# Linked List Delete at Position
+
+**Difficulty:** Easy  
+**Pattern:** Linked List Traversal  
+**Topic:** Singly Linked List  
+**Approach:** Iterative
+
+## 1. Understand the Question
+
+You are given:
+- `head` – the first node of a linked list.
+- `x` – the position of the node that you need to delete.
+
+You have to delete the **xth node** and return the updated linked list.
+
+Remember: Position starts from **1**, not 0.
+
+**Example 1:**
+
+```text
+Input:
+Linked List: 8 → 2 → 3 → 1 → 7
+x = 1
+
+Output:
+2 → 3 → 1 → 7
+```
+
+Here, we delete the first node, which contains `8`.
+
+**Example 2:**
+
+```text
+Input:
+Linked List: 8 → 2 → 3 → 1 → 7
+x = 3
+
+Output:
+8 → 2 → 1 → 7
+```
+
+Here, we delete the third node, which contains `3`.
+
+## 2. Approach – Iterative
+
+We need to reach the node just before the node that we want to delete.
+
+Steps:
+
+1. If `head == null`, the list is empty, so return `null`.
+2. If `x == 1`, we need to delete the first node. Return `head.next`.
+3. Otherwise, create a pointer `curr = head`.
+4. Move `curr` to the node just before position `x`.
+5. Skip the node to be deleted using:
+
+```java
+curr.next = curr.next.next;
+```
+
+6. Return `head`.
+
+## 3. Java Code
+
+```java
+class Solution {
+    Node deleteNode(Node head, int x) {
+
+        if (head == null) {
+            return null;
+        }
+
+        if (x == 1) {
+            return head.next;
+        }
+
+        Node curr = head;
+
+        for (int i = 1; i < x - 1; i++) {
+            curr = curr.next;
+        }
+
+        if (curr != null && curr.next != null) {
+            curr.next = curr.next.next;
+        }
+
+        return head;
+    }
+}
+```
+
+## 4. Dry Run
+
+**Input:**
+
+```text
+head = 8 → 2 → 3 → 1 → 7
+x = 3
+```
+
+We need to delete the node at position 3, which contains `3`.
+
+**Step 1: Check if the list is empty**
+
+```java
+if (head == null)
+```
+
+The list is not empty, so we continue.
+
+**Step 2: Check if x is 1**
+
+```java
+if (x == 1)
+```
+
+Here, `x = 3`, so this condition is false.
+
+**Step 3: Initialize curr**
+
+```java
+Node curr = head;
+```
+
+Now `curr` points to node `8`.
+
+**Step 4: Move curr to the node before the target**
+
+```java
+for (int i = 1; i < x - 1; i++) {
+    curr = curr.next;
+}
+```
+
+Since `x = 3`, the loop condition is `i < 2`.
+
+| Iteration | i | curr.data | Action |
+|---|---:|---:|---|
+| 1 | 1 | 8 | Move curr to next node (2) |
+| Stop | 2 | 2 | Loop ends |
+
+Now `curr` points to node `2`, which is at position 2.
+
+**Step 5: Delete the next node**
+
+```java
+curr.next = curr.next.next;
+```
+
+Before:
+
+```text
+8 → 2 → 3 → 1 → 7
+     ↑   ↑
+    curr target
+```
+
+Here:
+- `curr.next` points to node `3`.
+- `curr.next.next` points to node `1`.
+
+We change the connection:
+
+```java
+curr.next = curr.next.next;
+```
+
+After:
+
+```text
+8 → 2 → 1 → 7
+```
+
+Node `3` is no longer connected to the list.
+
+**Step 6: Return head**
+
+```java
+return head;
+```
+
+Final output:
+
+```text
+8 → 2 → 1 → 7
+```
+
+## 5. Special Case: When x = 1
+
+Suppose:
+
+```text
+8 → 2 → 3 → 1 → 7
+x = 1
+```
+
+The first node needs to be deleted.
+
+Code:
+
+```java
+if (x == 1) {
+    return head.next;
+}
+```
+
+Initially, `head` points to `8`.
+
+`head.next` points to `2`.
+
+So returning `head.next` makes `2` the new head:
+
+```text
+2 → 3 → 1 → 7
+```
+
+We don't need to traverse the list.
+
+## 6. Important Things to Remember
+
+**1. Why do we use `i < x - 1`?**
+
+Because we want `curr` to stop at the node just before the one we want to delete.
+
+For example, if `x = 3`, we want `curr` at position 2.
+
+**2. What does this line mean?**
+
+```java
+curr.next = curr.next.next;
+```
+
+It means: Make the current node point to the node after the next node.
+
+In simple words, skip the node in between.
+
+**3. Why do we handle `x == 1` separately?**
+
+Because there is no previous node when deleting the first node. We simply update the head.
+
+**4. Does `return head` return the whole linked list?**
+
+Yes. `head` is a reference to the first node, and following its `next` pointers gives access to the complete linked list.
+
+## 7. Complexity
+
+- **Time Complexity:** O(N) – in the worst case, we traverse the linked list.
+- **Space Complexity:** O(1) – we only use a pointer, without creating another data structure.
+
+## 8. Interview Takeaway
+
+Remember these two important operations:
+
+Delete the first node:
+
+```java
+return head.next;
+```
+
+Delete a node after `curr`:
+
+```java
+curr.next = curr.next.next;
+```
+
+The main idea is to reach the **previous node** and make it skip the node you want to delete.
