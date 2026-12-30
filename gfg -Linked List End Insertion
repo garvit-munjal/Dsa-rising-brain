@@ -1,0 +1,212 @@
+# Linked List End Insertion
+
+**Difficulty:** Basic  
+**Pattern:** Linked List Traversal  
+**Topic:** Linked List  
+**Approach:** Iterative
+
+## 1. Understand the Question
+
+You are given:
+- `head` – the first node of a linked list.
+- `x` – the value that you need to insert.
+
+Your task is to **insert a new node containing x at the end of the linked list** and return the head of the modified linked list.
+
+**Example 1:**
+
+```text
+Input:
+Linked List: 1 → 2 → 3 → 4 → 5
+x = 6
+
+Output:
+1 → 2 → 3 → 4 → 5 → 6
+```
+
+**Example 2:**
+
+```text
+Input:
+Linked List: 4 → 5
+x = 1
+
+Output:
+4 → 5 → 1
+```
+
+## 2. Approach – Iterative
+
+We will use a pointer called `curr` to reach the last node.
+
+Steps:
+
+1. Create a new node containing `x`.
+2. Check if `head == null`. If the list is empty, the new node itself becomes the head.
+3. Otherwise, initialize `curr = head`.
+4. Move `curr` forward until `curr.next == null`.
+5. This means `curr` is now pointing to the last node.
+6. Connect the last node to the new node using `curr.next = newNode`.
+7. Return `head`.
+
+## 3. Java Code
+
+```java
+class Solution {
+    public Node insertAtEnd(Node head, int x) {
+
+        Node newNode = new Node(x);
+
+        if (head == null) {
+            return newNode;
+        }
+
+        Node curr = head;
+
+        while (curr.next != null) {
+            curr = curr.next;
+        }
+
+        curr.next = newNode;
+
+        return head;
+    }
+}
+```
+
+## 4. Dry Run
+
+**Input:**
+
+```text
+head = 1 → 2 → 3 → 4 → 5
+x = 6
+```
+
+**Step 1: Create a new node**
+
+```java
+Node newNode = new Node(x);
+```
+
+Now:
+
+```text
+newNode = 6 → null
+```
+
+**Step 2: Check whether the list is empty**
+
+```java
+if (head == null)
+```
+
+Our head is pointing to node `1`, so the condition is false.
+
+**Step 3: Initialize curr**
+
+```java
+Node curr = head;
+```
+
+Now `curr` points to node `1`.
+
+**Step 4: Traverse the linked list**
+
+```java
+while (curr.next != null) {
+    curr = curr.next;
+}
+```
+
+| Iteration | curr.data | curr.next | Action |
+|---|---:|---|---|
+| 1 | 1 | Node 2 | Move to 2 |
+| 2 | 2 | Node 3 | Move to 3 |
+| 3 | 3 | Node 4 | Move to 4 |
+| 4 | 4 | Node 5 | Move to 5 |
+| 5 | 5 | null | Stop |
+
+Now `curr` points to the last node, which contains `5`.
+
+**Step 5: Attach the new node**
+
+```java
+curr.next = newNode;
+```
+
+Before:
+
+```text
+1 → 2 → 3 → 4 → 5 → null
+
+6 → null
+```
+
+After connecting:
+
+```text
+1 → 2 → 3 → 4 → 5 → 6 → null
+```
+
+**Step 6: Return head**
+
+```java
+return head;
+```
+
+Final output:
+
+```text
+1 → 2 → 3 → 4 → 5 → 6
+```
+
+## 5. Important Things to Remember
+
+**1. Why do we use `curr.next != null` instead of `curr != null`?**
+
+Because we want to stop at the last node, not move beyond it.
+
+At the last node:
+
+```text
+curr.data = 5
+curr.next = null
+```
+
+**2. What does `curr.next = newNode` do?**
+
+It connects the last node to our newly created node.
+
+**3. Why do we return `head` instead of `curr`?**
+
+Because `head` still points to the first node. Returning it gives us access to the complete linked list.
+
+**4. Why do we check `head == null`?**
+
+An empty linked list has no first node. In that case, the new node becomes the first node.
+
+## 6. Complexity
+
+- **Time Complexity:** O(N) – we may have to visit every node to reach the end.
+- **Space Complexity:** O(1) – only one new node and a pointer are used. The new node is required for insertion.
+
+## 7. Interview Takeaway
+
+Remember this pattern for reaching the last node:
+
+```java
+Node curr = head;
+
+while (curr.next != null) {
+    curr = curr.next;
+}
+```
+
+Once you reach the last node, connect it using:
+
+```java
+curr.next = newNode;
+```
+
+This is the standard iterative approach for inserting a node at the end of a singly linked list.
