@@ -1,0 +1,180 @@
+# Array to Linked List
+
+**Difficulty:** Easy  
+**Pattern:** Linked List Traversal  
+**Topic:** Linked List Basics  
+**Approach:** Iterative
+
+## 1. Understand the Question
+
+You are given an array and have to convert it into a singly linked list.
+
+For example:
+
+**Input:**
+```java
+arr = [1, 2, 3, 4, 5]
+```
+
+**Output:**
+```text
+1 → 2 → 3 → 4 → 5 → null
+```
+
+Each array element becomes a separate node in the linked list.
+
+Remember:
+- `head` points to the first node.
+- `next` connects one node to the next.
+- The last node points to `null`.
+
+## 2. Approach – Iterative
+
+We will create the linked list one node at a time.
+
+1. First, create a node using the first array element.
+2. Store this node in `head`.
+3. Create a `curr` pointer and make it point to `head`.
+4. Run a loop from index `1` until the end of the array.
+5. Create a new node and connect it to `curr.next`.
+6. Move `curr` to the newly created node.
+7. Finally, return `head`.
+
+## 3. Java Code
+
+```java
+class Solution {
+    static Node arrayToList(int[] arr) {
+
+        Node head = new Node(arr[0]);
+        Node curr = head;
+
+        for (int i = 1; i < arr.length; i++) {
+            curr.next = new Node(arr[i]);
+            curr = curr.next;
+        }
+
+        return head;
+    }
+}
+```
+
+## 4. Dry Run
+
+**Input:** `arr = [1, 2, 3, 4]`
+
+**Step 1:**
+```java
+Node head = new Node(arr[0]);
+```
+- `arr[0] = 1`
+- Create the first node containing `1`.
+- `head` points to node `1`.
+
+```text
+head
+ ↓
+[1 | null]
+```
+
+**Step 2:**
+```java
+Node curr = head;
+```
+Now both `head` and `curr` point to node `1`.
+
+**Step 3: Loop starts**
+
+**Iteration 1: i = 1**
+```java
+curr.next = new Node(arr[i]);
+```
+- `arr[1] = 2`
+- Create node `2`.
+- Connect node `1` to node `2`.
+
+```text
+1 → 2 → null
+```
+
+```java
+curr = curr.next;
+```
+Move `curr` to node `2`.
+
+**Iteration 2: i = 2**
+
+- Create node `3`.
+- Connect node `2` to node `3`.
+- Move `curr` to node `3`.
+
+```text
+1 → 2 → 3 → null
+```
+
+**Iteration 3: i = 3**
+
+- Create node `4`.
+- Connect node `3` to node `4`.
+- Move `curr` to node `4`.
+
+```text
+1 → 2 → 3 → 4 → null
+```
+
+**Step 4:**
+```java
+return head;
+```
+
+Return `head`, which still points to the first node.
+
+Final linked list:
+
+```text
+1 → 2 → 3 → 4 → null
+```
+
+## 5. Important Things to Remember
+
+**1. Why start the loop from `i = 1`?**
+
+Because we already created the first node using `arr[0]`. Starting from `0` would create the first element twice.
+
+**2. Why do we use `curr`?**
+
+`curr` helps us keep track of the last node so we can attach the next node.
+
+**3. What does this line do?**
+```java
+curr.next = new Node(arr[i]);
+```
+Creates a new node and connects it after the current node.
+
+**4. What does this line do?**
+```java
+curr = curr.next;
+```
+Moves the current pointer forward to the newly created node.
+
+**5. Why return `head` instead of `curr`?**
+
+Because `head` points to the beginning of the linked list. `curr` points to the last node after the loop.
+
+## 6. Complexity
+
+- **Time Complexity:** O(N) – we visit each array element once.
+- **Space Complexity:** O(N) – we create N linked-list nodes.
+
+## 7. Interview Takeaway
+
+This is a basic linked-list construction problem.
+
+Remember the pattern:
+
+```java
+curr.next = new Node(value);
+curr = curr.next;
+```
+
+You will use this pattern in several linked-list problems, especially when creating or attaching nodes.
