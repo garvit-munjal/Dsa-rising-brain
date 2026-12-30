@@ -1,0 +1,438 @@
+
+# 148. Sort List
+
+**Difficulty:** Medium  
+**Pattern:** Merge Sort + Fast and Slow Pointers  
+**Topic:** Linked List, Recursion
+
+## 1. Understand the Question
+
+You are given a linked list in random order. You need to sort it in ascending order (smallest to largest).
+
+Example:
+
+```text
+Input:  4 → 2 → 1 → 3
+
+Output: 1 → 2 → 3 → 4
+```
+
+The approach in your screenshot uses **Merge Sort**.
+
+Merge Sort works in three steps:
+
+1. Divide the linked list into two halves.
+2. Recursively sort both halves.
+3. Merge the two sorted halves into one sorted list.
+
+## 2. Java Code (Same as Screenshot)
+
+```java
+class Solution {
+
+    public ListNode sortList(ListNode head) {
+
+        if (head == null || head.next == null)
+            return head;
+
+        ListNode slow = head;
+        ListNode fast = head.next;
+
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+
+        ListNode second = slow.next;
+        slow.next = null;
+
+        ListNode left = sortList(head);
+        ListNode right = sortList(second);
+
+        return merge(left, right);
+    }
+
+    private ListNode merge(ListNode l1, ListNode l2) {
+
+        ListNode dummy = new ListNode(0);
+        ListNode curr = dummy;
+
+        while (l1 != null && l2 != null) {
+
+            if (l1.val <= l2.val) {
+                curr.next = l1;
+                l1 = l1.next;
+            } else {
+                curr.next = l2;
+                l2 = l2.next;
+            }
+
+            curr = curr.next;
+        }
+
+        if (l1 != null)
+            curr.next = l1;
+
+        if (l2 != null)
+            curr.next = l2;
+
+        return dummy.next;
+    }
+}
+```
+
+## 3. Understand the Code
+
+### Step 1: Base condition
+
+```java
+if (head == null || head.next == null)
+    return head;
+```
+
+If the list is empty or contains only one node, it is already sorted.
+
+For example:
+
+```text
+7 → null
+```
+
+No sorting is required.
+
+### Step 2: Find the middle of the list
+
+```java
+ListNode slow = head;
+ListNode fast = head.next;
+```
+
+We use two pointers:
+
+- `slow` moves one node at a time.
+- `fast` moves two nodes at a time.
+
+```java
+while (fast != null && fast.next != null) {
+    slow = slow.next;
+    fast = fast.next.next;
+}
+```
+
+When fast reaches the end, slow is at the end of the first half.
+
+Example:
+
+```text
+4 → 2 → 1 → 3
+```
+
+Initially:
+
+```text
+slow = 4
+fast = 2
+```
+
+After one iteration:
+
+```text
+slow = 2
+fast = null
+```
+
+So slow is at node 2.
+
+### Step 3: Split the linked list
+
+```java
+ListNode second = slow.next;
+slow.next = null;
+```
+
+First:
+
+```java
+ListNode second = slow.next;
+```
+
+`slow` is at node 2, so `second` points to node 1.
+
+Then:
+
+```java
+slow.next = null;
+```
+
+We disconnect node 2 from node 1.
+
+Now we have two separate lists:
+
+```text
+First list:  4 → 2
+
+Second list: 1 → 3
+```
+
+**Why split?** Because we want to sort smaller lists instead of trying to sort the entire list at once.
+
+### Step 4: Recursively sort both halves
+
+```java
+ListNode left = sortList(head);
+ListNode right = sortList(second);
+```
+
+This is the most important concept: **recursion**.
+
+`sortList(head)` calls the same function again, but this time with the first half.
+
+`sortList(second)` calls the same function with the second half.
+
+Let's see how the divisions happen:
+
+```text
+4 → 2 → 1 → 3
+
+       ↓
+
+4 → 2       1 → 3
+
+       ↓
+
+4   2       1   3
+```
+
+Now every list contains just one node, so the base condition returns it.
+
+Then the lists are merged in sorted order.
+
+### Step 5: Merge the two sorted halves
+
+```java
+return merge(left, right);
+```
+
+Once both halves are sorted, we call `merge()` to combine them.
+
+For example:
+
+```text
+left:  2 → 4
+right: 1 → 3
+```
+
+The merge function compares the first available nodes and connects the smaller one.
+
+Result:
+
+```text
+1 → 2 → 3 → 4
+```
+
+## 4. Understand the merge() Function
+
+This is almost the same code as the previous question, **21. Merge Two Sorted Lists**.
+
+```java
+private ListNode merge(ListNode l1, ListNode l2) {
+
+    ListNode dummy = new ListNode(0);
+    ListNode curr = dummy;
+
+    while (l1 != null && l2 != null) {
+
+        if (l1.val <= l2.val) {
+            curr.next = l1;
+            l1 = l1.next;
+        } else {
+            curr.next = l2;
+            l2 = l2.next;
+        }
+
+        curr = curr.next;
+    }
+
+    if (l1 != null)
+        curr.next = l1;
+
+    if (l2 != null)
+        curr.next = l2;
+
+    return dummy.next;
+}
+```
+
+Remember:
+
+- `l1` points to the first sorted list.
+- `l2` points to the second sorted list.
+- `curr` points to the end of the merged list.
+- Attach whichever node has the smaller value.
+- Move the pointer of the list from which the node was selected.
+- Attach the remaining list when one becomes empty.
+
+## 5. Complete Dry Run
+
+Input:
+
+```text
+4 → 2 → 1 → 3
+```
+
+### First division
+
+Find middle:
+
+```text
+slow = 2
+```
+
+Split:
+
+```text
+Left:  4 → 2
+Right: 1 → 3
+```
+
+### Divide left again
+
+For:
+
+```text
+4 → 2
+```
+
+Split into:
+
+```text
+4
+
+2
+```
+
+Both contain one node, so both are returned.
+
+Merge:
+
+```text
+4 and 2
+```
+
+Compare:
+
+- 4 vs 2 → select 2.
+- 4 is remaining → attach 4.
+
+Result:
+
+```text
+2 → 4
+```
+
+### Divide right again
+
+For:
+
+```text
+1 → 3
+```
+
+Split into:
+
+```text
+1
+
+3
+```
+
+Both contain one node.
+
+Merge:
+
+```text
+1 and 3
+```
+
+Compare:
+
+- 1 vs 3 → select 1.
+- 3 is remaining → attach 3.
+
+Result:
+
+```text
+1 → 3
+```
+
+### Final merge
+
+Now we have:
+
+```text
+Left:  2 → 4
+Right: 1 → 3
+```
+
+Compare step by step:
+
+| Comparison | Selected node | Merged list |
+|---|---:|---|
+| 2 vs 1 | 1 | 1 |
+| 2 vs 3 | 2 | 1 → 2 |
+| 4 vs 3 | 3 | 1 → 2 → 3 |
+| Only 4 remains | 4 | 1 → 2 → 3 → 4 |
+
+Final output:
+
+```text
+1 → 2 → 3 → 4
+```
+
+## 6. Recursion Structure to Remember
+
+```text
+             4 → 2 → 1 → 3
+                    |
+              Divide into halves
+                    |
+             4 → 2     1 → 3
+                |         |
+             Divide     Divide
+                |         |
+              4   2     1   3
+                |         |
+               Merge     Merge
+                |         |
+               2 → 4    1 → 3
+                    \    /
+                  Final merge
+                       |
+                 1 → 2 → 3 → 4
+```
+
+## 7. Time and Space Complexity
+
+**Time Complexity: O(N log N)**
+
+- The linked list is divided into halves, creating approximately `log N` levels.
+- At each level, merging processes all N nodes.
+
+Therefore, total time is O(N log N).
+
+**Space Complexity: O(log N)** for the recursive call stack.
+
+The merge itself uses O(1) extra space because it reuses existing linked-list nodes.
+
+## 8. Important Things to Remember
+
+1. This problem uses Merge Sort.
+2. `slow` moves one step and `fast` moves two steps to find the middle.
+3. `second = slow.next` saves the beginning of the second half.
+4. `slow.next = null` splits the list into two separate lists.
+5. `sortList()` recursively sorts both halves.
+6. `merge()` combines two sorted lists.
+7. The base condition stops recursion when a list has zero or one node.
+8. The final result is returned by `merge(left, right)`.
+
+**Interview takeaway:** This problem combines three concepts: finding the middle using slow and fast pointers, recursion to divide the list, and merging two sorted linked lists.
