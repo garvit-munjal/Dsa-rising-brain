@@ -1,0 +1,325 @@
+# 19. Remove Nth Node From End of List
+
+**Difficulty:** Medium  
+**Pattern:** Two Pointers (Slow and Fast)  
+**Topic:** Linked List  
+**Approach:** Iterative – Two Pointer Technique
+
+## 1. Understand the Question
+
+You are given:
+- `head` – the first node of a linked list.
+- `n` – the position of the node you need to remove, counting from the **end**.
+
+Your task is to delete the nth node from the end and return the updated linked list.
+
+**Example 1:**
+
+```text
+Input:
+head = 1 → 2 → 3 → 4 → 5
+n = 2
+
+Output:
+1 → 2 → 3 → 5
+```
+
+The second node from the end is `4`, so we delete it.
+
+**Example 2:**
+
+```text
+Input:
+head = 1
+n = 1
+
+Output:
+[]
+```
+
+The only node is deleted.
+
+## 2. Approach – Two Pointers
+
+We use two pointers:
+- `slow`
+- `fast`
+
+We also create a dummy node before the head. This makes deleting the first node easier.
+
+**Why do we need two pointers?**
+
+We want `slow` to reach the node just before the node we need to delete.
+
+Steps:
+
+1. Create a dummy node and connect it to `head`.
+2. Initialize both `slow` and `fast` at `dummy`.
+3. Move `fast` forward by `n` nodes.
+4. Now move both pointers one step at a time until `fast` reaches the last node.
+5. At this point, `slow` is just before the node to delete.
+6. Delete the target using `slow.next = slow.next.next`.
+7. Return `dummy.next`.
+
+## 3. Java Code (Same as Screenshot)
+
+```java
+class Solution {
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+
+        ListNode slow = dummy;
+        ListNode fast = dummy;
+
+        for (int i = 0; i < n; i++) {
+            fast = fast.next;
+        }
+
+        while (fast.next != null) {
+            fast = fast.next;
+            slow = slow.next;
+        }
+
+        slow.next = slow.next.next;
+
+        return dummy.next;
+    }
+}
+```
+
+## 4. Dry Run
+
+**Input:**
+
+```text
+head = 1 → 2 → 3 → 4 → 5
+n = 2
+```
+
+We need to remove the second node from the end, which is `4`.
+
+### Step 1: Create dummy node
+
+```java
+ListNode dummy = new ListNode(0);
+dummy.next = head;
+```
+
+Our list becomes:
+
+```text
+dummy → 1 → 2 → 3 → 4 → 5 → null
+```
+
+### Step 2: Initialize slow and fast
+
+```java
+ListNode slow = dummy;
+ListNode fast = dummy;
+```
+
+Both pointers start at the dummy node.
+
+```text
+slow, fast
+    ↓
+dummy → 1 → 2 → 3 → 4 → 5 → null
+```
+
+### Step 3: Move fast forward by n positions
+
+```java
+for (int i = 0; i < n; i++) {
+    fast = fast.next;
+}
+```
+
+Here, `n = 2`.
+
+| Iteration | i | fast points to |
+|---|---:|---|
+| 1 | 0 | Node 1 |
+| 2 | 1 | Node 2 |
+
+Now:
+
+```text
+dummy → 1 → 2 → 3 → 4 → 5 → null
+         ↑   ↑
+        slow fast
+```
+
+`slow` is still at dummy, and `fast` is at node `2`.
+
+**Important:** There are now two nodes between `slow` and `fast`? More precisely, `fast` is exactly 2 links ahead of `slow`.
+
+### Step 4: Move both pointers together
+
+```java
+while (fast.next != null) {
+    fast = fast.next;
+    slow = slow.next;
+}
+```
+
+We move both pointers one step at a time.
+
+| Iteration | slow | fast |
+|---|---:|---:|
+| Start | dummy | 2 |
+| 1 | 1 | 3 |
+| 2 | 2 | 4 |
+| 3 | 3 | 5 |
+
+Now `fast.next == null`, so the loop stops.
+
+```text
+dummy → 1 → 2 → 3 → 4 → 5 → null
+                  ↑   ↑
+                 slow fast
+```
+
+`slow` is at node `3`, which is immediately before the node `4` that we want to delete.
+
+### Step 5: Delete the target node
+
+```java
+slow.next = slow.next.next;
+```
+
+Let's understand this:
+
+- `slow.next` points to node `4`.
+- `slow.next.next` points to node `5`.
+
+We make node `3` point directly to node `5`.
+
+Before:
+
+```text
+1 → 2 → 3 → 4 → 5
+          ↑   ↑
+         slow target
+```
+
+After:
+
+```text
+1 → 2 → 3 → 5
+```
+
+Node `4` is no longer connected to the list.
+
+### Step 6: Return the updated head
+
+```java
+return dummy.next;
+```
+
+Final output:
+
+```text
+[1, 2, 3, 5]
+```
+
+## 5. Why Do We Use a Dummy Node?
+
+Consider:
+
+```text
+head = 1 → 2
+n = 2
+```
+
+We need to delete node `1`, which is the head.
+
+Without a dummy node, we would need a separate condition to update `head`.
+
+With a dummy node:
+
+```text
+dummy → 1 → 2
+```
+
+After moving the pointers, `slow` will be at dummy.
+
+Then:
+
+```java
+slow.next = slow.next.next;
+```
+
+The connection becomes:
+
+```text
+dummy → 2
+```
+
+Finally:
+
+```java
+return dummy.next;
+```
+
+We get:
+
+```text
+2
+```
+
+So the dummy node handles deleting the first node without needing a separate special case.
+
+## 6. Important Things to Remember
+
+**1. Why do both pointers start at dummy?**
+
+So that we can also handle deleting the original head.
+
+**2. Why move fast by n positions first?**
+
+This creates a gap of `n` links between slow and fast.
+
+**3. Why use `while (fast.next != null)`?**
+
+We want fast to stop at the last node. This makes slow stop just before the node to delete.
+
+**4. What does this line do?**
+
+```java
+slow.next = slow.next.next;
+```
+
+It skips the node immediately after slow, effectively deleting it from the linked list.
+
+**5. Why return `dummy.next` instead of `head`?**
+
+Because the original head might have been deleted. `dummy.next` always points to the updated first node.
+
+## 7. Complexity
+
+- **Time Complexity:** O(N) – we traverse the list using fast and slow pointers.
+- **Space Complexity:** O(1) – only a few pointers and one dummy node are used.
+
+## 8. Interview Takeaway
+
+Remember this two-pointer pattern:
+
+```java
+// 1. Move fast n steps ahead
+for (int i = 0; i < n; i++) {
+    fast = fast.next;
+}
+
+// 2. Move both until fast reaches last node
+while (fast.next != null) {
+    fast = fast.next;
+    slow = slow.next;
+}
+
+// 3. Delete the next node
+slow.next = slow.next.next;
+```
+
+**Core idea:** First create a gap of `n` nodes between fast and slow. Then move both together. When fast reaches the end, slow is just before the node that needs to be removed.
