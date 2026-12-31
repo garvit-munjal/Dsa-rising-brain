@@ -1,0 +1,388 @@
+# 61. Rotate List
+
+**Difficulty:** Medium  
+**Pattern:** Linked List Manipulation  
+**Topic:** Singly Linked List  
+**Approach:** Iterative – Circular Linked List
+
+## 1. Understand the Question
+
+You are given a linked list and an integer `k`.
+
+You have to rotate the linked list to the **right by k positions**.
+
+Right rotation means the last node moves to the beginning.
+
+**Example:**
+
+```text
+Input:
+1 → 2 → 3 → 4 → 5
+k = 2
+
+Output:
+4 → 5 → 1 → 2 → 3
+```
+
+Understand the rotations:
+
+```text
+Original: 1 → 2 → 3 → 4 → 5
+
+Rotate 1:
+         5 → 1 → 2 → 3 → 4
+
+Rotate 2:
+         4 → 5 → 1 → 2 → 3
+```
+
+## 2. Approach – Step by Step
+
+The idea is to:
+1. Find the length of the linked list.
+2. Make the linked list circular.
+3. Find the new tail.
+4. Break the circle and return the new head.
+
+### Step 1: Handle edge cases
+
+```java
+if (head == null || head.next == null || k == 0) {
+    return head;
+}
+```
+
+If the list is empty, has only one node, or `k = 0`, no rotation is needed.
+
+### Step 2: Find the length
+
+```java
+ListNode curr = head;
+int len = 1;
+
+while (curr.next != null) {
+    curr = curr.next;
+    len++;
+}
+```
+
+We start `len = 1` because `curr` is already pointing to the first node.
+
+When the loop finishes:
+- `len` contains the total number of nodes.
+- `curr` points to the last node.
+
+Example:
+
+```text
+1 → 2 → 3 → 4 → 5
+                 ↑
+                curr
+
+len = 5
+```
+
+### Step 3: Reduce k using modulo
+
+```java
+k = k % len;
+```
+
+Why?
+
+If the list has 5 nodes, rotating it 5 times brings it back to the original position.
+
+So:
+
+```text
+k = 7
+len = 5
+
+k = 7 % 5 = 2
+```
+
+We only need to rotate twice.
+
+If `k` becomes 0:
+
+```java
+if (k == 0) {
+    return head;
+}
+```
+
+No rotation is required.
+
+### Step 4: Make the list circular
+
+```java
+curr.next = head;
+```
+
+Remember, `curr` is currently pointing to the last node.
+
+We connect the last node back to the head.
+
+Before:
+
+```text
+1 → 2 → 3 → 4 → 5 → null
+```
+
+After:
+
+```text
+1 → 2 → 3 → 4 → 5
+↑                 ↓
+└─────────────────┘
+```
+
+Now the linked list is circular.
+
+### Step 5: Find the new tail
+
+```java
+ListNode newCurr = head;
+int steps = len - k;
+
+for (int i = 1; i < steps; i++) {
+    newCurr = newCurr.next;
+}
+```
+
+For our example:
+
+```text
+len = 5
+k = 2
+
+steps = 5 - 2 = 3
+```
+
+We need to reach the 3rd node.
+
+```text
+1 → 2 → 3 → 4 → 5
+         ↑
+       newCurr
+```
+
+Why the 3rd node?
+
+Because after rotating right by 2:
+- Node 4 becomes the new head.
+- Node 3 becomes the new tail.
+
+### Step 6: Get the new head
+
+```java
+ListNode newHead = newCurr.next;
+```
+
+Since `newCurr` points to node 3, its next node is 4.
+
+So:
+
+```text
+newHead = 4
+```
+
+### Step 7: Break the circle
+
+```java
+newCurr.next = null;
+```
+
+This disconnects node 3 from node 4.
+
+Final list:
+
+```text
+4 → 5 → 1 → 2 → 3 → null
+```
+
+### Step 8: Return the new head
+
+```java
+return newHead;
+```
+
+## 3. Complete Java Code (Same as Screenshot)
+
+```java
+class Solution {
+    public ListNode rotateRight(ListNode head, int k) {
+
+        if (head == null || head.next == null || k == 0) {
+            return head;
+        }
+
+        ListNode curr = head;
+        int len = 1;
+
+        while (curr.next != null) {
+            curr = curr.next;
+            len++;
+        }
+
+        k = k % len;
+
+        if (k == 0) {
+            return head;
+        }
+
+        curr.next = head; // make circular
+
+        ListNode newCurr = head;
+        int steps = len - k;
+
+        for (int i = 1; i < steps; i++) {
+            newCurr = newCurr.next;
+        }
+
+        ListNode newHead = newCurr.next;
+
+        newCurr.next = null;
+
+        return newHead;
+    }
+}
+```
+
+## 4. Detailed Dry Run
+
+**Input:**
+
+```text
+head = [1,2,3,4,5]
+k = 2
+```
+
+**Step 1 – Find length**
+
+Initially:
+
+```text
+curr = 1
+len = 1
+```
+
+Move through the list:
+
+| Movement | curr | len |
+|---|---:|---:|
+| Initial | 1 | 1 |
+| Move once | 2 | 2 |
+| Move twice | 3 | 3 |
+| Move thrice | 4 | 4 |
+| Move four times | 5 | 5 |
+
+Now `curr` is at node 5 and `len = 5`.
+
+**Step 2 – Calculate effective k**
+
+```java
+k = k % len;
+k = 2 % 5;
+k = 2;
+```
+
+**Step 3 – Make circular**
+
+```java
+curr.next = head;
+```
+
+Now:
+
+```text
+1 → 2 → 3 → 4 → 5
+↑                 ↓
+└─────────────────┘
+```
+
+**Step 4 – Calculate steps**
+
+```java
+steps = len - k;
+steps = 5 - 2;
+steps = 3;
+```
+
+**Step 5 – Move newCurr**
+
+Initially:
+
+```text
+newCurr = head = 1
+```
+
+The loop is:
+
+```java
+for (int i = 1; i < steps; i++)
+```
+
+It runs for `i = 1` and `i = 2`.
+
+- First movement: `newCurr` moves from 1 to 2.
+- Second movement: `newCurr` moves from 2 to 3.
+
+Now:
+
+```text
+1 → 2 → 3 → 4 → 5
+         ↑   ↑
+      newCurr newHead
+```
+
+**Step 6 – Set new head**
+
+```java
+ListNode newHead = newCurr.next;
+```
+
+`newHead = 4`.
+
+**Step 7 – Break the circle**
+
+```java
+newCurr.next = null;
+```
+
+Final result:
+
+```text
+4 → 5 → 1 → 2 → 3 → null
+```
+
+Return `newHead`.
+
+## 5. Important Things to Remember
+
+- `curr` is used to find the last node.
+- `len` stores the total number of nodes.
+- `k % len` avoids unnecessary rotations.
+- `curr.next = head` makes the list circular.
+- `steps = len - k` tells us where the new tail should be.
+- `newHead = newCurr.next` gives us the new beginning.
+- `newCurr.next = null` breaks the circle.
+
+**Most important formula:**
+
+\[
+\text{steps} = \text{length} - (k \bmod \text{length})
+\]
+
+## 6. Complexity
+
+- **Time Complexity:** O(N) – finding the length and locating the new tail.
+- **Space Complexity:** O(1) – only a few pointers and variables are used.
+
+## 7. Interview Takeaway
+
+Remember this simple idea:
+
+**Find length → Make circular → Find new tail → Break circle.**
+
+This is an efficient iterative solution. You do not need to rotate the list one position at a time.
