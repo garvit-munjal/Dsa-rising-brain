@@ -1,0 +1,325 @@
+# 2130. Maximum Twin Sum of a Linked List
+
+**Difficulty:** Medium  
+**Pattern:** Fast & Slow Pointers + Linked List Reversal  
+**Topic:** Singly Linked List  
+**Approach:** Iterative
+
+## 1. Understand the Question
+
+You are given a linked list of **even length**.
+
+Every node has a twin:
+- First node's twin is the last node.
+- Second node's twin is the second-last node.
+- Third node's twin is the third-last node, and so on.
+
+The **twin sum** is the sum of a node and its twin.
+
+Your task is to find the **maximum twin sum**.
+
+**Example 1:**
+
+```text
+Input:
+5 → 4 → 2 → 1
+
+Twin pairs:
+5 + 1 = 6
+4 + 2 = 6
+
+Output: 6
+```
+
+**Example 2:**
+
+```text
+Input:
+4 → 2 → 2 → 3
+
+Twin pairs:
+4 + 3 = 7
+2 + 2 = 4
+
+Output: 7
+```
+
+## 2. Approach – Three Steps
+
+We will use:
+1. Slow and fast pointers to find the middle.
+2. Reverse the second half of the linked list.
+3. Compare the first half and reversed second half to calculate the maximum sum.
+
+### Step 1: Find the middle
+
+Initialize:
+
+```java
+ListNode slow = head;
+ListNode fast = head;
+```
+
+Move:
+- `slow` one step at a time.
+- `fast` two steps at a time.
+
+When fast reaches the end, slow reaches the beginning of the second half.
+
+### Step 2: Reverse the second half
+
+We use three pointers:
+
+```java
+ListNode prev = null;
+ListNode next;
+```
+
+Reverse the links starting from `slow`.
+
+After reversing, `prev` points to the new head of the reversed second half.
+
+### Step 3: Calculate twin sums
+
+Now compare:
+- `head` – first half.
+- `prev` – reversed second half.
+
+Add their values and update the maximum using `Math.max()`.
+
+## 3. Java Code (Same as Screenshot)
+
+```java
+class Solution {
+    public int pairSum(ListNode head) {
+
+        ListNode slow = head;
+        ListNode fast = head;
+
+        // Step 1: Find the middle
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+
+        // Step 2: Reverse the second half
+        ListNode prev = null;
+
+        while (slow != null) {
+            ListNode next = slow.next;
+            slow.next = prev;
+            prev = slow;
+            slow = next;
+        }
+
+        // Step 3: Calculate maximum twin sum
+        int ans = 0;
+
+        while (prev != null) {
+            ans = Math.max(ans, head.val + prev.val);
+
+            head = head.next;
+            prev = prev.next;
+        }
+
+        return ans;
+    }
+}
+```
+
+## 4. Detailed Dry Run
+
+**Input:**
+
+```text
+5 → 4 → 2 → 1
+```
+
+### Step 1: Find the middle
+
+Initially:
+
+```text
+slow = 5
+fast = 5
+```
+
+Move both pointers:
+
+| Iteration | slow | fast |
+|---|---:|---:|
+| Start | 5 | 5 |
+| 1 | 4 | 2 |
+| 2 | 2 | null |
+
+Now the loop stops because `fast == null`.
+
+`slow` is pointing to node `2`, which is the beginning of the second half.
+
+Our two halves are:
+
+```text
+First half:  5 → 4
+
+Second half: 2 → 1
+```
+
+### Step 2: Reverse the second half
+
+Code:
+
+```java
+ListNode prev = null;
+
+while (slow != null) {
+    ListNode next = slow.next;
+    slow.next = prev;
+    prev = slow;
+    slow = next;
+}
+```
+
+Initially:
+
+```text
+prev = null
+slow = 2
+```
+
+**Iteration 1:**
+
+```java
+ListNode next = slow.next;
+```
+
+`next` points to node `1`.
+
+```java
+slow.next = prev;
+```
+
+Node `2` now points to `null`.
+
+```java
+prev = slow;
+slow = next;
+```
+
+Now:
+
+```text
+prev = 2
+slow = 1
+```
+
+**Iteration 2:**
+
+`next` becomes null.
+
+Node `1` is connected to `prev`, which is node `2`.
+
+Then:
+
+```text
+prev = 1
+slow = null
+```
+
+The loop ends.
+
+Reversed second half:
+
+```text
+1 → 2 → null
+```
+
+Remember: `prev` now points to node `1`, the beginning of the reversed second half.
+
+### Step 3: Calculate twin sums
+
+Code:
+
+```java
+int ans = 0;
+
+while (prev != null) {
+    ans = Math.max(ans, head.val + prev.val);
+
+    head = head.next;
+    prev = prev.next;
+}
+```
+
+Now we compare the two halves.
+
+| Iteration | head.val | prev.val | Twin sum | ans |
+|---|---:|---:|---:|---:|
+| 1 | 5 | 1 | 6 | 6 |
+| 2 | 4 | 2 | 6 | 6 |
+
+**How does `Math.max()` work?**
+
+```java
+ans = Math.max(ans, head.val + prev.val);
+```
+
+It compares the current maximum with the new twin sum and keeps the larger value.
+
+First iteration:
+
+```text
+ans = max(0, 5 + 1)
+ans = 6
+```
+
+Second iteration:
+
+```text
+ans = max(6, 4 + 2)
+ans = 6
+```
+
+Finally:
+
+```java
+return ans;
+```
+
+**Output: 6**
+
+## 5. Important Things to Remember
+
+**1. Why do we use slow and fast pointers?**
+
+To find the middle of the linked list in one traversal.
+
+**2. Why reverse the second half?**
+
+After reversing, the last node becomes the first node of that half. This allows us to compare twin nodes by moving forward through both halves.
+
+**3. What is `prev` pointing to after reversal?**
+
+It points to the first node of the reversed second half.
+
+**4. Why does the comparison loop use `while (prev != null)`?**
+
+Because `prev` represents the reversed second half, and we need to calculate one twin sum for each node in that half.
+
+**5. What does `Math.max()` do?**
+
+It keeps the largest twin sum found so far.
+
+## 6. Complexity
+
+- **Time Complexity:** O(N) – finding the middle, reversing the second half and comparing both halves each take linear time.
+- **Space Complexity:** O(1) – we only use a few pointers and variables.
+
+## 7. Interview Takeaway
+
+Remember this reusable pattern:
+
+1. Find the middle using slow and fast pointers.
+2. Reverse the second half.
+3. Traverse both halves together and compare values.
+
+This same combination of techniques is useful in other linked list problems, especially **Palindrome Linked List**.
