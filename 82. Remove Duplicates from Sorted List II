@@ -1,0 +1,357 @@
+# 82. Remove Duplicates from Sorted List II
+
+**Difficulty:** Medium  
+**Pattern:** Linked List + Two Pointers  
+**Topic:** Singly Linked List  
+**Approach:** Iterative
+
+## 1. Understand the Question
+
+You are given a **sorted linked list**. You need to remove every number that appears more than once.
+
+Important difference:
+
+- If a number appears only once, keep it.
+- If a number appears two or more times, delete **all occurrences** of that number.
+
+**Example 1:**
+
+```text
+Input:
+1 → 2 → 3 → 3 → 4 → 4 → 5
+
+Output:
+1 → 2 → 5
+```
+
+Why?
+
+- `1` appears once → keep.
+- `2` appears once → keep.
+- `3` appears twice → remove both.
+- `4` appears twice → remove both.
+- `5` appears once → keep.
+
+**Example 2:**
+
+```text
+Input:
+1 → 1 → 1 → 2 → 3
+
+Output:
+2 → 3
+```
+
+All three occurrences of `1` are removed.
+
+## 2. Approach – Step by Step
+
+We use two pointers:
+
+- `prev`: points to the last node that we know should remain in the list.
+- `curr`: checks the current node and its next node.
+
+We also create a dummy node so that deleting nodes from the beginning becomes easy.
+
+### Step 1: Create a dummy node
+
+```java
+ListNode dummy = new ListNode(0);
+dummy.next = head;
+
+ListNode prev = dummy;
+ListNode curr = head;
+```
+
+Initially:
+
+```text
+dummy → 1 → 2 → 3 → 3 → 4 → 4 → 5
+         ↑
+        curr
+
+prev = dummy
+```
+
+Why dummy?
+
+Suppose the list starts with duplicate values:
+
+```text
+1 → 1 → 2 → 3
+```
+
+After deleting both `1`s, the head must become `2`.
+
+The dummy node makes this easy because we can update `dummy.next`.
+
+### Step 2: Traverse the list
+
+```java
+while (curr != null) {
+```
+
+We continue until `curr` reaches the end.
+
+### Step 3: Check whether current and next values are equal
+
+```java
+if (curr.next != null &&
+    curr.val == curr.next.val) {
+```
+
+This checks whether the current value is duplicated.
+
+For example:
+
+```text
+1 → 2 → 3 → 3 → 4
+         ↑    ↑
+        curr  next
+```
+
+Since both values are `3`, we know that `3` must be removed.
+
+### Step 4: Skip all occurrences of the duplicate
+
+```java
+while (curr.next != null &&
+       curr.val == curr.next.val) {
+    curr = curr.next;
+}
+```
+
+This inner loop keeps moving `curr` until it reaches the last node of that duplicate group.
+
+For example:
+
+```text
+3 → 3 → 3 → 4
+```
+
+After the loop, `curr` points to the last `3`.
+
+### Step 5: Remove the entire duplicate group
+
+```java
+prev.next = curr.next;
+```
+
+This is the most important line.
+
+It makes `prev` point directly to the node after the duplicate group.
+
+Before:
+
+```text
+2 → 3 → 3 → 4
+↑       ↑
+prev   curr
+```
+
+After:
+
+```text
+2 → 4
+```
+
+The duplicate nodes are skipped.
+
+### Step 6: If the current value is not duplicated
+
+```java
+else {
+    prev = prev.next;
+}
+```
+
+If the current value is unique, move `prev` forward because this node should remain in the answer.
+
+Finally:
+
+```java
+curr = curr.next;
+```
+
+Move `curr` to the next node.
+
+## 3. Complete Java Code (Same as Screenshot)
+
+```java
+class Solution {
+    public ListNode deleteDuplicates(ListNode head) {
+
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+
+        ListNode prev = dummy;
+        ListNode curr = head;
+
+        while (curr != null) {
+
+            if (curr.next != null &&
+                curr.val == curr.next.val) {
+
+                while (curr.next != null &&
+                       curr.val == curr.next.val) {
+                    curr = curr.next;
+                }
+
+                prev.next = curr.next;
+
+            } else {
+                prev = prev.next;
+            }
+
+            curr = curr.next;
+        }
+
+        return dummy.next;
+    }
+}
+```
+
+## 4. Detailed Dry Run
+
+**Input:**
+
+```text
+1 → 2 → 3 → 3 → 4 → 4 → 5
+```
+
+Initially:
+
+```text
+prev = dummy
+curr = 1
+```
+
+**Iteration 1: Check 1**
+
+Compare `1` and `2`.
+
+They are different, so `1` is unique.
+
+```java
+prev = prev.next;
+```
+
+Now:
+
+```text
+prev = 1
+curr = 1
+```
+
+Then `curr` moves to `2`.
+
+**Iteration 2: Check 2**
+
+Compare `2` and `3`.
+
+They are different.
+
+Move `prev` to `2`, then move `curr` to `3`.
+
+**Iteration 3: Check 3**
+
+Compare `3` and `3`.
+
+They are equal, so enter the inner loop.
+
+```text
+3 → 3 → 4
+```
+
+The inner loop moves `curr` to the second `3`.
+
+Now execute:
+
+```java
+prev.next = curr.next;
+```
+
+This connects node `2` directly to node `4`.
+
+```text
+1 → 2 → 4 → 4 → 5
+```
+
+Both `3`s are removed.
+
+**Iteration 4: Check 4**
+
+Compare `4` and `4`.
+
+They are equal, so the inner loop moves `curr` to the second `4`.
+
+Execute:
+
+```java
+prev.next = curr.next;
+```
+
+Now node `2` points directly to node `5`.
+
+```text
+1 → 2 → 5
+```
+
+Both `4`s are removed.
+
+**Iteration 5: Check 5**
+
+`curr.next == null`, so there is no duplicate.
+
+Move `prev` forward.
+
+Then `curr` becomes null and the loop ends.
+
+Final output:
+
+```text
+[1,2,5]
+```
+
+## 5. Important Things to Remember
+
+| Variable | Purpose |
+|---|---|
+| `dummy` | Helps handle deletion from the beginning |
+| `prev` | Last node that should remain |
+| `curr` | Checks the current node |
+ 
+**Three important lines:**
+
+```java
+curr.val == curr.next.val
+```
+Checks whether a duplicate group starts here.
+
+```java
+curr = curr.next;
+```
+Inside the inner loop, skips through the duplicate group.
+
+```java
+prev.next = curr.next;
+```
+Removes the entire duplicate group from the linked list.
+
+**Remember the difference:**
+
+- Problem 83 – Remove Duplicates from Sorted List: Keep one occurrence of each number.
+- Problem 82 – Remove Duplicates from Sorted List II: Remove every occurrence of a duplicated number.
+
+## 6. Complexity
+
+- **Time Complexity:** O(N) – each node is visited at most a constant number of times.
+- **Space Complexity:** O(1) – only a few pointers are used.
+
+## 7. Interview Takeaway
+
+The main trick is:
+
+**When a duplicate is found, skip the entire duplicate group and connect `prev` directly to the next distinct node.**
+
+You do not move `prev` when deleting duplicates. You move it only when the current node is unique.
