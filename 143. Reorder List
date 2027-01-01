@@ -1,0 +1,495 @@
+# 143. Reorder List
+
+**Difficulty:** Medium  
+**Pattern:** Fast & Slow Pointers + Reversal + Two Pointers  
+**Topic:** Singly Linked List  
+**Approach:** Iterative
+
+## 1. Understand the Question
+
+You are given a linked list. You need to rearrange it by taking:
+
+1. First node
+2. Last node
+3. Second node
+4. Second-last node
+5. Third node
+6. Third-last node, and so on.
+
+**Example:**
+
+```text
+Input:
+1 → 2 → 3 → 4
+
+Output:
+1 → 4 → 2 → 3
+```
+
+Another example:
+
+```text
+Input:
+1 → 2 → 3 → 4 → 5
+
+Output:
+1 → 5 → 2 → 4 → 3
+```
+
+Important: You cannot simply change the node values. You have to rearrange the actual links between nodes.
+
+## 2. Approach – Step by Step
+
+We will solve this problem in 3 main steps:
+
+1. Find the middle of the linked list.
+2. Reverse the second half.
+3. Merge both halves alternately.
+
+### Step 1: Handle small linked lists
+
+```java
+if (head.next == null || head.next.next == null)
+    return;
+```
+
+If the list has only one or two nodes, there is nothing to rearrange.
+
+### Step 2: Find the middle using slow and fast pointers
+
+```java
+ListNode slow = head;
+ListNode fast = head;
+
+while (fast.next != null && fast.next.next != null) {
+    slow = slow.next;
+    fast = fast.next.next;
+}
+```
+
+- `slow` moves one node at a time.
+- `fast` moves two nodes at a time.
+
+When the loop finishes, `slow` points to the last node of the first half.
+
+For example:
+
+```text
+1 → 2 → 3 → 4
+
+    ↑   ↑
+   slow fast
+```
+
+Here, `slow` points to node 2.
+
+### Step 3: Separate the second half
+
+```java
+ListNode second = slow.next;
+slow.next = null;
+```
+
+`second` points to the beginning of the second half.
+
+We also disconnect the first half by setting `slow.next = null`.
+
+Now:
+
+```text
+First half:  1 → 2 → null
+
+Second half: 3 → 4 → null
+```
+
+### Step 4: Reverse the second half
+
+```java
+ListNode prev = null;
+ListNode curr = second;
+
+while (curr != null) {
+    ListNode next = curr.next;
+    curr.next = prev;
+    prev = curr;
+    curr = next;
+}
+```
+
+This is the same reversal logic you learned in Reverse Linked List.
+
+Before reversal:
+
+```text
+3 → 4 → null
+```
+
+After reversal:
+
+```text
+4 → 3 → null
+```
+
+Now `prev` points to the new head of the reversed second half.
+
+### Step 5: Merge both halves alternately
+
+```java
+ListNode first = head;
+second = prev;
+```
+
+Now:
+
+```text
+First:  1 → 2
+Second: 4 → 3
+```
+
+We need to merge them like this:
+
+```text
+1 → 4 → 2 → 3
+```
+
+The merge loop:
+
+```java
+while (second != null) {
+
+    ListNode next1 = first.next;
+    ListNode next2 = second.next;
+
+    first.next = second;
+    second.next = next1;
+
+    first = next1;
+    second = next2;
+}
+```
+
+Let's understand each line:
+
+**A. Save the next nodes**
+
+```java
+ListNode next1 = first.next;
+ListNode next2 = second.next;
+```
+
+We save both next nodes before changing links. Otherwise, we might lose access to the remaining list.
+
+**B. Connect first to second**
+
+```java
+first.next = second;
+```
+
+Node 1 now points to node 4.
+
+**C. Connect second to the next first-half node**
+
+```java
+second.next = next1;
+```
+
+Node 4 now points to node 2.
+
+**D. Move both pointers forward**
+
+```java
+first = next1;
+second = next2;
+```
+
+Now we repeat the same process with nodes 2 and 3.
+
+## 3. Complete Java Code (Same as Screenshot)
+
+```java
+class Solution {
+    public void reorderList(ListNode head) {
+
+        if (head.next == null || head.next.next == null)
+            return;
+
+        ListNode slow = head;
+        ListNode fast = head;
+
+        while (fast.next != null && fast.next.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+
+        ListNode second = slow.next;
+        slow.next = null;
+
+        ListNode prev = null;
+        ListNode curr = second;
+
+        while (curr != null) {
+            ListNode next = curr.next;
+            curr.next = prev;
+            prev = curr;
+            curr = next;
+        }
+
+        ListNode first = head;
+        second = prev;
+
+        while (second != null) {
+
+            ListNode next1 = first.next;
+            ListNode next2 = second.next;
+
+            first.next = second;
+            second.next = next1;
+
+            first = next1;
+            second = next2;
+        }
+    }
+}
+```
+
+## 4. Detailed Dry Run
+
+**Input:**
+
+```text
+1 → 2 → 3 → 4
+```
+
+### Step 1: Find the middle
+
+Initially:
+
+```text
+slow = 1
+fast = 1
+```
+
+Loop condition:
+
+```java
+fast.next != null && fast.next.next != null
+```
+
+First iteration:
+
+- `slow` moves to 2.
+- `fast` moves to 3.
+
+Now:
+
+```text
+1 → 2 → 3 → 4
+    ↑   ↑
+   slow fast
+```
+
+The loop stops because `fast.next.next` is null.
+
+### Step 2: Separate the list
+
+```java
+ListNode second = slow.next;
+slow.next = null;
+```
+
+Now:
+
+```text
+First:  1 → 2 → null
+
+Second: 3 → 4 → null
+```
+
+### Step 3: Reverse the second half
+
+Initially:
+
+```text
+prev = null
+curr = 3
+```
+
+**Iteration 1:**
+
+Save next:
+
+```java
+next = curr.next; // 4
+```
+
+Reverse the link:
+
+```java
+curr.next = prev;
+```
+
+Now node 3 points to null.
+
+Move pointers:
+
+```java
+prev = curr; // 3
+curr = next; // 4
+```
+
+**Iteration 2:**
+
+Save next:
+
+```java
+next = curr.next; // null
+```
+
+Reverse the link:
+
+```java
+curr.next = prev;
+```
+
+Now node 4 points to node 3.
+
+Move pointers:
+
+```java
+prev = curr; // 4
+curr = next; // null
+```
+
+Final reversed second half:
+
+```text
+4 → 3 → null
+```
+
+### Step 4: Merge both halves
+
+Initially:
+
+```text
+First:  1 → 2
+Second: 4 → 3
+```
+
+**Iteration 1:**
+
+Save:
+
+```java
+next1 = first.next;   // 2
+next2 = second.next;  // 3
+```
+
+Connect:
+
+```java
+first.next = second;
+second.next = next1;
+```
+
+Now:
+
+```text
+1 → 4 → 2
+
+3
+```
+
+Move pointers:
+
+```java
+first = next1;   // 2
+second = next2;  // 3
+```
+
+**Iteration 2:**
+
+Save:
+
+```java
+next1 = first.next;   // null
+next2 = second.next;  // null
+```
+
+Connect:
+
+```java
+first.next = second;
+second.next = next1;
+```
+
+Now:
+
+```text
+1 → 4 → 2 → 3 → null
+```
+
+Move pointers:
+
+```java
+first = null;
+second = null;
+```
+
+The loop ends.
+
+**Final Output:**
+
+```text
+[1,4,2,3]
+```
+
+## 5. Important Things to Remember
+
+This problem combines three concepts:
+
+| Step | Concept |
+|---|---|
+| Find middle | Slow and fast pointers |
+| Reverse second half | Linked list reversal |
+| Merge both halves | Two pointers |
+
+**Important lines:**
+
+```java
+ListNode second = slow.next;
+slow.next = null;
+```
+
+Separates the two halves.
+
+```java
+curr.next = prev;
+```
+
+Reverses a link.
+
+```java
+first.next = second;
+second.next = next1;
+```
+
+Merges the two halves alternately.
+
+## 6. Complexity
+
+- **Time Complexity:** O(N) – finding the middle, reversing the second half and merging take linear time.
+- **Space Complexity:** O(1) – only pointers are used; no extra list or array is created.
+
+## 7. Interview Takeaway
+
+Remember the complete pattern:
+
+**Middle → Split → Reverse → Merge**
+
+This is an important linked-list pattern because it combines techniques from several earlier questions:
+
+- Middle of the Linked List
+- Reverse Linked List
+- Two-pointer traversal
+
+Once you understand these three steps, Reorder List becomes much easier.
