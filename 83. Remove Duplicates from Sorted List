@@ -1,0 +1,288 @@
+# 83. Remove Duplicates from Sorted List
+
+**Difficulty:** Easy  
+**Pattern:** Two Pointers  
+**Topic:** Singly Linked List  
+**Approach:** Iterative
+
+## 1. Understand the Question
+
+You are given a **sorted linked list**. You have to remove duplicate nodes so that every value appears only once.
+
+Because the list is already sorted, duplicate values will always be next to each other.
+
+**Example 1:**
+
+```text
+Input:  1 → 1 → 2
+Output: 1 → 2
+```
+
+**Example 2:**
+
+```text
+Input:  1 → 1 → 2 → 3 → 3
+Output: 1 → 2 → 3
+```
+
+Notice that we are removing duplicate nodes, not changing the values.
+
+## 2. Approach – Step by Step
+
+We only need one pointer: `curr`.
+
+### Step 1: Start from the head
+
+```java
+ListNode curr = head;
+```
+
+`curr` will travel through the linked list and check the current node against the next node.
+
+### Step 2: Run a while loop
+
+```java
+while (curr != null && curr.next != null)
+```
+
+Why these two conditions?
+
+- `curr != null`: ensures the current node exists.
+- `curr.next != null`: ensures the next node exists before we access its value.
+
+### Step 3: Compare current and next values
+
+```java
+if (curr.val == curr.next.val)
+```
+
+If both values are equal, we have found a duplicate.
+
+For example:
+
+```text
+1 → 1 → 2
+↑   ↑
+curr next
+```
+
+We remove the second `1` using:
+
+```java
+curr.next = curr.next.next;
+```
+
+This means the current node will directly point to the node after the duplicate.
+
+Before:
+
+```text
+1 → 1 → 2
+```
+
+After:
+
+```text
+1 ─────→ 2
+```
+
+**Important:** We do not move `curr` here because there might be more duplicates.
+
+Example:
+
+```text
+1 → 1 → 1 → 2
+```
+
+After removing the second `1`, we still need to check the next node against the first `1`.
+
+### Step 4: If values are different, move forward
+
+```java
+else {
+    curr = curr.next;
+}
+```
+
+If the values are different, there is no duplicate at the current position, so move to the next node.
+
+### Step 5: Return the head
+
+```java
+return head;
+```
+
+The first node remains the same, so we return the original head.
+
+## 3. Complete Java Code (Same as Screenshot)
+
+```java
+class Solution {
+    public ListNode deleteDuplicates(ListNode head) {
+
+        ListNode curr = head;
+
+        while (curr != null && curr.next != null) {
+
+            if (curr.val == curr.next.val)
+                curr.next = curr.next.next;
+            else
+                curr = curr.next;
+        }
+
+        return head;
+    }
+}
+```
+
+## 4. Detailed Dry Run
+
+**Input:**
+
+```text
+1 → 1 → 2 → 3 → 3
+```
+
+Initially:
+
+```java
+ListNode curr = head;
+```
+
+So `curr` points to the first `1`.
+
+### Iteration 1
+
+Compare:
+
+```text
+1 → 1 → 2 → 3 → 3
+↑   ↑
+curr next
+```
+
+Both values are equal.
+
+```java
+curr.next = curr.next.next;
+```
+
+Remove the second `1`.
+
+List becomes:
+
+```text
+1 → 2 → 3 → 3
+↑
+curr
+```
+
+Notice: `curr` stays at the first `1`.
+
+### Iteration 2
+
+Compare:
+
+```text
+1 → 2 → 3 → 3
+↑   ↑
+curr next
+```
+
+Values are different.
+
+Execute:
+
+```java
+curr = curr.next;
+```
+
+Now `curr` points to `2`.
+
+### Iteration 3
+
+Compare:
+
+```text
+1 → 2 → 3 → 3
+    ↑   ↑
+   curr next
+```
+
+Values are different.
+
+Move `curr` to `3`.
+
+### Iteration 4
+
+Compare:
+
+```text
+1 → 2 → 3 → 3
+        ↑   ↑
+       curr next
+```
+
+Both values are equal.
+
+Execute:
+
+```java
+curr.next = curr.next.next;
+```
+
+The second `3` is removed.
+
+Now:
+
+```text
+1 → 2 → 3
+        ↑
+       curr
+```
+
+### Loop Ends
+
+Now `curr.next == null`, so the loop stops.
+
+Final output:
+
+```text
+[1,2,3]
+```
+
+## 5. Important Things to Remember
+
+**1. Why is this approach possible?**
+
+Because the linked list is sorted, duplicates are always adjacent.
+
+**2. Why don't we move `curr` after removing a duplicate?**
+
+Because the next node might also contain the same value.
+
+**3. What does this line do?**
+
+```java
+curr.next = curr.next.next;
+```
+
+It skips the next node and connects the current node directly to the node after it.
+
+**4. Why do we return `head`?**
+
+Because we are removing nodes after the current node. The first node does not change.
+
+## 6. Complexity
+
+- **Time Complexity:** O(N) – we traverse the linked list once.
+- **Space Complexity:** O(1) – we use only one pointer.
+
+## 7. Interview Takeaway
+
+Remember this simple logic:
+
+- Same values → skip the next node.
+- Different values → move to the next node.
+
+**One important pattern:** When deleting a node from a linked list, you often change the previous node's `next` pointer instead of moving the current pointer.
